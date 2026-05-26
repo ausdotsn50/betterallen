@@ -21,6 +21,7 @@ import MunicipalCommitteesPage from './pages/government/elected-officials/Munici
 import MunicipalOffices from './pages/government/municipal-offices';
 
 import Barangays from './pages/government/barangays';
+import Transparency from './pages/Transparency';
 
 function App() {
   return (
@@ -39,6 +40,8 @@ function App() {
                 path="/services/:category/:documentSlug"
                 element={<Document categoryType="service" />}
               />
+
+              <Route path="/transparency" element={<Transparency />} />
 
               <Route path="/tourism/:category" element={<Tourism />} />
               <Route path="/tourism" element={<Tourism />} />

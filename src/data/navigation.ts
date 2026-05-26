@@ -44,6 +44,10 @@ export const mainNavigation: NavigationItem[] = [
     })),
   },
   {
+    label: 'Transparency',
+    href: '/transparency',
+  },
+  {
     label: 'Tourism',
     href: '/tourism',
   },
