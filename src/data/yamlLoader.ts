@@ -17,6 +17,7 @@ export interface Category {
   description: string;
   icon: string;
   type: string; // e.g., 'service', 'tourism', etc.
+  tag?: string; // short badge label, used in government nav cards
   subcategories?: Subcategory[]; // Keep for backward compatibility
 }
 

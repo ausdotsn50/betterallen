@@ -1,58 +1,42 @@
-import { UsersIcon, Building2Icon, HomeIcon, ChevronRight } from 'lucide-react';
+import * as LucideIcons from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Heading } from '../ui/Heading';
 import { Text } from '../ui/Text';
 import { useLocation } from 'react-router-dom';
 import classNames from 'classnames';
+import { governmentCategories } from '../../data/yamlLoader';
+import type { Category } from '../../data/yamlLoader';
 
 interface GovernmentNavProps {
   variant?: 'homepage' | 'internal';
 }
 
-const branches = [
-  {
-    title: 'Elected Officials',
-    description:
-      'The elected leadership of the Executive and Legislative branches, responsible for policy implementation and law-making.',
-    icon: UsersIcon,
-    path: '/government/elected-officials',
-    category: 'Leadership',
-  },
-  {
-    title: 'Municipal Offices',
-    description:
-      'Municipal departments and agencies responsible for specific areas of governance.',
-    icon: Building2Icon,
-    path: '/government/municipal-offices',
-    category: 'Administrative',
-  },
-  {
-    title: 'Barangays',
-    description:
-      'Local government units within the municipality, led by elected officials who manage community-level services and programs.',
-    icon: HomeIcon,
-    path: '/government/barangays',
-    category: 'Local Units',
-  },
-];
+const getIcon = (iconName: string, className = 'h-5 w-5') => {
+  const IconComponent = LucideIcons[
+    iconName as keyof typeof LucideIcons
+  ] as React.ComponentType<{ className?: string }>;
+  return IconComponent ? <IconComponent className={className} /> : null;
+};
 
 const GovernmentNav: React.FC<GovernmentNavProps> = ({
   variant = 'internal',
 }) => {
   const location = useLocation();
   const currentPath = location.pathname;
+  const categories = governmentCategories.categories as Category[];
 
   return (
     <>
       <div className="hidden md:grid grid-cols-3 gap-4">
-        {branches.map(branch => {
-          const isActive = currentPath.startsWith(branch.path);
-          const Icon = branch.icon;
+        {categories.map(cat => {
+          const path = `/government/${cat.slug}`;
+          const isActive = currentPath.startsWith(path);
           return (
             <Link
-              key={branch.path}
-              to={branch.path}
-              aria-label={`View ${branch.title}`}
+              key={cat.slug}
+              to={path}
+              aria-label={`View ${cat.category}`}
               className={classNames(
                 'group relative flex min-h-40 flex-col justify-between rounded-2xl border p-4 transition-all duration-300',
                 isActive
@@ -72,16 +56,18 @@ const GovernmentNav: React.FC<GovernmentNavProps> = ({
                     )}
                     aria-hidden="true"
                   >
-                    <Icon className="h-5 w-5" />
+                    {getIcon(cat.icon)}
                   </div>
-                  <span
-                    className={classNames(
-                      'text-[10px] font-bold tracking-[0.2em] uppercase',
-                      isActive ? 'text-primary-900' : 'text-gray-400'
-                    )}
-                  >
-                    {branch.category}
-                  </span>
+                  {cat.tag && (
+                    <span
+                      className={classNames(
+                        'text-[10px] font-bold tracking-[0.2em] uppercase',
+                        isActive ? 'text-primary-900' : 'text-gray-400'
+                      )}
+                    >
+                      {cat.tag}
+                    </span>
+                  )}
                 </div>
                 <Heading
                   level={4}
@@ -90,7 +76,7 @@ const GovernmentNav: React.FC<GovernmentNavProps> = ({
                     isActive ? 'text-primary-900' : 'text-gray-900'
                   )}
                 >
-                  {branch.title}
+                  {cat.category}
                 </Heading>
               </div>
               <div className="mt-6 flex items-center justify-between">
@@ -100,7 +86,7 @@ const GovernmentNav: React.FC<GovernmentNavProps> = ({
                     isActive ? 'text-primary-900' : 'text-gray-500'
                   )}
                 >
-                  {branch.description}
+                  {cat.description}
                 </Text>
                 <ChevronRight
                   className={classNames(
@@ -119,48 +105,52 @@ const GovernmentNav: React.FC<GovernmentNavProps> = ({
       <div className="md:hidden">
         {variant === 'homepage' ? (
           <div className="flex flex-col gap-3">
-            {branches.map(branch => (
-              <Link
-                key={branch.path}
-                to={branch.path}
-                className="flex items-center gap-4 p-4 bg-white border 
-                rounded-2xl hover:border-primary-200 border-gray-200 
-                text-gray-900 shadow-sm hover:shadow-sm"
-              >
-                <div className="bg-primary-50 p-2.5 rounded-xl text-primary-600 shrink-0">
-                  <branch.icon className="h-6 w-6" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-primary-600">
-                    {branch.category}
-                  </span>
-                  <Heading
-                    level={4}
-                    className="text-base font-bold text-gray-900 truncate"
-                  >
-                    {branch.title}
-                  </Heading>
-                </div>
-                <ChevronRight className="h-5 w-5 text-gray-400" />
-              </Link>
-            ))}
+            {categories.map(cat => {
+              const path = `/government/${cat.slug}`;
+              return (
+                <Link
+                  key={cat.slug}
+                  to={path}
+                  className="flex items-center gap-4 p-4 bg-white border
+                  rounded-2xl hover:border-primary-200 border-gray-200
+                  text-gray-900 shadow-sm hover:shadow-sm"
+                >
+                  <div className="bg-primary-50 p-2.5 rounded-xl text-primary-600 shrink-0">
+                    {getIcon(cat.icon, 'h-6 w-6')}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    {cat.tag && (
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-primary-600">
+                        {cat.tag}
+                      </span>
+                    )}
+                    <Heading
+                      level={4}
+                      className="text-base font-bold text-gray-900 truncate"
+                    >
+                      {cat.category}
+                    </Heading>
+                  </div>
+                  <ChevronRight className="h-5 w-5 text-gray-400" />
+                </Link>
+              );
+            })}
           </div>
         ) : (
           /* INTERNAL: Horizontal Accordion */
           <div className="flex md:hidden flex-row gap-2 h-44 overflow-hidden">
-            {branches.map(branch => {
-              const isActive = currentPath.startsWith(branch.path);
-              const Icon = branch.icon;
+            {categories.map(cat => {
+              const path = `/government/${cat.slug}`;
+              const isActive = currentPath.startsWith(path);
               return (
                 <Link
-                  key={branch.path}
-                  to={branch.path}
+                  key={cat.slug}
+                  to={path}
                   state={{ scrollToContent: true }}
-                  aria-label={`View ${branch.title} - ${branch.description}`}
+                  aria-label={`View ${cat.category} - ${cat.description}`}
                   aria-current={isActive ? 'page' : undefined}
                   className={classNames(
                     'group relative flex flex-col rounded-2xl border-2 p-3 overflow-hidden',
-                    // Horizontal expand/collapse via flex-grow
                     'transition-[flex-grow,background-color,border-color,box-shadow] duration-400 ease-in-out',
                     isActive
                       ? 'flex-1 bg-primary-100 border-primary-500 shadow-lg'
@@ -177,7 +167,7 @@ const GovernmentNav: React.FC<GovernmentNavProps> = ({
                     aria-hidden="true"
                   >
                     <div className="rounded-xl bg-primary-50 p-2 text-primary-600">
-                      <Icon className="h-5 w-5" />
+                      {getIcon(cat.icon)}
                     </div>
                     <span
                       className="text-[9px] font-bold tracking-widest uppercase text-gray-500 whitespace-nowrap select-none"
@@ -186,7 +176,7 @@ const GovernmentNav: React.FC<GovernmentNavProps> = ({
                         transform: 'rotate(180deg)',
                       }}
                     >
-                      {branch.title}
+                      {cat.category}
                     </span>
                   </div>
 
@@ -198,31 +188,30 @@ const GovernmentNav: React.FC<GovernmentNavProps> = ({
                       isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
                     )}
                   >
-                    {/* Top row: icon + category badge */}
                     <div className="flex items-center justify-between gap-1">
                       <div
                         className="rounded-xl bg-white/30 p-2 text-primary-900 shrink-0"
                         aria-hidden="true"
                       >
-                        <Icon className="h-4 w-4" />
+                        {getIcon(cat.icon, 'h-4 w-4')}
                       </div>
-                      <span className="text-[9px] font-bold tracking-[0.15em] uppercase text-primary-700 whitespace-nowrap truncate">
-                        {branch.category}
-                      </span>
+                      {cat.tag && (
+                        <span className="text-[9px] font-bold tracking-[0.15em] uppercase text-primary-700 whitespace-nowrap truncate">
+                          {cat.tag}
+                        </span>
+                      )}
                     </div>
 
-                    {/* Title */}
                     <Heading
                       level={3}
                       className="mt-2 text-sm leading-tight font-extrabold tracking-tight text-primary-900 line-clamp-2"
                     >
-                      {branch.title}
+                      {cat.category}
                     </Heading>
 
-                    {/* Description + chevron */}
                     <div className="mt-auto flex items-end justify-between gap-1">
                       <Text className="text-[10px] leading-snug font-medium text-primary-800 line-clamp-3 pr-1">
-                        {branch.description}
+                        {cat.description}
                       </Text>
                       <ChevronRight
                         className="h-4 w-4 shrink-0 text-primary-700"

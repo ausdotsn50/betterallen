@@ -5,8 +5,9 @@
 categories:
   - category: 'Elected Officials'
     slug: 'elected-officials'
-    description: 'Meet your local elected officials, including the mayor, vice mayor, and councilors, with their profiles, contact information, and term details.'
-    icon: 'User'
+    description: 'The elected leadership of the Executive and Legislative branches, responsible for policy implementation and law-making.'
+    icon: 'Users'
+    tag: 'Leadership'
     subcategories:
       - name: 'Mayor'
         slug: 'mayor'
@@ -16,15 +17,17 @@ categories:
         slug: 'councilors'
   - category: 'Municipal Offices'
     slug: 'municipal-offices'
-    description: 'Explore local government departments, agencies, and offices with their mandates, services, and contact details.'
-    icon: 'Building'
+    description: 'Municipal departments and agencies responsible for specific areas of governance.'
+    icon: 'Building2'
+    tag: 'Administrative'
     subcategories:
       - name: 'Municipal Offices'
         slug: 'municipal-offices'
   - category: 'Barangays'
     slug: 'barangays'
-    description: 'Discover information about local barangays, including their officials, demographics, and contact details.'
-    icon: 'MapPin'
+    description: 'Local government units within the municipality, led by elected officials who manage community-level services and programs.'
+    icon: 'Home'
+    tag: 'Local Units'
     subcategories:
       - name: 'Barangays'
         slug: 'barangays'
