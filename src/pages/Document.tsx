@@ -23,6 +23,7 @@ import {
   type CategoryIndex,
 } from '../data/yamlLoader';
 import SEO from '../components/SEO';
+import NotFound from '@/components/ui/NotFound';
 
 interface DocumentProps {
   theme?: string;
@@ -128,15 +129,11 @@ export default function Document({
 
   if (error) {
     return (
-      <Section className="p-3 mb-12">
-        <Breadcrumbs className="mb-8" items={breadcrumbs} />
-        <Banner
-          type="error"
-          title="Document Not Found"
-          description={error}
-          icon
-        />
-      </Section>
+      <NotFound
+        title="Document Not Found"
+        description={error}
+        items={breadcrumbs}
+      />
     );
   }
 

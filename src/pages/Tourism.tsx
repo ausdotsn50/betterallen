@@ -11,19 +11,25 @@ import {
 import Breadcrumbs from '../components/ui/Breadcrumbs';
 import SEO from '../components/SEO';
 import { Card, CardContent } from '@bettergov/kapwa/card';
-import { Banner } from '@bettergov/kapwa/banner';
 import { useState, useEffect } from 'react';
 import { resolveLucideIcon } from '../lib/utils';
 import { MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FiFacebook } from 'react-icons/fi';
 import TourismCard from '@/components/tourism-components/TourismCard';
+import NotFound from '@/components/ui/NotFound';
 
 const heroImages = getFeaturedPlaces().map(p => p.image);
 
 const Tourism: React.FC = () => {
   const { category } = useParams();
   const [heroIndex, setHeroIndex] = useState(0);
+
+  const getCategory = () => {
+    return tourismCategories.categories.find(c => c.slug === category);
+  };
+
+  const categoryData = getCategory();
 
   useEffect(() => {
     if (heroImages.length < 2) return;
@@ -158,28 +164,17 @@ const Tourism: React.FC = () => {
     );
   }
 
-  const categoryData = tourismCategories.categories.find(
-    c => c.slug === category
-  );
-
   if (!categoryData || !isTourismCategory(category)) {
     return (
-      <Section className="p-3 mb-12">
-        <Breadcrumbs
-          items={[
-            { label: 'Home', href: '/' },
-            { label: 'Tourism', href: '/tourism' },
-            { label: category },
-          ]}
-          className="mb-8"
-        />
-        <Banner
-          type="error"
-          title="Category not found"
-          description="The tourism category you are looking for does not exist."
-          icon
-        />
-      </Section>
+      <NotFound
+        title="Category not found"
+        description="The tourism category you are looking for does not exist."
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Tourism', href: '/tourism' },
+          { label: category },
+        ]}
+      />
     );
   }
 

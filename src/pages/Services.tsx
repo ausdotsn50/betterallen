@@ -11,10 +11,10 @@ import Breadcrumbs from '../components/ui/Breadcrumbs';
 import ServicesSection from '../components/home-sections/ServicesSection';
 import SEO from '../components/SEO';
 import { Card, CardContent } from '@bettergov/kapwa/card';
-import { Banner } from '@bettergov/kapwa/banner';
 import { resolveLucideIcon } from '../lib/utils';
 import PageBanner from '@/components/ui/PageBanner';
 import SearchBar from '@/components/ui/SearchBar';
+import NotFound from '@/components/ui/NotFound';
 
 const Services: React.FC = () => {
   const { category } = useParams();
@@ -62,15 +62,15 @@ const Services: React.FC = () => {
   }
   if (!categoryData) {
     return (
-      <Section className="p-3 mb-12">
-        <Breadcrumbs className="mb-8" />
-        <Banner
-          type="error"
-          title="Category not found"
-          description="The category you are looking for does not exist."
-          icon
-        />
-      </Section>
+      <NotFound
+        title="Category not found"
+        description="The services category you are looking for does not exist."
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Services', href: '/services' },
+          { label: category },
+        ]}
+      />
     );
   }
 
