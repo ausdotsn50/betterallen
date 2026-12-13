@@ -72,9 +72,9 @@ places:
     image: '/images/bantayan.jpg'
     mapsUrl: 'https://maps.app.goo.gl/6v6jvhzWCgameMoT7'
 
-  - name: 'Buenos Diaz'
+  - name: 'Buenos Diaz Lounge + Cafe'
     slug: 'buenos-diaz'
-    description:
+    description: 'A laid-back beachside cafe and lounge in Allen offering ocean views, handcrafted coffee, cocktails, and all-day dining from sunrise to late night.'
     barangay: 'Cabacungan'
     category: 'Beaches & Resorts'
     categoryColor: 'bg-sky-100 text-sky-700'
