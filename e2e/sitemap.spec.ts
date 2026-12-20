@@ -7,8 +7,8 @@ import { expect, test } from '@playwright/test';
  *
  * `@astrojs/sitemap` output (`dist/sitemap-*.xml`, listed by
  * `dist/sitemap-index.xml`) must contain only live, rendered URLs:
- * every entry returns HTTP 200, carries a canonical that matches
- * the sitemap `<loc>`, OG title/description/image/url, and a
+ * every entry returns HTTP 200 without a redirect, carries a
+ * canonical equal to the sitemap `<loc>`, OG title/description/image/url, and a
  * `<html lang>` matching its locale (`/fil/…` → `fil`, else `en`).
  * Place detail pages are included; unpublished draft Categories
  * (`/services/environment`, `/services/housing-land-use`,
@@ -40,13 +40,6 @@ async function readSitemapUrls(): Promise<string[]> {
   return urls.sort();
 }
 
-function expectedCanonical(loc: string): string {
-  const { origin, pathname } = new URL(loc);
-  if (pathname === '/') return `${origin}/`;
-  if (pathname === '/fil/') return `${origin}/fil/`;
-  return `${origin}${pathname.replace(/\/$/, '')}`;
-}
-
 test('sitemap contains only live published URLs (en + fil twins)', async () => {
   const urls = await readSitemapUrls();
 
@@ -55,15 +48,15 @@ test('sitemap contains only live published URLs (en + fil twins)', async () => {
 
   const paths = urls.map(u => new URL(u).pathname);
   for (const excluded of [
-    '/design-system/',
-    '/services/environment/',
-    '/services/housing-land-use/',
-    '/tourism/activities-recreation/',
-    '/government/',
-    '/about/',
-    '/fil/government/',
-    '/fil/about/',
-    '/404/',
+    '/design-system',
+    '/services/environment',
+    '/services/housing-land-use',
+    '/tourism/activities-recreation',
+    '/government',
+    '/about',
+    '/fil/government',
+    '/fil/about',
+    '/404',
   ]) {
     expect(paths, excluded).not.toContain(excluded);
   }
@@ -71,10 +64,10 @@ test('sitemap contains only live published URLs (en + fil twins)', async () => {
   // Place detail pages are real sitemap entries (both locales,
   // including the category-scoped duplicate slug).
   for (const place of [
-    '/tourism/beaches-resorts/caba-beach/',
-    '/tourism/beaches-resorts/birmingham-hotel/',
-    '/tourism/hotels-lodging/birmingham-hotel/',
-    '/fil/tourism/beaches-resorts/caba-beach/',
+    '/tourism/beaches-resorts/caba-beach',
+    '/tourism/beaches-resorts/birmingham-hotel',
+    '/tourism/hotels-lodging/birmingham-hotel',
+    '/fil/tourism/beaches-resorts/caba-beach',
   ]) {
     expect(paths, place).toContain(place);
   }
@@ -87,18 +80,17 @@ test('every sitemap URL renders 200 with canonical, OG and lang', async ({
 
   for (const loc of urls) {
     const path = new URL(loc).pathname;
-    const response = await request.get(path);
+    const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), `${path} -> ${response.url()}`).toBe(200);
     const html = await response.text();
 
     const expectedLang =
-      path === '/fil/' || path.startsWith('/fil/') ? 'fil' : 'en';
+      path === '/fil' || path.startsWith('/fil/') ? 'fil' : 'en';
     expect(html, path).toContain(`<html lang="${expectedLang}"`);
     expect(html, path).toMatch(/<title>[^<]+<\/title>/);
 
-    const canonical = expectedCanonical(loc);
-    expect(html, path).toContain(`<link rel="canonical" href="${canonical}"`);
-    expect(html, path).toContain(`property="og:url" content="${canonical}"`);
+    expect(html, path).toContain(`<link rel="canonical" href="${loc}"`);
+    expect(html, path).toContain(`property="og:url" content="${loc}"`);
     expect(html, path).toMatch(/property="og:title" content="[^"]+"/);
     expect(html, path).toMatch(/property="og:description" content="[^"]+"/);
     // Absolute og:image — site default, or a Place's external image.
@@ -106,7 +98,31 @@ test('every sitemap URL renders 200 with canonical, OG and lang', async ({
     expect(html, path).toMatch(/property="og:locale"/);
 
     // Every page except Home has breadcrumbs.
-    const isHome = path === '/' || path === '/fil/';
+    const isHome = path === '/' || path === '/fil';
     expect(html.includes('aria-label="Breadcrumb"'), path).toBe(!isHome);
   }
+});
+
+test('old and trailing-slash addresses redirect to the current ones', async ({
+  request,
+}) => {
+  for (const [from, status, to] of [
+    ['/sitemap.xml', 301, '/sitemap-index.xml'],
+    ['/about', 301, '/about/allen'],
+    ['/about/', 301, '/about/allen'],
+    ['/fil/government/', 301, '/fil/government/elected-officials'],
+    ['/services/business/', 307, '/services/business'],
+    ['/fil/', 307, '/fil'],
+  ] as const) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status(), from).toBe(status);
+    expect(response.headers().location, from).toBe(to);
+  }
+});
+
+test('robots.txt names the sitemap by its full URL', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toContain(
+    'Sitemap: https://betterallen.org/sitemap-index.xml'
+  );
 });

@@ -55,7 +55,14 @@ function generateOldUrls() {
     // The old generator imports `js-yaml`; resolve it from this
     // repo's installed dependencies without leaving the temp dir.
     symlinkSync(join(repoRoot, 'node_modules'), join(tmp, 'node_modules'));
-    put('scripts/generate-sitemap.js', gitShow('scripts/generate-sitemap.js'));
+    // js-yaml 5 has no default export, which the old generator imports.
+    put(
+      'scripts/generate-sitemap.js',
+      gitShow('scripts/generate-sitemap.js').replace(
+        "import yaml from 'js-yaml'",
+        "import * as yaml from 'js-yaml'"
+      )
+    );
     for (const section of ['services', 'government', 'tourism']) {
       put(`src/data/${section}.yaml`, gitShow(`src/data/${section}.yaml`));
     }
@@ -165,14 +172,18 @@ lines.push('');
 lines.push('## Redirects (preserved targets)');
 lines.push('');
 for (const [from, to] of REDIRECTS) {
-  lines.push(
-    `- \`${from}\` → \`${to}\` (200 page; \`${from}\` is a meta-refresh redirect)`
-  );
+  lines.push(`- \`${from}\` → \`${to}\` (301)`);
 }
 for (const [from, to] of Object.entries(ALL_REDIRECTS)) {
   if (!from.startsWith('/fil/')) continue;
-  lines.push(`- \`${from}\` → \`${to}\``);
+  lines.push(`- \`${from}\` → \`${to}\` (301)`);
 }
+lines.push('');
+lines.push(
+  'The build writes these rules to `dist/_redirects` from ' +
+    '`src/lib/redirects.ts`. The old `/sitemap.xml` also redirects ' +
+    'to `/sitemap-index.xml` (301).'
+);
 lines.push('');
 lines.push('## Dropped — unpublished draft Categories (ADR-0005)');
 lines.push('');
@@ -204,11 +215,11 @@ lines.push('');
 lines.push('## Excluded from the new sitemap');
 lines.push('');
 lines.push(
-  '- `/design-system/` — internal component check page; still ' +
+  '- `/design-system` — internal component check page; still ' +
     'built and reachable, deliberately absent from the sitemap ' +
     '(`src/lib/sitemap.ts`).'
 );
-lines.push('- `/404/` — the not-found page.');
+lines.push('- `/404` — the not-found page.');
 lines.push('');
 lines.push('## Kept URLs (en)');
 lines.push('');

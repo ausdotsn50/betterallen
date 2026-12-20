@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
  */
 
 const FIL_CHROME_PAGES = [
-  '/fil/',
+  '/fil',
   '/fil/services',
   '/fil/services/business',
   '/fil/services/business/secure-a-business-permit',
@@ -36,7 +36,7 @@ test('en stays the unprefixed default locale with English chrome', async ({
   // Language switcher offers the Filipino twin of this page.
   expect(html).toContain('data-testid="language-switcher"');
   expect(html).toContain('data-locale="fil"');
-  expect(html).toContain('href="/fil/"');
+  expect(html).toContain('href="/fil"');
   expect(html).toContain('hreflang="fil"');
 });
 
@@ -65,7 +65,7 @@ test('every chrome-bearing page has a prerendered /fil/ twin', async ({
 test('/fil/ home renders Filipino hero chrome over English content', async ({
   page,
 }) => {
-  await page.goto('/fil/');
+  await page.goto('/fil');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fil');
   await expect(
     page.getByRole('heading', { name: 'Maligayang pagdating' })
@@ -117,7 +117,7 @@ test('language switcher links to the same page in the other locale', async ({
 test('header navigation stays inside the current locale', async ({
   request,
 }) => {
-  const filHtml = await (await request.get('/fil/')).text();
+  const filHtml = await (await request.get('/fil')).text();
   expect(filHtml).toContain('href="/fil/services"');
   expect(filHtml).toContain('href="/fil/tourism"');
   expect(filHtml).toContain('href="/fil/contact"');
@@ -139,7 +139,7 @@ test('header and footer chrome labels come from the locale dictionaries', async 
   expect(enHtml).toContain('Municipal Offices');
   expect(enHtml).toContain('Contribute at GitHub');
 
-  const filHtml = await (await request.get('/fil/')).text();
+  const filHtml = await (await request.get('/fil')).text();
   expect(filHtml).toContain('Mga Emergency Hotline');
   expect(filHtml).toContain('Lahat ng Hotline');
   expect(filHtml).toContain('Lahat ng Mga Serbisyo');

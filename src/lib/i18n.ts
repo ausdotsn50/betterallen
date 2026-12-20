@@ -136,11 +136,11 @@ export function flattenKeys(
   return keys.sort();
 }
 
-/** `/services` in `en`, `/fil/services` in `fil`; home keeps a slash. */
+/** `/services` in `en`, `/fil/services` in `fil`; home is `/` or `/fil`. */
 export function localePath(locale: unknown, path: string): string {
   const clean = path.startsWith('/') ? path : `/${path}`;
   if (normalizeLocale(locale) === DEFAULT_LOCALE) return clean;
-  return clean === '/' ? '/fil/' : `/fil${clean}`;
+  return clean === '/' ? '/fil' : `/fil${clean}`;
 }
 
 /** Inverse of `localePath`: `/fil/services` → `/services`. */

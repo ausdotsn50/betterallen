@@ -15,7 +15,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run build && node scripts/preview-dist.mjs',
+    // Wrangler applies the real Cloudflare redirects and slash rules.
+    command: 'npm run build && npx wrangler dev --ip 127.0.0.1 --port 4321',
+    env: { WRANGLER_SEND_METRICS: 'false' },
     url: 'http://127.0.0.1:4321',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
