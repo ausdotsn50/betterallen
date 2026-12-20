@@ -87,6 +87,7 @@ export interface LocaleDictionary {
   /** `{name}` and `{number}` are filled in per Hotline. */
   hotline: {
     copy: string;
+    copyDone: string;
     call: string;
     copyLabel: string;
     callLabel: string;

@@ -119,6 +119,7 @@
   },
   "hotline": {
     "copy": "Kopyahin",
+    "copyDone": "Nakopya",
     "call": "Tawagan",
     "copyLabel": "Kopyahin ang numero ng {name}",
     "callLabel": "Tawagan ang {name} sa {number}",

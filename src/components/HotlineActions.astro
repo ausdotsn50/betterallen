@@ -1,17 +1,20 @@
 ---
-import { Copy, Phone } from 'lucide-react';
+import { Check, Copy, Phone } from 'lucide-react';
 import type { Hotline } from '../lib/content';
 import type { LocaleDictionary } from '../lib/i18n';
 import { fillHotline } from '../lib/hotlines';
 
 // Copy needs JavaScript, so src/lib/hotlines.ts reveals that button.
-const { hotline, labels } = Astro.props as {
+const { hotline, labels, compact = false } = Astro.props as {
   hotline: Hotline;
   labels: LocaleDictionary['hotline'];
+  /** For narrow rows: larger targets, and Copy is an icon on phones. */
+  compact?: boolean;
 };
 const { name, number } = hotline;
 const action =
   'inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
+const touch = compact && 'min-h-11 min-w-11 justify-center';
 ---
 
 <div class="flex shrink-0 items-center gap-2">
@@ -21,15 +24,17 @@ const action =
     data-copy-name={name}
     data-copy-number={number}
     aria-label={fillHotline(labels.copyLabel, hotline)}
-    class:list={[action, 'border-gray-300 text-gray-800 hover:bg-gray-100']}
+    class:list={[action, touch, 'group/copy border-gray-300 text-gray-800 hover:bg-gray-100 data-copy-done:border-success-700 data-copy-done:bg-success-50 data-copy-done:text-success-700']}
   >
-    <Copy className="h-4 w-4" aria-hidden="true" />
-    {labels.copy}
+    <Copy className="h-4 w-4 group-data-copy-done/copy:hidden" aria-hidden="true" />
+    <Check className="hidden h-4 w-4 group-data-copy-done/copy:block" aria-hidden="true" />
+    <span class:list={['group-data-copy-done/copy:hidden', compact && 'max-sm:hidden']}>{labels.copy}</span>
+    <span class:list={['hidden', compact ? 'sm:group-data-copy-done/copy:inline' : 'group-data-copy-done/copy:inline']}>{labels.copyDone}</span>
   </button>
   <a
     href={`tel:${number}`}
     aria-label={fillHotline(labels.callLabel, hotline)}
-    class:list={[action, 'border-red-600 bg-red-600 text-white hover:bg-red-700']}
+    class:list={[action, touch, 'border-red-600 bg-red-600 text-white hover:bg-red-700']}
   >
     <Phone className="h-4 w-4" aria-hidden="true" />
     {labels.call}

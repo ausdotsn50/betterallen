@@ -380,13 +380,18 @@ test.describe('Hotline panel', () => {
     await expect(page).toHaveURL(/\/$/);
 
     await opener.click();
-    await panel(page)
-      .getByRole('button', { name: 'Copy MDRRMO number' })
-      .click();
+    const copy = panel(page).getByRole('button', {
+      name: 'Copy MDRRMO number',
+    });
+    await copy.click();
+    // The button shows the result where the person tapped.
+    await expect(copy).toHaveAttribute('data-copy-done');
     await expect(panel(page).getByRole('status')).toHaveText(
       'MDRRMO number copied: 09617609997'
     );
     await expect(toast(page)).toBeEmpty();
+    await page.clock.runFor(4_000);
+    await expect(copy).not.toHaveAttribute('data-copy-done');
     await panel(page).getByRole('button', { name: 'Close hotlines' }).click();
     await expect(panel(page)).toBeHidden();
 
@@ -394,6 +399,23 @@ test.describe('Hotline panel', () => {
     await opener.click();
     await page.mouse.click(5, 400);
     await expect(panel(page)).toBeHidden();
+  });
+
+  test('a failed copy shows the number in the panel', async ({ page }) => {
+    await breakClipboard(page);
+    await open(page, '/');
+    await bar(page).getByRole('link', { name: 'All hotlines' }).click();
+    const copy = panel(page).getByRole('button', {
+      name: 'Copy MDRRMO number',
+    });
+    await copy.click();
+    const status = panel(page).getByRole('status');
+    await expect(status).toHaveText('Could not copy. MDRRMO: 09617609997');
+    expect((await status.boundingBox())!.height).toBeGreaterThan(20);
+    await expect(copy).not.toHaveAttribute('data-copy-done');
+    await page.clock.runFor(12_000);
+    await expect(status).toBeEmpty();
+    expect((await status.boundingBox())!.height).toBeLessThanOrEqual(1);
   });
 
   test.describe('on a small phone', () => {
