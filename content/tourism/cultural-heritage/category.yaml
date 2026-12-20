@@ -1,0 +1,7 @@
+name: Cultural and Heritage Sites
+description: Visit historical landmarks and cultural sites that showcase Allen's rich heritage.
+icon: Landmark
+color:
+  bg: bg-purple-100
+  text: text-purple-600
+  border: border-purple-500

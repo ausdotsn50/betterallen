@@ -4,7 +4,11 @@ import useEmblaCarousel, {
 } from 'embla-carousel-react';
 
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+// Kapwa-first (ADR-0003): the carousel's prev/next buttons are the
+// kapwa Button, not a local shadcn copy. Icon sizing is expressed via
+// className (size-8) because kapwa Button sizes are sm/md/lg text
+// buttons; variant defaults to outline.
+import { Button } from '@bettergov/kapwa/button';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
 type CarouselApi = UseEmblaCarouselType[1];
@@ -93,6 +97,8 @@ function Carousel({
 
   React.useEffect(() => {
     if (!api) return;
+    // Sync the initial Embla scroll state on mount (upstream shadcn pattern).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     onSelect(api);
     api.on('reInit', onSelect);
     api.on('select', onSelect);
@@ -172,9 +178,9 @@ function CarouselItem({ className, ...props }: React.ComponentProps<'div'>) {
 function CarouselPrevious({
   className,
   variant = 'outline',
-  size = 'icon-sm',
+  size = 'sm',
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: Omit<React.ComponentProps<typeof Button>, 'children'>) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel();
 
   return (
@@ -183,7 +189,7 @@ function CarouselPrevious({
       variant={variant}
       size={size}
       className={cn(
-        'absolute touch-manipulation rounded-full',
+        'absolute size-8 shrink-0 touch-manipulation rounded-full p-0',
         orientation === 'horizontal'
           ? 'top-1/2 -left-12 -translate-y-1/2'
           : '-top-12 left-1/2 -translate-x-1/2 rotate-90',
@@ -202,9 +208,9 @@ function CarouselPrevious({
 function CarouselNext({
   className,
   variant = 'outline',
-  size = 'icon-sm',
+  size = 'sm',
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: Omit<React.ComponentProps<typeof Button>, 'children'>) {
   const { orientation, scrollNext, canScrollNext } = useCarousel();
 
   return (
@@ -213,7 +219,7 @@ function CarouselNext({
       variant={variant}
       size={size}
       className={cn(
-        'absolute touch-manipulation rounded-full',
+        'absolute size-8 shrink-0 touch-manipulation rounded-full p-0',
         orientation === 'horizontal'
           ? 'top-1/2 -right-12 -translate-y-1/2'
           : '-bottom-12 left-1/2 -translate-x-1/2 rotate-90',

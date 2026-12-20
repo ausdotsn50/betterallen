@@ -1,0 +1,7 @@
+name: Cafes and Dining
+description: Explore local cafes, restaurants, and dining spots offering delicious local and international cuisine.
+icon: Coffee
+color:
+  bg: bg-amber-100
+  text: text-amber-600
+  border: border-amber-500

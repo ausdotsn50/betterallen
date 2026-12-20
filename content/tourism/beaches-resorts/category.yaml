@@ -1,0 +1,7 @@
+name: Beaches and Resorts
+description: Discover the pristine beaches and luxury resorts that make Allen a coastal paradise.
+icon: Waves
+color:
+  bg: bg-cyan-100
+  text: text-cyan-600
+  border: border-cyan-500

@@ -1,0 +1,103 @@
+kind: municipal-office
+entries:
+  - slug: municipal-mayor
+    office_name: MUNICIPAL MAYOR
+    department_head:
+      name: KATRINA MAE E. SUAN
+  - slug: public-employment-service-office
+    office_name: PESO MANAGER
+    icon: IdCard
+    department_head:
+      name: LOVELY MAY L. JAVINES
+  - slug: municipal-vice-mayor
+    office_name: MUNICIPAL VICE MAYOR
+    department_head:
+      name: CHRISTIAN G. LAO
+  - slug: sangguniang-bayan-secretary
+    office_name: SANGGUNIANG BAYAN SECRETARY
+    department_head:
+      name: ALICE C. ARCE
+  - slug: municipal-planning-and-development-office
+    office_name: MUNICIPAL PLANNING AND DEVELOPMENT OFFICE
+    icon: Compass
+    department_head:
+      name: CARLO T. OMBROG - OIC
+  - slug: local-civil-registry-office
+    office_name: LOCAL CIVIL REGISTRAR'S
+    icon: FileBadge
+    department_head:
+      name: PAOLA GRACE H. LACSAMANA
+  - slug: municipal-budget-office
+    office_name: MUNICIPAL BUDGET OFFICE
+    icon: ChartPie
+    department_head:
+      name: CIPRIANO G. GARDOQUE
+  - slug: municipal-accounting-office
+    office_name: MUNICIPAL ACCOUNTING OFFICE
+    icon: Calculator
+    department_head:
+      name: IMEE A. ESPONILLA
+  - slug: municipal-treasurers-office
+    office_name: MUNICIPAL TREASURER'S OFFICE
+    icon: Wallet
+    department_head:
+      name: CATALINA O. GABAD
+  - slug: municipal-assessors-office
+    office_name: MUNICIPAL ASSESSOR'S OFFICE
+    icon: LandPlot
+    department_head:
+      name: VAL JULUIS R. CESAR - OIC
+  - slug: municipal-health-office
+    office_name: MUNICIPAL HEALTH OFFICE
+    icon: Stethoscope
+    department_head:
+      name: DAISY F. ABASOLO
+  - slug: municipal-social-welfare-development-office
+    office_name: MUNICIPAL SOCIAL WELFARE AND DEVELOPMENT OFFICE
+    icon: HandHelping
+    department_head:
+      name: LANY S. CASTRO
+  - slug: municipal-agriculture-office
+    office_name: MUNICIPAL AGRICULTURE OFFICE
+    icon: Sprout
+    department_head:
+      name: JUDY P. MORADO
+  - slug: municipal-engineering-office
+    office_name: MUNICIPAL ENGINEERING OFFICE
+    icon: HardHat
+    department_head:
+      name: CARLO T. OMBROG
+  - slug: municipal-human-resource-management-office
+    office_name: HUMAN RESOURCE AND MANAGEMENT OFFICE
+    icon: UserCheck
+    department_head:
+      name: RACHEL M. PORNELOS - OIC
+  - slug: municipal-mdrrmo-office
+    office_name: MUNICIPAL DISASTER RISK REDUCTION MANAGEMENT OFFICE
+    icon: Siren
+    department_head:
+      name: ALBERTO G. CABACANG
+  - slug: municipal-tourism-office
+    office_name: MUNICIPAL TOURISM OFFICE
+    icon: TreePalm
+    department_head:
+      name: BEVY IVY S. NALDA
+  - slug: municipal-environment-and-natural-resources-office
+    office_name: MUNICIPAL ENVIRONMENT AND NATURAL RESOURCES OFFICE
+    icon: TreePine
+    department_head:
+      name: ROY G. PORNELOS
+  - slug: municipal-nutrition-office
+    office_name: MUNICIPAL NUTRITION ACTION OFFICE
+    icon: Apple
+    department_head:
+      name: ANTONETE JE-ANN F. CABAHUG - OIC
+  - slug: local-youth-and-development-office
+    office_name: LOCAL YOUTH DEVELOPMENT OFFICE
+    icon: Smile
+    department_head:
+      name: KIM O. PUASO
+  - slug: municipal-information-officer
+    office_name: MUNICIPAL INFORMATION OFFICER
+    department_head:
+      name: ART WENSO G. TAN - DESIGNATE

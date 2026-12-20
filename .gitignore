@@ -61,3 +61,8 @@ terraform.rc
 .terraform.lock.hcl
 # Generated files
 public/sitemap.xml
+
+# Astro
+.astro
+test-results
+playwright-report

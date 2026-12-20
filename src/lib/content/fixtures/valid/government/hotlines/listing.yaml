@@ -1,0 +1,6 @@
+kind: hotline
+entries:
+  - name: Police Station
+    slug: allen-mps
+    icon: ShieldAlert
+    number: '09164742061'

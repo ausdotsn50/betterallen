@@ -1,0 +1,17 @@
+places:
+  - name: Mango Corner
+    slug: mango-corner
+    description:
+    barangay: Cabacungan
+    image: /images/mango-corner.jpg
+  - name: Park Zone
+    slug: park-zone
+    description: ''
+    barangay: Cabacungan
+    image: /images/park-zone.jpg
+  - name: Don Macchiatos
+    slug: don-macchiatos
+    description: '   '
+    barangay: Cabacungan
+    image: /images/don-macchiatos.jpg
+    contact:

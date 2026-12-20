@@ -1,0 +1,300 @@
+---
+// The home hero map: the San Bernardino Strait, with the ferry from
+// Matnog arriving in Allen. The chart (coast and depth lines) is an
+// image made from OpenStreetMap data; the route and ferry are drawn over
+// it in the same coordinates. One unit is about 45 m.
+//
+// The map fits the crossing into its size container (HomeHero.astro).
+//
+// Allen is the focal point: its municipal boundary (NAMRIA and PSA,
+// through OCHA) is outlined from the start, and lights up when the
+// ferry docks.
+//
+// The drawing at rest is the arrival. The crossing is an animation that
+// ends there, so reduced motion shows the ferry docked.
+import chart from '../assets/strait-map.svg?url';
+
+const { straitLabel, alt } = Astro.props as {
+  straitLabel: string;
+  alt: string;
+};
+const TOWN =
+  'M1023 471q-1 1-1 2-1 1 1 6 2 5 8 10 5 5 8 11 2 5 3 7 1 1 2 3 0 2-1 6 0 3 1 7 1 4 4 8 4 4 8 6 4 2 7 6 3 4 5 5 2 1 4 3 1 2 0 7 0 5 2 14 2 10 2 11-1 2-1 3 1 2-2 4-2 2-3 10 0 8 2 11 1 4 5 7 4 3 5 5 1 2 0 4-1 2-1 6 0 3-3 7-4 3-4 7-1 3-1 4 1 1 3 2 1 1 2 3 1 2 24 0 23-3 46 1 23 3 70 0 46-3 46-4 0-1-34-26-33-26-45-37-12-11-20-21-9-10-17-21-8-11-16-15-8-4-13-10-5-6-8-15-3-9-6-12-3-4-8-12-5-8-18-48-13-39-15-38-2 2-2 3-1 1-4 4-3 3-4 6-2 2-6 5-4 3-3 6 1 3 3 6 2 3 1 4 0 2-2 3-2 0-5 2-2 2-4 2-2 0-4 1-1 1-1 5 0 3-4 14-4 10-6 12z';
+const ROUTE = 'M601 387C700 428 930 590 1075 585';
+---
+
+<div class="map">
+  <img
+    src={chart}
+    alt={alt}
+    width="2787"
+    height="1689"
+    decoding="async"
+    class="chart h-full w-full max-w-none"
+  />
+  <svg
+    viewBox="-824 0 2787 1689"
+    class="absolute inset-0 h-full w-full"
+    aria-hidden="true"
+  >
+    <defs>
+      <radialGradient id="town-glow">
+        <stop offset="0.25" stop-color="#fff1c2" stop-opacity="0.14"></stop>
+        <stop offset="1" stop-color="#fff1c2" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+    <path d={TOWN} class="boundary"></path>
+    <g class="lit">
+      <circle cx="1120" cy="545" r="230" fill="url(#town-glow)"></circle>
+      <path d={TOWN} class="town"></path>
+    </g>
+    <path d={ROUTE} class="route"></path>
+    <path d={ROUTE} class="wake" pathLength="1"></path>
+    <circle cx="601" cy="387" r="3.5" class="port"></circle>
+    <circle cx="1075" cy="585" r="5" class="pulse"></circle>
+    <circle cx="1075" cy="585" r="5" class="port dock"></circle>
+
+    <!-- The bow is at 0 0, so the ferry stops at the port, not on it. -->
+    <g class="ferry" style={`offset-path:path('${ROUTE}')`}>
+      <g class="ferry-size">
+        <path d="M-66-21L-64-30H-56L-55-21Z" class="funnel"></path>
+        <path d="M-32-21V-30" class="mast"></path>
+        <path d="M-72-15V-21H-30Q-26-21-23-15Z" class="hull"></path>
+        <path d="M-79-9V-15H-20Q-15-15-11-9Z" class="hull"></path>
+        <path d="M-74-12H-20M-68-18H-30" class="windows"></path>
+        <path d="M-84-9H0Q-5-1-13 3H-77Q-82 2-84-9Z" class="hull"></path>
+        <path d="M-82.5-3.5H-6" class="stripe"></path>
+      </g>
+    </g>
+  </svg>
+  <span class="label matnog" aria-hidden="true">Matnog</span>
+  <span class="label strait" aria-hidden="true">{straitLabel}</span>
+  <span class="label allen" aria-hidden="true">Allen</span>
+</div>
+
+<style>
+  .map {
+    /* Space above Matnog for its label, and below the town. */
+    --above: 2rem;
+    --below: 0.5rem;
+    --free: calc(100cqh - var(--above) - var(--below));
+    /* The width of the crossing. From Matnog to the south end of Allen,
+       the map drops by 0.576 of that. */
+    --route: min(var(--route-max), var(--free) / 0.576);
+    --width: calc(var(--route) * 2787 / 474);
+    position: absolute;
+    /* Center the crossing (838 486) on its place in the container. */
+    left: calc(var(--route-center) - var(--width) * 1662 / 2787);
+    top: calc(
+      var(--above) + (var(--free) - var(--route) * 0.576) / 2 - var(--width) *
+        387 / 2787
+    );
+    width: var(--width);
+    aspect-ratio: 2787 / 1689;
+  }
+  /* On very short screens the edge of the chart can show. */
+  .chart {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 12%,
+      black 88%,
+      transparent
+    );
+  }
+  .route,
+  .wake {
+    fill: none;
+    stroke: white;
+    stroke-linecap: round;
+  }
+  .route {
+    stroke-width: 1.5;
+    stroke-dasharray: 5 6;
+    opacity: 0.35;
+  }
+  .wake {
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    opacity: 0.65;
+  }
+  .port {
+    fill: white;
+  }
+  .dock {
+    stroke: var(--color-primary-900);
+    stroke-width: 2;
+  }
+  .boundary {
+    fill: none;
+    stroke: #fdc70c;
+    stroke-opacity: 0.4;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .town {
+    /* A light tint, outlined in the yellow of the logo. */
+    fill: rgb(from var(--color-primary-300) r g b / 0.4);
+    stroke: #fdc70c;
+    stroke-opacity: 0.85;
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+  }
+  .ferry {
+    offset-distance: 100%;
+    offset-rotate: 0deg;
+  }
+  .ferry-size {
+    transform: scale(0.8);
+  }
+  .hull {
+    fill: white;
+    stroke: var(--color-primary-800);
+    stroke-width: 0.75;
+  }
+  .windows {
+    fill: none;
+    stroke: var(--color-primary-700);
+    stroke-width: 1.6;
+    stroke-dasharray: 3 1.6;
+  }
+  .stripe {
+    stroke: var(--color-primary-500);
+    stroke-width: 1.8;
+  }
+  .mast {
+    stroke: white;
+    stroke-width: 1;
+  }
+  .funnel {
+    /* The yellow of the sun in the logo. */
+    fill: #fdc70c;
+  }
+  .pulse {
+    fill: none;
+    stroke: #fdc70c;
+    stroke-width: 1.5;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .label {
+    position: absolute;
+    white-space: nowrap;
+    color: rgb(from var(--color-primary-100) r g b / 0.8);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+  .matnog {
+    left: 51.13%;
+    top: 22.91%;
+    translate: -50% calc(-100% - 0.6rem);
+  }
+  .allen {
+    /* Inside the boundary, so it never seems to name other land. */
+    left: 70.26%;
+    top: 36%;
+    color: white;
+    font-size: clamp(0.9375rem, 1.3cqw, 1.25rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    translate: -50% -50%;
+  }
+  .strait {
+    left: 60.5%;
+    top: 24%;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    translate: -50% -50%;
+  }
+  @media (min-width: 40rem) {
+    .map {
+      --above: 2.75rem;
+    }
+    .ferry-size {
+      transform: scale(0.48);
+    }
+    .strait {
+      font-size: 0.8125rem;
+    }
+  }
+
+  @container (max-height: 9.5rem) {
+    .strait {
+      display: none;
+    }
+    /* The town is too small for its name: it goes beside it. */
+    .allen {
+      left: 69.9%;
+      top: 28.4%;
+      translate: 0.25rem -50%;
+    }
+  }
+  /* No room for the crossing (a phone on its side): only Allen, which
+     is 0.56 of the crossing high. */
+  @container (max-height: 6rem) {
+    .map {
+      --route: calc((100cqh - 0.75rem) / 0.56);
+      top: calc(0.25rem - var(--width) * 395 / 2787);
+    }
+    .route,
+    .wake,
+    .ferry,
+    .port,
+    .pulse,
+    .matnog {
+      display: none;
+    }
+    .allen {
+      font-size: 0.9375rem;
+      translate: 0.625rem -50%;
+    }
+  }
+
+  /* Under five seconds in total, so it needs no pause button. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ferry {
+      animation: sail 3.6s 0.3s cubic-bezier(0.4, 0, 0.3, 1) backwards;
+    }
+    .wake {
+      animation: wake 3.6s 0.3s cubic-bezier(0.4, 0, 0.3, 1) backwards;
+    }
+    .pulse {
+      animation: pulse 1s 3.7s ease-out;
+    }
+    .lit {
+      animation: light 1s 3.5s ease-out backwards;
+    }
+    /* Beside the town, the name waits until the town is lit. */
+    @container (max-height: 9.5rem) {
+      .allen {
+        animation: light 1s 3.5s ease-out backwards;
+      }
+    }
+  }
+  @keyframes sail {
+    from {
+      offset-distance: 16%;
+    }
+  }
+  @keyframes wake {
+    from {
+      stroke-dashoffset: 0.84;
+    }
+  }
+  @keyframes light {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pulse {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: scale(6);
+    }
+  }
+</style>

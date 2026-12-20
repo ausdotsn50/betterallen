@@ -1,0 +1,105 @@
+places:
+  - name: Jamie's Cafe
+    slug: jamies-kain
+    description: A cozy local cafe with a variety coffee drinks and homemade pastries.
+    barangay: Sabang II
+    image: ./images/jamies.jpg
+    mapsUrl: https://maps.app.goo.gl/9aP78bBiurBymqu27
+    socialUrl: https://www.facebook.com/p/Jamies-Cafe-61559833925746/
+  - name: Bobby's Cafe
+    slug: bobbys-cafe
+    description: Open-air cafe, dine and drink while experiencing scenic views.
+    barangay: Sabang II
+    image: https://static2.menufyy.com/bobbys-cafe-albums-1.jpg
+    mapsUrl: https://maps.app.goo.gl/DaNgu8E1sxjDAgaA6
+    contact: 0928 370 7051
+    socialUrl: https://www.facebook.com/bobbyscafe23/
+  - name: Maria's Garden
+    slug: marias-garden
+    description: Dine and eat with nature, enjoy the cozy atmosphere and artful decor.
+    barangay: Sabang II
+    image: ./images/marias-garden.jpg
+    mapsUrl: https://maps.app.goo.gl/oUP6QfykXJCEcZNaA
+  - name: Maria's Kitchen
+    slug: marias-kitchen
+    description: Dine by the ocean view with cozy decor and filling meals.
+    barangay: Kinabranan I
+    image: ./images/marias-kitchen.jpg
+    mapsUrl: https://maps.app.goo.gl/EhjHaTvLFTtfvTqw5
+    contact: 0912 236 5864
+    socialUrl: https://www.facebook.com/p/Marias-Kitchen-100063728483159/
+  - name: Edward's Hill Cafe
+    slug: edwards-hill
+    description: A hilltop café worth the climb, offering scenic views and a relaxed escape.
+    barangay: Lipata
+    image: ./images/edwards-hill.jpg
+    mapsUrl: https://maps.app.goo.gl/m6YD516mVuB1sFCr5
+    contact: 0977 699 3933
+    socialUrl: https://www.facebook.com/profile.php?id=61559433273582
+  - name: Rams Food Haus
+    slug: rams-food-haus
+    description: A roadside grill house serving affordable and yummy grilled treats, perfect for a quick stop.
+    barangay: Kinabranan II
+    image: ./images/rams-food-haus.jpg
+    mapsUrl: https://maps.app.goo.gl/CHWJK36qKQxZEgPL9
+    contact: 0977 801 2626
+  - name: Hungry Hurry Sizzling Hub
+    slug: hungry-hurry
+    description: An affordable sizzling hub serving up hot sisig, tapa, and more.
+    barangay: Kinabranan II
+    image: ./images/hungry-hurry.jpg
+    mapsUrl: https://maps.app.goo.gl/CHWJK36qKQxZEgPL9
+    socialUrl: https://www.facebook.com/profile.php?id=100063921829727
+  - name: Sarah's Restaurant and KTV
+    slug: sarahs
+    description: A lively restaurant and KTV spot for good food and fun-filled singing nights with friends and family.
+    barangay: Sabang II
+    image: ./images/sarahs.jpg
+    mapsUrl: https://maps.app.goo.gl/d3LnNujiT9PaLy9r5
+    contact: 0930 304 9588
+    socialUrl: https://www.facebook.com/sarahsrestaurantandktv
+  - name: N'Grande Sea Garden Resto
+    slug: ngrande
+    description: A seaside garden restaurant known for stunning sea views and the best halo-halo in town.
+    barangay: Tasvilla
+    image: ./images/ngrande.jpg
+    mapsUrl: https://maps.app.goo.gl/vRzmfsTGU5pMwehV9
+    contact: 0962 316 4190
+    socialUrl: https://www.facebook.com/NGrandeSeaGardenResto
+  - name: Reap Rap Bistro
+    slug: reaprap
+    description: A top-view bistro and disco spot offering panoramic views, good food, and a lively night scene.
+    barangay: Sabang I
+    image: ./images/reaprap.jpg
+    mapsUrl: https://maps.app.goo.gl/8WPhezTXVHdR2HMZ6
+    contact: 0962 316 4190
+    socialUrl: https://www.facebook.com/NGrandeSeaGardenResto
+  - name: Sigad Billiards and Resto
+    slug: sigad
+    description: A premier resto with top-tier billiards, Filipino-Chinese cuisine, and live music for a full night out.
+    barangay: Kinabranan II
+    image: ./images/sigad.jpg
+    mapsUrl: https://maps.app.goo.gl/uWDe4DFRe2QzFrQh6
+    contact: 0969 261 4760
+    socialUrl: https://www.facebook.com/profile.php?id=61586142385311
+    featured: true
+  - name: Mango Corner
+    slug: mango-corner
+    description: A local cafe in Barangay Jubasan.
+    barangay: Jubasan
+    image: ./images/mango-corner.jpg
+    socialUrl: https://www.facebook.com/profile.php?id=61562084612957
+  - name: Park Zone
+    slug: park-zone
+    description: A local park-side cafe in Barangay Jubasan.
+    barangay: Jubasan
+    image: ./images/park-zone.jpg
+    mapsUrl: https://maps.app.goo.gl/yQXRzKmkErYMGY5J9
+    contact: 0905 176 7709
+    socialUrl: https://www.facebook.com/Parkzoneallen
+  - name: Don Macchiatos
+    slug: don-macchiatos
+    description: A coffee shop in Barangay Sabang II.
+    barangay: Sabang II
+    image: ./images/don-macchiatos.jpg
+    socialUrl: https://www.facebook.com/profile.php?id=100088215007936

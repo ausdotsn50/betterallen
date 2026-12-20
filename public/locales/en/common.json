@@ -2,7 +2,7 @@
   "site_name": "BetterAllen.org",
   "site_description": "A community-run portal for the Municipality of Allen",
   "hero": {
-    "title": "BetterAllen.org",
+    "title": "Welcome to BetterAllen.org",
     "subtitle": "A community-run portal for the Municipality of Allen, Northern Samar.",
     "nationalId": "National ID",
     "birthCertificate": "Birth Certificate",
@@ -10,9 +10,10 @@
     "popular_services": "Popular Services",
     "search_service": "Search Service",
     "search_placeholder": "Search services...",
-    "browse_services": "Browse Services",
-    "contact_us": "Contact Us",
-    "no_results": "No results found"
+    "no_results": "No results found",
+    "strait": "San Bernardino Strait",
+    "map_credit": "Map data from",
+    "map_alt": "Map of the San Bernardino Strait, with the ferry route from Matnog to Allen"
   },
   "services": {
     "title": "Services & Information",
@@ -80,18 +81,57 @@
     "title": "Latest News & Updates"
   },
   "footer": {
-    "copyright": "© 2026 BetterAllen. All content is public domain unless otherwise specified."
+    "copyright": "© 2026 BetterAllen. All content is public domain unless otherwise specified.",
+    "aboutAllen": "About Allen",
+    "aboutBetterGov": "About BetterGov",
+    "communityDiscord": "Community Discord",
+    "allServices": "All Services",
+    "electedOfficials": "Elected Officials",
+    "municipalOffices": "Municipal Offices",
+    "barangays": "Barangays",
+    "openData": "Open Data",
+    "freedomOfInformation": "Freedom of Information",
+    "officialGazette": "Official Gazette",
+    "contributeAtGithub": "Contribute at GitHub",
+    "sitemap": "Sitemap",
+    "logoAlt": "BetterAllen logo"
   },
   "navbar": {
     "home": "Home",
     "government": "Government",
     "services": "Services",
+    "servicesAll": "All Services",
     "tourism": "Tourism",
+    "tourismAll": "All Tourism",
     "hotlines": "Hotlines",
+    "emergencyHotlines": "Emergency hotlines",
+    "allHotlines": "All hotlines",
     "holidays": "Holidays",
     "about": "About",
+    "aboutAllen": "About Allen",
+    "aboutBetterGov": "About BetterGov",
     "contact": "Contact",
-    "transparency": "Transparency"
+    "transparency": "Transparency",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "homeLabel": "BetterAllen home"
+  },
+  "hotline": {
+    "copy": "Copy",
+    "call": "Call",
+    "copyLabel": "Copy {name} number",
+    "callLabel": "Call {name} at {number}",
+    "copyNumber": "Copy number",
+    "copied": "{name} number copied: {number}",
+    "copyFailed": "Could not copy. {name}: {number}",
+    "pause": "Pause hotline rotation",
+    "play": "Play hotline rotation",
+    "closePanel": "Close hotlines"
+  },
+  "tourismHero": {
+    "pausePhotos": "Pause photos",
+    "playPhotos": "Play photos"
   },
   "joinUs": {
     "stripTitle": "🚀 Join the #CivicTech Revolution",

@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from 'astro';
+import EnPage from '../../../tourism/[category]/[place].astro';
+import { getContent } from '../../../../lib/content-data';
+import { placePaths } from '../../../../lib/routes';
+
+// Filipino twin of `/tourism/[category]/[place]` (T7, #33).
+export const getStaticPaths = (async () =>
+  placePaths(await getContent())
+) satisfies GetStaticPaths;
+
+const { place } = Astro.props;
+---
+
+<EnPage place={place} />

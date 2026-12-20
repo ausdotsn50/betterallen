@@ -1,0 +1,152 @@
+---
+import { Image } from 'astro:assets';
+import { MapPin, Phone } from 'lucide-react';
+import { FacebookIcon } from '../../../components/BrandIcons';
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { getContent, markdownContentFor, resolveContentImage } from '../../../lib/content-data';
+import { localePath } from '../../../lib/i18n';
+import { placePaths, tourismCategory } from '../../../lib/routes';
+
+export const getStaticPaths = (async () =>
+  placePaths(await getContent())
+) satisfies GetStaticPaths;
+
+const { place } = Astro.props;
+const lp = (path: string) => localePath(Astro.currentLocale, path);
+const content = await getContent();
+const category = tourismCategory(content, place.categorySlug);
+const image = resolveContentImage(`tourism/${place.categorySlug}`, place.image);
+// Optional Markdown body lives at tourism/<category>/<place>.md.
+const PlaceBody = place.body
+  ? markdownContentFor(`tourism/${place.categorySlug}/${place.slug}.md`)
+  : null;
+const ogImage = image ? image.src : place.image;
+---
+
+<BaseLayout
+  title={place.name}
+  description={place.description}
+  keywords={`${place.name}, tourism, travel, Allen, ${place.barangay}`}
+  image={ogImage}
+  type="website"
+>
+  <main class="bg-white py-12">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6">
+      <Breadcrumbs class="mb-8" />
+
+      <h1 class="mb-4 text-3xl font-bold leading-relaxed md:text-4xl">{place.name}</h1>
+
+      {
+        image ? (
+          <Image
+            src={image}
+            alt={`${place.name} in ${place.barangay}, Allen`}
+            widths={[640, 960, 1280]}
+            sizes="(max-width: 896px) 100vw, 896px"
+            loading="eager"
+            fetchpriority="high"
+            class="mb-6 w-full rounded-xl object-cover"
+          />
+        ) : (
+          <img
+            src={place.image}
+            alt={`${place.name} in ${place.barangay}, Allen`}
+            width="800"
+            height="450"
+            class="mb-6 w-full rounded-xl object-cover"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        )
+      }
+
+      <p class="mb-4 text-lg text-gray-700">{place.description}</p>
+
+      <dl class="mb-6 space-y-2 text-gray-700">
+        <div class="flex items-center gap-2">
+          <MapPin className="h-5 w-5 text-primary-600" aria-hidden="true" />
+          <dt class="font-semibold">Barangay</dt>
+          <dd>{place.barangay}</dd>
+        </div>
+        {
+          category && (
+            <div class="flex items-center gap-2">
+              <dt class="font-semibold">Category</dt>
+              <dd>
+                <a
+                  href={lp(`/tourism/${category.slug}`)}
+                  class={`rounded-sm px-2 py-1 text-xs font-medium ${category.color?.bg ?? 'bg-primary-100'} ${category.color?.text ?? 'text-primary-700'}`}
+                >
+                  {category.name}
+                </a>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+
+      <div class="mb-8 flex flex-wrap gap-3">
+        {
+          place.mapsUrl && (
+            <a
+              href={place.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`View ${place.name} on maps in a new tab`}
+              class="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-5 py-2.5 font-semibold text-white hover:bg-primary-500"
+            >
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              View on Maps
+            </a>
+          )
+        }
+        {
+          place.contact && (
+            <a
+              href={`tel:${place.contact}`}
+              aria-label={`Call ${place.name} at ${place.contact}`}
+              class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 font-semibold text-gray-800 hover:border-primary-300"
+            >
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              {place.contact}
+            </a>
+          )
+        }
+        {
+          place.socialUrl && (
+            <a
+              href={place.socialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Visit ${place.name} social media page in a new tab`}
+              class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 font-semibold text-gray-800 hover:border-primary-300"
+            >
+              <FacebookIcon className="h-4 w-4" aria-hidden="true" />
+              Social Media
+            </a>
+          )
+        }
+      </div>
+
+      {
+        PlaceBody && (
+          <div class="prose max-w-none">
+            <PlaceBody />
+          </div>
+        )
+      }
+
+      <p class="mt-8">
+        <a
+          href={lp(`/tourism/${place.categorySlug}`)}
+          class="font-medium text-primary-600 hover:text-primary-700"
+        >
+          ← Back to {category?.name ?? place.categorySlug}
+        </a>
+      </p>
+    </div>
+  </main>
+</BaseLayout>

@@ -1,0 +1,7 @@
+places:
+  - name: Gabaldon Ruins
+    slug: allen-heritage-museum
+    description: A historical school building ruin built during the American colonial era. Located in the Municipality's elementary school.
+    barangay: Kinabranan I
+    image: ./images/gabaldon.jpg
+    mapsUrl: https://maps.app.goo.gl/j2HRLM19esqtssXS9

@@ -1,0 +1,5 @@
+places:
+  - name: Caba Beach
+    slug: caba-beach
+    description: A beachfront resort offering cottage rentals.
+    image: /images/caba.jpg

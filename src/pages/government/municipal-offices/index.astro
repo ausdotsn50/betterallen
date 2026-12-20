@@ -1,0 +1,108 @@
+---
+import { Phone, User } from 'lucide-react';
+import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
+import ContentIcon from '../../../components/ContentIcon';
+import { getContent } from '../../../lib/content-data';
+import { governmentListing } from '../../../lib/routes';
+import { formatGovName, toTitleCase } from '../../../lib/stringUtils';
+
+const content = await getContent();
+const offices = (
+  governmentListing(content, 'municipal-office', 'municipal-offices')
+    ?.entries ?? []
+)
+  .slice()
+  .sort((a, b) =>
+    formatGovName(a.office_name, 'department').localeCompare(formatGovName(b.office_name, 'department'))
+  );
+---
+
+<GovernmentLayout
+  title="Municipal Offices"
+  description="Directory of municipal offices."
+  bannerTitle="Municipal Offices"
+  bannerDescription="Municipal departments and agencies responsible for specific areas of governance."
+>
+  <main aria-label="Municipal offices directory">
+    <div class="mb-6 text-center">
+      <h2 class="text-3xl font-bold">Municipal Offices</h2>
+      <p class="mx-auto mt-2 max-w-lg text-gray-600">
+        Directory of local government offices and departments.
+      </p>
+    </div>
+
+    <p class="mb-5 text-xs font-bold uppercase tracking-widest text-gray-500">
+      {offices.length} active offices
+    </p>
+
+    {
+      offices.length === 0 ? (
+        <p class="rounded-xl border border-gray-200 bg-white p-6 text-center text-gray-500">
+          No municipal office data available.
+        </p>
+      ) : (
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {offices.map(office => (
+            <article
+              class="group flex h-full flex-col rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-md"
+              aria-label={`${toTitleCase(formatGovName(office.office_name, 'department'))} office`}
+            >
+              <div class="flex items-start gap-3 p-5 pb-2">
+                <div class="shrink-0 rounded-lg border border-primary-100 bg-primary-50 p-2.5 text-primary-600 shadow-sm" aria-hidden="true">
+                  <ContentIcon name={office.icon ?? 'Building2'} className="h-5 w-5" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h2 class="text-lg font-bold leading-tight text-gray-900">
+                    {toTitleCase(formatGovName(office.office_name, 'department'))}
+                  </h2>
+                  <p class="mt-1 break-words text-xs font-bold uppercase tracking-widest text-primary-700">
+                    {office.office_name}
+                  </p>
+                </div>
+              </div>
+              {office.department_head?.name ? (
+                <div class="mx-5 mt-2 flex items-center gap-2 rounded-xl border border-gray-100 bg-gray-50 px-3 py-2">
+                  <User className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+                  <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                      Department Head
+                    </p>
+                    <p class="text-sm font-bold leading-tight text-black">
+                      {toTitleCase(office.department_head.name)}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div class="mx-5 h-11" aria-hidden="true" />
+              )}
+              <div class="mt-auto flex items-center justify-between gap-4 border-t border-gray-100 px-5 pb-4 pt-3">
+                {office.department_head?.contact ? (
+                  <a
+                    href={`tel:${office.department_head.contact}`}
+                    aria-label={`Call the department head of ${toTitleCase(formatGovName(office.office_name, 'department'))} at ${office.department_head.contact}`}
+                    class="flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-primary-800"
+                  >
+                    <Phone className="h-3 w-3" aria-hidden="true" />
+                    <span>{office.department_head.contact}</span>
+                  </a>
+                ) : (
+                  <span class="text-xs italic text-gray-500">No contact</span>
+                )}
+                {office.website && (
+                  <a
+                    href={office.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-sm font-semibold text-primary-600 hover:text-primary-700"
+                  >
+                    Website
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )
+    }
+  </main>
+</GovernmentLayout>

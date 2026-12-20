@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Card, CardContent, CardFooter, CardHeader } from '@bettergov/kapwa/card';
+import { Banner } from '@bettergov/kapwa/banner';
+import { Button } from '@bettergov/kapwa/button';
+import DismissibleBannerDemo from '../components/design-system/DismissibleBannerDemo';
+import CarouselDemo from '../components/design-system/CarouselDemo';
+
+// Visual check page for T5 (#31): one token system driving kapwa
+// primitives (Card, Banner, Button) and retained shadcn copied-source
+// components (carousel), in both themes.
+// Card/Button/static Banner are server-rendered; only the dismissible
+// Banner (client:idle) and the carousel (client:visible — Embla needs
+// the viewport) below are Islands. See docs/islands-audit.md (#34).
+const themes = ['light', 'dark'] as const;
+---
+
+<BaseLayout title="Design system check" chrome={false}>
+  <main class="mx-auto max-w-4xl space-y-10 px-6 py-16">
+    <h1 class="text-4xl font-bold">Design system check</h1>
+    <p>
+      Kapwa Card, Banner, and Button plus the retained shadcn carousel,
+      rendered from the single token entrypoint in src/styles/global.css
+      (Allen primary #0a75b8) in both themes.
+    </p>
+
+    {
+      themes.map((theme) => (
+        <section
+          data-theme={theme}
+          data-testid={`theme-${theme}`}
+          class:list={[
+            'space-y-6 rounded-xl p-6',
+            theme === 'dark'
+              ? 'dark bg-background text-foreground'
+              : 'bg-background text-foreground',
+          ]}
+        >
+          <h2 class="text-2xl font-semibold capitalize">{theme} theme</h2>
+
+          <div class="flex flex-wrap gap-3">
+            <div
+              class="h-10 w-24 rounded-md bg-primary"
+              data-testid={`swatch-primary-${theme}`}
+            />
+            <div class="h-10 w-24 rounded-md bg-primary-500" />
+            <div class="h-10 w-24 rounded-md bg-kapwa-brand-500" />
+            <div class="h-10 w-24 rounded-md bg-secondary-500" />
+            <div class="h-10 w-24 rounded-md bg-accent-500" />
+          </div>
+
+          <Card hoverable>
+            <CardHeader>Card heading</CardHeader>
+            <CardContent>
+              Kapwa Card rendered on the server with no client JavaScript.
+            </CardContent>
+            <CardFooter>Card footer</CardFooter>
+          </Card>
+
+          <div class="flex flex-wrap gap-3">
+            <Button variant="primary">Primary button</Button>
+            <Button variant="secondary">Secondary button</Button>
+            <Button variant="outline">Outline button</Button>
+            <Button variant="ghost">Ghost button</Button>
+            <Button variant="link">Link button</Button>
+          </div>
+
+          <Banner
+            type="info"
+            title="Static banner"
+            description="A static kapwa Banner with no dismiss behaviour."
+            icon
+          />
+          <DismissibleBannerDemo
+            client:idle
+            testId={`dismissible-banner-${theme}`}
+          />
+
+          <CarouselDemo client:visible testId={`carousel-${theme}`} />
+        </section>
+      ))
+    }
+  </main>
+</BaseLayout>

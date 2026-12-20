@@ -1,0 +1,475 @@
+---
+import { ChevronDown, Clock, Menu, Thermometer, X } from 'lucide-react';
+import type { Category, Hotline } from '../lib/content';
+import type { LocaleDictionary } from '../lib/i18n';
+import HotlineBar from './HotlineBar.astro';
+import HotlinePanel from './HotlinePanel.astro';
+import { alternatePath, localePath, normalizeLocale } from '../lib/i18n';
+
+const {
+  services,
+  tourism = [],
+  government,
+  hotlines,
+  labels,
+  hotlineLabels,
+  locale: localeProp,
+  currentPath,
+} = Astro.props as {
+  services: Category[];
+  tourism?: Category[];
+  government: Category[];
+  hotlines: Hotline[];
+  labels: LocaleDictionary['navbar'];
+  hotlineLabels: LocaleDictionary['hotline'];
+  locale?: string;
+  currentPath?: string;
+};
+
+const locale = normalizeLocale(localeProp ?? Astro.currentLocale);
+const lp = (path: string) => localePath(locale, path);
+const here = currentPath ?? Astro.url.pathname;
+
+// Government and tourism navigation are auto-discovered from their
+// Categories (passed in by BaseLayout) — adding a Category folder
+// adds its link here with no code change.
+const govLinks = government.map(category => ({
+  label: category.name,
+  href: `/government/${category.slug}`,
+}));
+const tourismLinks = tourism.map(category => ({
+  label: category.name,
+  href: `/tourism/${category.slug}`,
+}));
+const locales = [
+  { code: 'en', name: 'English', short: 'EN' },
+  { code: 'fil', name: 'Filipino', short: 'FIL' },
+] as const;
+
+const navLink =
+  'inline-flex items-center gap-1 px-1.5 py-2 text-sm xl:px-3 font-semibold text-gray-700 hover:text-primary-600';
+const summaryLink = `${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`;
+// The wrapper's top padding is a transparent hover bridge: moving
+// the pointer from the trigger into the panel never leaves the
+// enclosing <details>, so hover-opened menus do not flicker shut.
+const menuPanelWrapper =
+  'absolute left-1/2 top-full z-50 hidden -translate-x-1/2 pt-2 group-open:block';
+const menuPanel =
+  'desktop-dropdown-panel w-64 rounded-xl border border-gray-200 bg-white p-2 shadow-lg';
+const menuItem =
+  'block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-primary-50 hover:text-primary-700';
+const sectionSummary =
+  'mobile-nav-summary flex cursor-pointer items-center justify-between rounded-lg px-3 py-3 text-base font-semibold text-gray-800 hover:bg-primary-50 list-none [&::-webkit-details-marker]:hidden';
+const sectionLink =
+  'block rounded-lg py-2 pl-6 pr-3 text-sm font-medium text-gray-700 hover:bg-primary-50 hover:text-primary-700';
+---
+
+<!-- src/lib/header-collapse.ts slides the header up by the height of
+     the red and blue bars (2.5rem + 2.25rem) after a scroll down. -->
+<header
+  class="sticky top-0 z-50 bg-white shadow-sm data-collapsed:-translate-y-19 motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out"
+>
+  <div data-header-bars>
+    <HotlineBar
+      hotlines={hotlines}
+      labels={hotlineLabels}
+      title={labels.emergencyHotlines}
+      allLabel={labels.allHotlines}
+      allHref={lp('/government/hotlines')}
+    />
+
+    <!-- Live clock / Allen temperature / forex line, restored from
+         the pre-Astro Navbar. The vanilla header script fills these
+         in (clock immediately; weather/forex deferred until idle,
+         cached in localStorage, graceful offline fallback). -->
+    <div class="bg-primary-900 text-white">
+      <div
+        class="mx-auto flex h-9 max-w-7xl items-center justify-end gap-3 px-4 text-xs sm:gap-4"
+      >
+        <span data-header-forex>$1 USD = ₱-</span>
+        <span aria-hidden="true" class="text-white/40">|</span>
+        <span class="inline-flex items-center gap-1">
+          <Thermometer className="h-3.5 w-3.5" aria-hidden="true" />
+          <span class="text-white/70">Allen</span>
+          <span><span data-header-temp>28</span>°C</span>
+        </span>
+        <span aria-hidden="true" class="hidden text-white/40 sm:inline">|</span>
+        <span class="hidden items-center gap-1 font-mono sm:inline-flex">
+          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+          <time data-header-clock>— PHT</time>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 lg:gap-2 xl:gap-4">
+    <a href={lp('/')} aria-label={labels.homeLabel} class="min-w-0 py-2 lg:shrink-0">
+      <img
+        src="/betterallen_navbar.webp"
+        alt="BetterAllen"
+        width="1235"
+        height="230"
+        class="h-auto max-h-10 w-auto lg:max-h-8 xl:max-h-10"
+      />
+    </a>
+
+    <nav class="hidden items-center lg:flex" aria-label="Main navigation">
+      <a href={lp('/')} class={navLink}>{labels.home}</a>
+
+      <details class="group relative" data-desktop-dropdown="services">
+        <summary class={summaryLink} data-testid="desktop-dropdown-trigger-services">
+          {labels.services}
+          <ChevronDown
+            className="h-4 w-4 transition-transform group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <div class={menuPanelWrapper}>
+          <div class={menuPanel}>
+            <a href={lp('/services')} class={menuItem}>{labels.servicesAll}</a>
+            {
+              services.map(category => (
+                <a href={lp(`/services/${category.slug}`)} class={menuItem}>
+                  {category.name}
+                </a>
+              ))
+            }
+          </div>
+        </div>
+      </details>
+
+      <details class="group relative" data-desktop-dropdown="government">
+        <summary class={summaryLink} data-testid="desktop-dropdown-trigger-government">
+          {labels.government}
+          <ChevronDown
+            className="h-4 w-4 transition-transform group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <div class={menuPanelWrapper}>
+          <div class={menuPanel}>
+            {
+              govLinks.map(link => (
+                <a href={lp(link.href)} class={menuItem}>{link.label}</a>
+              ))
+            }
+          </div>
+        </div>
+      </details>
+
+      {
+        tourismLinks.length > 0 ? (
+          <details class="group relative" data-desktop-dropdown="tourism">
+            <summary class={summaryLink} data-testid="desktop-dropdown-trigger-tourism">
+              {labels.tourism}
+              <ChevronDown
+                className="h-4 w-4 transition-transform group-open:rotate-180"
+                aria-hidden="true"
+              />
+            </summary>
+            <div class={menuPanelWrapper}>
+              <div class={menuPanel}>
+                <a href={lp('/tourism')} class={menuItem}>
+                  {labels.tourismAll}
+                </a>
+                {tourismLinks.map(link => (
+                  <a href={lp(link.href)} class={menuItem}>
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </details>
+        ) : (
+          <a href={lp('/tourism')} class={navLink}>
+            {labels.tourism}
+          </a>
+        )
+      }
+
+      <details class="group relative" data-desktop-dropdown="about">
+        <summary class={summaryLink} data-testid="desktop-dropdown-trigger-about">
+          {labels.about}
+          <ChevronDown
+            className="h-4 w-4 transition-transform group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <div class={menuPanelWrapper}>
+          <div class={menuPanel}>
+            <a href={lp('/about/allen')} class={menuItem}>Allen</a>
+            <a href={lp('/about/bettergov')} class={menuItem}>BetterGov</a>
+          </div>
+        </div>
+      </details>
+
+      <a href={lp('/contact')} class={navLink}>{labels.contact}</a>
+      <a
+        href="https://transparency.betterallen.org"
+        class={navLink}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {labels.transparency}
+      </a>
+    </nav>
+
+    <div class="flex shrink-0 items-center gap-2">
+      <!-- Language switcher (desktop): plain links, no JavaScript.
+           On small screens it lives inside the mobile menu dialog. -->
+      <nav
+        data-testid="language-switcher"
+        aria-label={labels.language}
+        class="hidden shrink-0 items-center gap-1 text-sm font-semibold lg:flex"
+      >
+        {
+          locales.map(entry => (
+            <a
+              href={alternatePath(here, entry.code)}
+              data-locale={entry.code}
+              aria-label={entry.name}
+              aria-current={locale === entry.code ? 'true' : undefined}
+              class:list={[
+                'rounded px-2 py-1',
+                locale === entry.code
+                  ? 'bg-primary-600 text-white'
+                  : 'text-gray-700 hover:text-primary-600',
+              ]}
+            >
+              {entry.short}
+            </a>
+          ))
+        }
+      </nav>
+
+      <button
+        type="button"
+        data-mobile-nav-open
+        aria-controls="site-mobile-menu"
+        class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 hover:text-primary-600 focus-visible:outline-2 focus-visible:outline-primary-600 lg:hidden"
+      >
+        <Menu className="h-5 w-5" aria-hidden="true" />
+        {labels.menu}
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu: a native modal <dialog> drawer. showModal()
+       gives top-layer rendering, inert page behind, focus trap and
+       Esc/back-gesture dismissal; closedby="any" adds light
+       dismiss on the backdrop (with a JS fallback where unsupported).
+       Scroll containment is overscroll CSS, not a body lock. -->
+  <dialog
+    id="site-mobile-menu"
+    data-mobile-nav
+    closedby="any"
+    aria-labelledby="site-mobile-menu-title"
+    class="site-mobile-nav"
+  >
+    <div class="flex h-full flex-col bg-white text-gray-800">
+      <div class="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+        <h2 id="site-mobile-menu-title" class="text-base font-bold">
+          {labels.menu}
+        </h2>
+        <button
+          type="button"
+          data-mobile-nav-close
+          aria-label={labels.closeMenu}
+          autofocus
+          class="inline-flex rounded-lg p-2 text-gray-700 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-600"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <nav
+        aria-label="Main navigation"
+        class="min-h-0 flex-1 overflow-y-auto p-2"
+      >
+        <a href={lp('/')} class={sectionSummary}>{labels.home}</a>
+
+        <details class="mobile-nav-section" name="site-mobile-nav-section">
+          <summary class={sectionSummary}>
+            {labels.services}
+            <ChevronDown
+              className="mobile-nav-chevron h-5 w-5 shrink-0 transition-transform"
+              aria-hidden="true"
+            />
+          </summary>
+          <div class="pb-1">
+            <a href={lp('/services')} class={sectionLink}>{labels.servicesAll}</a>
+            {
+              services.map(category => (
+                <a href={lp(`/services/${category.slug}`)} class={sectionLink}>
+                  {category.name}
+                </a>
+              ))
+            }
+          </div>
+        </details>
+
+        <details class="mobile-nav-section" name="site-mobile-nav-section">
+          <summary class={sectionSummary}>
+            {labels.tourism}
+            <ChevronDown
+              className="mobile-nav-chevron h-5 w-5 shrink-0 transition-transform"
+              aria-hidden="true"
+            />
+          </summary>
+          <div class="pb-1">
+            <a href={lp('/tourism')} class={sectionLink}>{labels.tourismAll}</a>
+            {
+              tourismLinks.map(link => (
+                <a href={lp(link.href)} class={sectionLink}>
+                  {link.label}
+                </a>
+              ))
+            }
+          </div>
+        </details>
+
+        <details class="mobile-nav-section" name="site-mobile-nav-section">
+          <summary class={sectionSummary}>
+            {labels.government}
+            <ChevronDown
+              className="mobile-nav-chevron h-5 w-5 shrink-0 transition-transform"
+              aria-hidden="true"
+            />
+          </summary>
+          <div class="pb-1">
+            {
+              govLinks.map(link => (
+                <a href={lp(link.href)} class={sectionLink}>
+                  {link.label}
+                </a>
+              ))
+            }
+          </div>
+        </details>
+
+        <details class="mobile-nav-section" name="site-mobile-nav-section">
+          <summary class={sectionSummary}>
+            {labels.about}
+            <ChevronDown
+              className="mobile-nav-chevron h-5 w-5 shrink-0 transition-transform"
+              aria-hidden="true"
+            />
+          </summary>
+          <div class="pb-1">
+            <a href={lp('/about/allen')} class={sectionLink}>
+              {labels.aboutAllen}
+            </a>
+            <a href={lp('/about/bettergov')} class={sectionLink}>
+              {labels.aboutBetterGov}
+            </a>
+          </div>
+        </details>
+
+        <a href={lp('/contact')} class={sectionSummary}>{labels.contact}</a>
+        <a
+          href="https://transparency.betterallen.org"
+          class={sectionSummary}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {labels.transparency}
+        </a>
+
+        <div class="border-t border-gray-200 px-3 py-3">
+          <nav
+            data-testid="language-switcher-mobile"
+            aria-label={labels.language}
+            class="flex items-center gap-1 text-sm font-semibold"
+          >
+            {
+              locales.map(entry => (
+                <a
+                  href={alternatePath(here, entry.code)}
+                  data-locale={entry.code}
+                  aria-label={entry.name}
+                  aria-current={locale === entry.code ? 'true' : undefined}
+                  class:list={[
+                    'rounded px-2 py-1',
+                    locale === entry.code
+                      ? 'bg-primary-600 text-white'
+                      : 'text-gray-700 hover:text-primary-600',
+                  ]}
+                >
+                  {entry.short}
+                </a>
+              ))
+            }
+          </nav>
+        </div>
+      </nav>
+    </div>
+  </dialog>
+
+</header>
+
+<HotlinePanel
+  hotlines={hotlines}
+  labels={hotlineLabels}
+  title={labels.hotlines}
+/>
+
+<p
+  data-hotline-toast
+  data-copied={hotlineLabels.copied}
+  data-copy-failed={hotlineLabels.copyFailed}
+  role="status"
+  class="fixed inset-x-4 bottom-4 z-60 mx-auto w-fit max-w-md rounded-lg bg-gray-900 px-4 py-3 text-center font-semibold text-white shadow-lg empty:pointer-events-none empty:opacity-0 data-failed:bg-error-700"
+></p>
+
+<!-- The page motion is here too, so that every page loads exactly one
+     small script (e2e/islands-images.spec.ts). -->
+<script>
+  import { initHeaderCollapse } from '../lib/header-collapse';
+  import { initSiteHeader } from '../lib/header-widgets';
+  import { initHeroPhotos } from '../lib/hero-photos';
+  import { initHotlines } from '../lib/hotlines';
+  import { initReveals } from '../lib/reveals';
+  initSiteHeader();
+  initHeaderCollapse();
+  initHotlines();
+  initReveals();
+  initHeroPhotos();
+</script>
+
+<style>
+  /* Mobile drawer dialog (defaults are overridden only while it is
+     the open modal; never set display unconditionally). */
+  .site-mobile-nav {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(20rem, 100vw);
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overscroll-behavior: contain;
+  }
+
+  .mobile-nav-section[open] .mobile-nav-chevron {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .desktop-dropdown-panel {
+      animation: desktop-dropdown-in 0.15s ease-out;
+    }
+    @keyframes desktop-dropdown-in {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
+</style>

@@ -1,0 +1,127 @@
+---
+import { Card, CardContent } from '@bettergov/kapwa/card';
+import { MapPin } from 'lucide-react';
+import { FacebookIcon } from '../../components/BrandIcons';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ContentIcon from '../../components/ContentIcon';
+import HeroPhoto from '../../components/HeroPhoto.astro';
+import RotationButton from '../../components/RotationButton.astro';
+import {
+  getContent,
+  getUiStrings,
+  resolveContentImage,
+} from '../../lib/content-data';
+import { localePath } from '../../lib/i18n';
+import { categoriesForSection } from '../../lib/routes';
+
+const content = await getContent();
+const lp = (path: string) => localePath(Astro.currentLocale, path);
+const categories = categoriesForSection(content, 'tourism');
+const ui = await getUiStrings(Astro.currentLocale);
+// The hero crossfades these photos (src/lib/hero-photos.ts).
+const [firstPhoto, ...otherPhotos] = content.places
+  .filter(p => p.featured)
+  .map(p => ({
+    image: resolveContentImage(`tourism/${p.categorySlug}`, p.image),
+    url: p.image,
+  }));
+const description =
+  'Discover the best tourist spots, accommodations, and attractions in Allen. Beaches, resorts, cafes, hotels, and more.';
+---
+
+<BaseLayout
+  title="Tourism"
+  description={description}
+  keywords="tourism, travel, beaches, resorts, hotels, dining, attractions, tourist spots"
+>
+  <section class="relative overflow-hidden py-16 text-white" aria-label="Tourism hero">
+    {
+      firstPhoto && (
+        <div data-hero-photos>
+          <HeroPhoto {...firstPhoto} first />
+          <template>
+            {otherPhotos.map(photo => (
+              <HeroPhoto {...photo} />
+            ))}
+          </template>
+          <RotationButton
+            pauseLabel={ui.tourismHero.pausePhotos}
+            playLabel={ui.tourismHero.playPhotos}
+            class="absolute bottom-4 right-4 z-20 h-11 w-11 bg-black/50"
+          />
+        </div>
+      )
+    }
+    <div class="absolute inset-0 bg-primary-900/65" aria-hidden="true" />
+    <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+      <Breadcrumbs onDark class="mb-6" />
+      <p class="inline-flex items-center gap-2 font-medium uppercase tracking-wide text-primary-200">
+        <MapPin aria-hidden="true" className="h-4 w-4" />
+        Allen, Northern Samar
+      </p>
+      <h1 class="mb-6 text-4xl font-bold tracking-wide md:text-5xl">Tourism</h1>
+      <p class="mb-2 text-xl font-bold text-primary-100 md:text-2xl">
+        "The Gateway of Eastern Visayas"
+      </p>
+      <p class="mb-6 max-w-xl text-base text-primary-100 md:text-xl">
+        Discover the Gateway to the Samar Island, where stunning coastal rock
+        formations and beaches meet the warm hospitality of a vibrant port town.
+      </p>
+      <div class="mb-6 flex gap-4">
+        <span class="w-fit rounded-4xl border border-primary-100/20 bg-primary-600 px-4 py-1 text-sm font-bold">
+          Allen yun
+        </span>
+        <span class="w-fit rounded-4xl border border-primary-100/20 bg-primary-600 px-4 py-1 text-sm font-bold">
+          Tara sa Norte!
+        </span>
+      </div>
+      <a
+        href="https://www.facebook.com/allensamartourism/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Follow Allen Tourism on Facebook"
+        class="inline-flex items-center gap-2 rounded-md bg-white px-6 py-3 text-base font-semibold text-primary-700 sm:text-lg"
+      >
+        <FacebookIcon aria-hidden="true" className="h-5 w-5" />
+        Follow @allensamartourism
+      </a>
+    </div>
+  </section>
+
+  <main class="bg-white py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <h2 class="text-2xl font-bold md:text-3xl">Browse by Category</h2>
+      <p class="mb-6 text-gray-600">
+        Discover the best places to visit, stay, and dine in Allen.
+      </p>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          categories.map(category => (
+            <a
+              href={lp(`/tourism/${category.slug}`)}
+              aria-label={`Browse ${category.name} tourism places`}
+              class="block"
+            >
+              <Card
+                hoverable
+                className={`h-full border-t-4 ${category.color?.border ?? 'border-primary-500'}`}
+              >
+                <CardContent>
+                  <div
+                    class={`mb-4 w-fit rounded-md p-3 ${category.color?.bg ?? 'bg-primary-100'} ${category.color?.text ?? 'text-primary-600'}`}
+                    aria-hidden="true"
+                  >
+                    <ContentIcon name={category.icon} className="h-6 w-6" />
+                  </div>
+                  <h3 class="mb-2 font-semibold text-gray-900">{category.name}</h3>
+                  <p class="text-sm text-gray-600">{category.description}</p>
+                </CardContent>
+              </Card>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+</BaseLayout>

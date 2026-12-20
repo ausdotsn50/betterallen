@@ -1,0 +1,11 @@
+places:
+  - name: Caba Beach
+    slug: caba-beach
+    description: A beachfront resort offering cottage rentals.
+    barangay: Cabacungan
+    image: /images/caba.jpg
+  - name: Caba Beach Copy
+    slug: caba-beach
+    description: A duplicate slug entry.
+    barangay: Cabacungan
+    image: /images/caba-2.jpg

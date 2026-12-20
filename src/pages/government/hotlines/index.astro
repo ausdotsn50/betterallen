@@ -1,0 +1,29 @@
+---
+import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
+import HotlineGrid from '../../../components/HotlineGrid.astro';
+import { getContent } from '../../../lib/content-data';
+import { governmentListing } from '../../../lib/routes';
+
+const content = await getContent();
+const hotlines =
+  governmentListing(content, 'hotline', 'hotlines')?.entries ?? [];
+---
+
+<GovernmentLayout
+  title="Hotlines"
+  description="Emergency and municipal hotline numbers for the Municipality of Allen."
+  keywords="hotlines, emergency contacts, police, fire, hospital, Allen"
+  bannerTitle="Hotlines"
+  bannerDescription="Emergency and municipal hotline numbers for the Municipality of Allen."
+>
+  <main aria-label="Hotlines directory">
+    <div class="mb-6 text-center">
+      <h2 class="text-3xl font-bold">Hotlines</h2>
+      <p class="mx-auto mt-2 max-w-lg text-gray-600">
+        Emergency and municipal hotline numbers. Copy a number, or call it
+        directly from your phone.
+      </p>
+    </div>
+    <HotlineGrid hotlines={hotlines} headingLevel="h2" />
+  </main>
+</GovernmentLayout>

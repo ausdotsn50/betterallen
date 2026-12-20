@@ -1,0 +1,11 @@
+kind: legislative
+entries:
+  - name: Apple P. Cajandab
+    position: Councilor
+    photo: /images/officials/apple-cajandab.jpg
+    term: '2025 - 2028'
+    contact: null
+    committee_chair:
+      - Appropriation, Budget & Finance
+    committee_member:
+      - Health and Sanitation

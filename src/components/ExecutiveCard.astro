@@ -1,0 +1,146 @@
+---
+import { Image } from 'astro:assets';
+import { Card, CardContent } from '@bettergov/kapwa/card';
+import { Gavel, Landmark, Mail, Phone, ShieldCheck } from 'lucide-react';
+import { resolveContentImage } from '../lib/content-data';
+import { isPrimaryMayor } from '../lib/routes';
+import { toTitleCase } from '../lib/stringUtils';
+import type { ExecutiveOfficial } from '../lib/content';
+
+const {
+  official,
+  href,
+  showContact = false,
+  headingLevel = 'h4',
+} = Astro.props as {
+  official: ExecutiveOfficial;
+  /** When set (home page), the whole card links here. */
+  href?: string;
+  /** Show phone/email/website rows (elected-officials page). */
+  showContact?: boolean;
+  headingLevel?: 'h3' | 'h4';
+};
+const Heading = headingLevel;
+
+const isMayor = isPrimaryMayor(official);
+const photo = resolveContentImage(
+  'government/elected-officials/executive',
+  official.photo
+);
+const contact =
+  official.contact && typeof official.contact === 'object'
+    ? official.contact
+    : { phone: undefined, email: undefined };
+const Wrapper = href ? 'a' : 'div';
+---
+
+<Card
+  className="group h-full border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+>
+  <Wrapper
+    href={href}
+    aria-label={href ? `View ${official.role} information` : undefined}
+    class={href ? 'inline-flex h-full w-full justify-center' : undefined}
+  >
+    <CardContent
+      className="flex h-full flex-col items-center space-y-4 px-4 py-6 text-center"
+    >
+      <div class="relative" aria-hidden={href ? undefined : 'true'}>
+        {
+          photo ? (
+            <Image
+              src={photo}
+              alt={href ? `${official.name}, ${official.role}` : ''}
+              width={96}
+              height={96}
+              widths={[96, 192]}
+              sizes="96px"
+              class:list={[
+                'h-24 w-24 rounded-full border-4 object-cover',
+                href ? undefined : 'shadow-sm',
+                isMayor ? 'border-primary-500' : 'border-secondary-400',
+              ]}
+            />
+          ) : (
+            <div
+              class:list={[
+                'flex h-24 w-24 items-center justify-center rounded-full border-4 shadow-sm',
+                isMayor
+                  ? 'border-primary-500 bg-white text-primary-600'
+                  : 'border-secondary-400 bg-white text-secondary-700',
+              ]}
+            >
+              {isMayor ? (
+                <Landmark className="h-10 w-10" aria-hidden="true" />
+              ) : (
+                <Gavel className="h-10 w-10" aria-hidden="true" />
+              )}
+            </div>
+          )
+        }
+        {
+          isMayor && (
+            <div class="absolute -bottom-1 -right-1 rounded-full border-2 border-white bg-primary-500 p-1.5 text-white shadow-md">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            </div>
+          )
+        }
+      </div>
+      <div class="w-full min-w-0 flex-1">
+        <p class="mb-1.5 text-sm font-bold uppercase tracking-widest text-primary-600">
+          {official.office ?? official.role}
+        </p>
+        <Heading class="mb-3 text-lg font-black leading-tight text-gray-900 md:text-xl">
+          Hon. {toTitleCase(official.name)}
+        </Heading>
+        <span
+          class:list={[
+            'inline-flex items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider',
+            isMayor
+              ? 'bg-primary-50 text-primary-700'
+              : 'bg-secondary-100 text-secondary-700',
+          ]}
+          aria-label={href ? undefined : `Role: ${official.role}`}
+        >
+          {official.role}
+        </span>
+      </div>
+      {
+        showContact && (contact.phone || contact.email) && (
+          <div class="mt-2 w-full border-t border-gray-100 pt-4">
+            <div class="flex flex-col gap-3 text-left">
+              {contact.phone && (
+                <div class="flex items-center gap-3">
+                  <Phone className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+                  <a href={`tel:${contact.phone}`} aria-label={`Call office: ${contact.phone}`} class="text-sm font-medium text-gray-900 hover:text-primary-600">
+                    {contact.phone}
+                  </a>
+                </div>
+              )}
+              {contact.email && (
+                <div class="flex items-center gap-3">
+                  <Mail className="h-4 w-4 shrink-0 text-primary-600" aria-hidden="true" />
+                  <a href={`mailto:${contact.email}`} aria-label={`Email: ${contact.email}`} class="text-sm font-medium text-gray-900 hover:text-primary-600 break-all">
+                    {contact.email}
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        )
+      }
+      {
+        showContact && official.website && (
+          <a
+            href={official.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-sm font-medium text-primary-600 hover:text-primary-700"
+          >
+            Website
+          </a>
+        )
+      }
+    </CardContent>
+  </Wrapper>
+</Card>

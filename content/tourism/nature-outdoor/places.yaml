@@ -1,0 +1,24 @@
+places:
+  - name: Punta Rock Formation
+    slug: punta-rock-formation
+    description: A unique rugged cliff by the shore, with a viewing platform at the top
+    barangay: Cabacungan
+    image: ./images/imaga-rock.jpg
+    mapsUrl: https://maps.app.goo.gl/4AGktifVqS2PX6DQ6
+    preview: true
+  - name: Tarangban Peak
+    slug: tarangban-peak
+    description: A rewarding hiking destination with a breathtaking top-view panorama.
+    barangay: Guin-arawayan
+    image: ./images/tarangban-peak.jpg
+    mapsUrl: https://maps.app.goo.gl/aE66KaU68qwJgWed8
+    featured: true
+    preview: true
+  - name: Kinaguitman Falls
+    slug: kinaguitman-falls
+    description: A modest waterfall surrounded by rocks, greenery, and a countryside atmosphere
+    barangay: Kinaguitman
+    image: ./images/kinaguitman-falls.jpg
+    mapsUrl: https://maps.app.goo.gl/Z3PYeaCHfsMsN23K7
+    socialUrl: https://www.facebook.com/profile.php?id=100065517848300
+    featured: true

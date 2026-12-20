@@ -1,0 +1,56 @@
+---
+import { Card, CardContent } from '@bettergov/kapwa/card';
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import ContentIcon from '../../../components/ContentIcon';
+import { getContent } from '../../../lib/content-data';
+import { localePath } from '../../../lib/i18n';
+import { serviceCategoryPaths, serviceDocumentUrl } from '../../../lib/routes';
+
+export const getStaticPaths = (async () =>
+  serviceCategoryPaths(await getContent())
+) satisfies GetStaticPaths;
+
+const { category, documents } = Astro.props;
+const lp = (path: string) => localePath(Astro.currentLocale, path);
+---
+
+<BaseLayout
+  title={category.name}
+  description={category.description}
+  keywords={`${category.name}, government services, public services, local government`}
+>
+  <main class="bg-white py-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+      <Breadcrumbs class="mb-8" />
+      <div class="mb-4 w-fit rounded-md bg-primary-100 p-3 text-primary-600" aria-hidden="true">
+        <ContentIcon name={category.icon} className="h-8 w-8" />
+      </div>
+      <h1 class="text-3xl font-bold leading-relaxed md:text-4xl">{category.name}</h1>
+      <p class="mb-6 max-w-lg text-gray-600">{category.description}</p>
+
+      <div class="space-y-4">
+        {
+          documents.map(doc => (
+            <a
+              href={lp(serviceDocumentUrl(category.slug, doc.slug))}
+              aria-label={`${doc.title} - ${category.name}`}
+              class="block"
+            >
+              <Card hoverable className="mb-4">
+                <CardContent>
+                  <h2 class="text-lg font-medium text-gray-900">{doc.title}</h2>
+                  <p class="mt-2 text-sm text-gray-600">{doc.description}</p>
+                  <span class="mt-2 inline-block rounded-sm bg-gray-100 px-2 py-1 text-xs font-medium text-gray-800" aria-label={`Category: ${category.name}`}>
+                    {category.name}
+                  </span>
+                </CardContent>
+              </Card>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </main>
+</BaseLayout>

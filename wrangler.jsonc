@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "betterallen",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+  // Required by `wrangler preview` (Cloudflare PR previews); may be empty.
+  "previews": {},
+}

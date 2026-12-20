@@ -1,0 +1,40 @@
+---
+import { buildSeoMeta } from '../lib/seo';
+import { site } from '../config/site';
+import { alternatePath, normalizeLocale } from '../lib/i18n';
+
+const { title, description, keywords, image, path, type } = Astro.props;
+const meta = buildSeoMeta({ title, description, keywords, image, path, type });
+const locale = normalizeLocale(Astro.currentLocale);
+const enUrl = `${site.url}${alternatePath(path, 'en')}`;
+const filUrl = `${site.url}${alternatePath(path, 'fil')}`;
+---
+
+<title>{meta.title}</title>
+<meta name="description" content={meta.description} />
+<meta name="keywords" content={meta.keywords} />
+<meta name="author" content={meta.siteName} />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content={site.themeColor} />
+<link rel="canonical" href={meta.canonical} />
+<meta property="og:type" content={meta.type} />
+<meta property="og:url" content={meta.canonical} />
+<meta property="og:title" content={meta.title} />
+<meta property="og:description" content={meta.description} />
+<meta property="og:image" content={meta.image} />
+<meta property="og:image:secure_url" content={meta.image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content={meta.siteName} />
+<meta property="og:locale" content={locale === 'fil' ? 'fil_PH' : 'en_US'} />
+<link rel="alternate" hreflang="en" href={enUrl} />
+<link rel="alternate" hreflang="fil" href={filUrl} />
+<link rel="alternate" hreflang="x-default" href={enUrl} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={meta.canonical} />
+<meta name="twitter:title" content={meta.title} />
+<meta name="twitter:description" content={meta.description} />
+<meta name="twitter:image" content={meta.image} />
+<link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />
+<link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />

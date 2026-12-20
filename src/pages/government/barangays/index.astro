@@ -1,0 +1,106 @@
+---
+import { MapPin, User } from 'lucide-react';
+import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
+import { getContent } from '../../../lib/content-data';
+import { governmentListing } from '../../../lib/routes';
+import { toTitleCase } from '../../../lib/stringUtils';
+
+const content = await getContent();
+const barangays = (
+  governmentListing(content, 'barangay', 'barangays')?.entries ?? []
+)
+  .slice()
+  .sort((a, b) => a.barangay_name.localeCompare(b.barangay_name));
+const cleanName = (name: string) =>
+  toTitleCase(name.replace(/^BARANGAY\s+/i, ''));
+---
+
+<GovernmentLayout
+  title="Barangays"
+  description={`Browse the ${barangays.length} component barangays of the municipality, including officials and contact information.`}
+  keywords="barangays, local government units, community, municipal subdivisions"
+  bannerTitle="Barangays"
+  bannerDescription="Local government units within the municipality, led by elected officials who manage community-level services and programs."
+>
+  <main aria-label="Barangays directory">
+    <div class="mb-6 text-center">
+      <h2 class="text-3xl font-bold">Barangays</h2>
+      <p class="mx-auto mt-2 max-w-lg text-gray-600">
+        The component barangays of the municipality.
+      </p>
+    </div>
+
+    <p class="mb-5 text-xs font-bold uppercase tracking-widest text-gray-500">
+      {barangays.length} component barangays
+    </p>
+
+    {
+      barangays.length === 0 ? (
+        <p class="rounded-xl border border-gray-200 bg-white p-6 text-center text-gray-500">
+          No barangays found.
+        </p>
+      ) : (
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {barangays.map(brgy => {
+            const punong = brgy.officials?.find(o =>
+              o.role?.includes('Punong Barangay')
+            );
+            const skChair = brgy.officials?.find(o =>
+              o.role?.includes('SK Chairperson')
+            );
+            const rows = [
+              { role: 'Punong Barangay', official: punong },
+              { role: 'SK Chairperson', official: skChair },
+            ];
+            return (
+              <article
+                class="h-full"
+                aria-label={`${cleanName(brgy.barangay_name)} barangay profile`}
+              >
+                <div class="flex h-full flex-col space-y-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:border-primary-200">
+                  <div class="flex items-start gap-3">
+                    <div class="shrink-0 rounded-lg border border-primary-400 bg-white p-2 text-primary-400 shadow-sm" aria-hidden="true">
+                      <MapPin className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <h2 class="text-base font-bold leading-tight text-gray-900">
+                        {cleanName(brgy.barangay_name)}
+                      </h2>
+                      <p class="mt-0.5 text-xs font-bold uppercase tracking-widest text-gray-500">
+                        Barangay Profile
+                      </p>
+                    </div>
+                  </div>
+                  {rows.map(({ role, official }) => (
+                    <div class="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2">
+                      <User className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+                      <div class="min-w-0">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                          {role}
+                        </p>
+                        <p class="text-sm font-bold leading-tight text-gray-900">
+                          {official?.name
+                            ? toTitleCase(official.name)
+                            : 'Awaiting Data'}
+                        </p>
+                        {(official?.contact || official?.email) && (
+                          <div class="mt-1 flex flex-col gap-0.5 text-[11px] text-gray-500">
+                            {official.contact && <span>{official.contact}</span>}
+                            {official.email && <span>{official.email}</span>}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                  {brgy.address && (
+                    <p class="text-sm text-gray-600">{brgy.address}</p>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )
+    }
+  </main>
+</GovernmentLayout>

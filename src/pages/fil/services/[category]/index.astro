@@ -1,0 +1,16 @@
+---
+import type { GetStaticPaths } from 'astro';
+import EnPage from '../../../services/[category]/index.astro';
+import { getContent } from '../../../../lib/content-data';
+import { serviceCategoryPaths } from '../../../../lib/routes';
+
+// Filipino twin of `/services/[category]` (T7, #33): same published
+// categories/documents, Filipino chrome, English content.
+export const getStaticPaths = (async () =>
+  serviceCategoryPaths(await getContent())
+) satisfies GetStaticPaths;
+
+const { category, documents } = Astro.props;
+---
+
+<EnPage category={category} documents={documents} />

@@ -1,0 +1,265 @@
+---
+import { Card, CardContent } from '@bettergov/kapwa/card';
+import { Clock, Globe, MapPin, Phone } from 'lucide-react';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlaceCard from '../components/PlaceCard.astro';
+import ExecutiveCard from '../components/ExecutiveCard.astro';
+import ContentIcon from '../components/ContentIcon';
+import HomeHero from '../components/HomeHero.astro';
+import {
+  getAboutAllen,
+  getAboutBetterGov,
+  getContent,
+  getUiStrings,
+} from '../lib/content-data';
+import {
+  categoriesForSection,
+  governmentListing,
+  isPrimaryMayor,
+} from '../lib/routes';
+import type { ExecutiveOfficial } from '../lib/content';
+import { localePath } from '../lib/i18n';
+import { reveal, revealGroup } from '../lib/reveals';
+
+const content = await getContent();
+const lp = (path: string) => localePath(Astro.currentLocale, path);
+const ui = await getUiStrings(Astro.currentLocale);
+const allen = await getAboutAllen();
+const bettergov = await getAboutBetterGov();
+
+const tourismCategories = categoriesForSection(content, 'tourism');
+const tourismCategory = (slug: string) =>
+  tourismCategories.find(c => c.slug === slug);
+
+// Preview places: `preview: true` entries, as the old home section did.
+const previewPlaces = content.places.filter(p => p.preview).slice(0, 3);
+
+const executive =
+  governmentListing(content, 'executive', 'elected-officials')?.entries ?? [];
+const mayor = executive.find(isPrimaryMayor);
+const viceMayor = executive.find(o => o.slug?.includes('vice'));
+
+const hotlines =
+  governmentListing(content, 'hotline', 'hotlines')?.entries ?? [];
+const firstHotline = hotlines[0];
+
+const description =
+  'Community-driven portal for the Municipality of Allen. Discover tourism attractions, government services, and local information for residents and visitors.';
+---
+
+<BaseLayout
+  title="Home"
+  description={description}
+  keywords="government, tourism, services, attractions, local government"
+>
+  <main class="grow">
+    <HomeHero />
+
+    <!-- Tourism preview -->
+    {
+      previewPlaces.length > 0 && (
+        <section class="border-0.5 border-gray-100 bg-gray-50 py-12" aria-label="Tourism preview">
+          <div class="mx-auto max-w-7xl px-4 sm:px-6">
+            <div {...reveal(30, 800)}>
+              <p class="mb-2 flex items-center gap-1 text-md font-bold uppercase tracking-wider text-primary-600">
+                <MapPin aria-hidden="true" className="h-4 w-4" /> Tourism
+              </p>
+              <h2 class="text-2xl font-bold md:text-3xl">Discover Allen</h2>
+              <p class="mb-6 text-gray-600">
+                Discover the best places to visit, stay, and dine in Allen.
+              </p>
+            </div>
+            <h3 {...reveal(12)} class="mb-6 text-xl font-bold">Popular Places in Allen</h3>
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" {...revealGroup(150)}>
+              {previewPlaces.map(place => (
+                <div {...reveal(12)}>
+                  <PlaceCard
+                    place={place}
+                    category={tourismCategory(place.categorySlug)}
+                  />
+                </div>
+              ))}
+            </div>
+            <div class="mt-8 text-center">
+              <a
+                href={lp('/tourism')}
+                class="group inline-flex items-center text-primary-600 transition-all hover:text-primary-700"
+              >
+                View All
+                <span aria-hidden="true" class="ml-1 transition-transform group-hover:translate-x-1">→</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Government activity -->
+    <section class="bg-white py-12" aria-label="Government leadership">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <div {...reveal(12)}>
+          <h2 class="text-2xl font-bold md:text-3xl">{ui.governmentActivity.title}</h2>
+          <p class="mb-6 text-gray-600">{ui.governmentActivity.description}</p>
+        </div>
+        <h3 {...reveal(12)} class="mb-6 mt-8 text-xl font-bold">Local Chief Executives</h3>
+
+        {(mayor || viceMayor) && (
+          <div class="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2" {...revealGroup(60)}>
+            {[
+              { official: mayor },
+              { official: viceMayor },
+            ]
+              .filter((x): x is { official: ExecutiveOfficial } => !!x.official)
+              .map(({ official }) => (
+                <div {...reveal(12)}>
+                  <ExecutiveCard
+                    official={official}
+                    href={lp('/government/elected-officials')}
+                  />
+                </div>
+              ))}
+          </div>
+        )}
+
+        <h3 {...reveal(12)} class="mb-6 mt-8 text-xl font-bold">Government Departments</h3>
+        <div class="grid gap-4 md:grid-cols-3" {...revealGroup(60)}>
+          {categoriesForSection(content, 'government')
+            .filter(c => c.slug !== 'hotlines')
+            .map(branch => (
+              <a
+                {...reveal(12)}
+                href={lp(`/government/${branch.slug}`)}
+                class="flex items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition-colors hover:border-primary-200"
+              >
+                <span class="rounded-xl bg-primary-50 p-2.5 text-primary-600">
+                  <ContentIcon name={branch.icon} className="h-6 w-6" />
+                </span>
+                <span>
+                  <span class="block text-base font-bold text-gray-900">{branch.name}</span>
+                  <span class="block text-sm text-gray-500">{branch.description}</span>
+                </span>
+              </a>
+            ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="bg-gray-50 py-12" aria-label="About Allen and BetterGov">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <div {...revealGroup(60)}>
+          <p {...reveal(10)} class="mb-1 text-xs font-bold uppercase tracking-widest text-primary-500">
+            Get to Know Us
+          </p>
+          <h2 {...reveal(10)} class="text-2xl font-bold text-gray-900 md:text-3xl">
+            About Allen &amp; BetterGov
+          </h2>
+          <p {...reveal(10)} class="mb-8 mt-2 text-gray-500">
+            Learn about the municipality behind this website and the volunteer
+            initiative that built it.
+          </p>
+        </div>
+        <div class="flex flex-col gap-4 sm:grid sm:grid-cols-2 sm:gap-6" {...revealGroup(60)}>
+          <div {...reveal(10)}>
+            <Card className="h-full border-gray-200 bg-white transition-all duration-200 hover:-translate-y-1 hover:border-primary-200">
+              <CardContent className="flex h-full flex-col justify-between p-8">
+                <div>
+                  <div class="mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600" aria-hidden="true">
+                    <MapPin className="h-5 w-5 text-white" aria-hidden="true" />
+                  </div>
+                  <h3 class="mb-2 text-xl font-bold text-gray-900">
+                    {allen.name}, {allen.province}
+                  </h3>
+                  <p class="text-sm leading-relaxed text-gray-500">{allen.card_description}</p>
+                </div>
+                <a href={lp('/about/allen')} class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary-600 hover:text-primary-500" aria-label="Learn more about Allen">
+                  Learn about Allen →
+                </a>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div {...reveal(10)}>
+            <Card className="h-full bg-primary-600 transition-all duration-200 hover:-translate-y-1 hover:bg-primary-500">
+              <CardContent className="flex h-full flex-col justify-between p-8">
+                <div>
+                  <div class="mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/20" aria-hidden="true">
+                    <Globe className="h-5 w-5 text-white" aria-hidden="true" />
+                  </div>
+                  <h3 class="mb-2 text-xl font-bold text-white">{bettergov.name}</h3>
+                  <p class="text-sm leading-relaxed text-primary-100">{bettergov.card_description}</p>
+                </div>
+                <a href={lp('/about/bettergov')} class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-primary-100" aria-label="Learn more about BetterGov">
+                  Learn about BetterGov →
+                </a>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact preview -->
+    <section class="bg-white py-16" aria-label="Contact information">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <div {...reveal(20)} class="mb-10 flex flex-col justify-between md:flex-row">
+          <div>
+            <h2 class="text-2xl font-bold text-gray-900 md:text-3xl">Contact Us</h2>
+            <p class="text-gray-600">Get in touch or access emergency hotlines.</p>
+          </div>
+          <a href={lp('/contact')} class="group hidden items-center font-medium text-primary-600 hover:text-primary-700 sm:inline-flex" aria-label="View all contact information">
+            View All
+            <span aria-hidden="true" class="ml-1 transition-transform group-hover:translate-x-1">→</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2" {...revealGroup(100, 200)}>
+          <div {...reveal(20)}>
+            <Card className="h-full">
+              <CardContent className="pt-6">
+                <div class="flex items-center space-x-4">
+                  <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600" aria-hidden="true">
+                    <Clock className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 class="text-lg font-medium text-gray-900">Office Hours</h3>
+                    <p class="text-sm text-gray-600 sm:text-base">Monday - Friday, 8:00 AM - 5:00 PM</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {
+            firstHotline && (
+              <div {...reveal(20)}>
+                <Card className="h-full">
+                  <CardContent className="pt-6">
+                    <div class="flex items-center space-x-4">
+                      <div class="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600" aria-hidden="true">
+                        <Phone className="h-6 w-6" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <h3 class="text-lg font-medium text-gray-900">Emergency Hotlines</h3>
+                        <a href={lp('/government/hotlines')} class="text-sm text-gray-600 hover:text-primary-600 sm:text-base">
+                          {firstHotline.name}: {firstHotline.number} — view all hotlines
+                        </a>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )
+          }
+        </div>
+
+        <div {...reveal(20)} class="mt-8 text-center md:hidden">
+          <a href={lp('/contact')} aria-label="View all contact information" class="group inline-flex items-center font-medium text-primary-600 hover:text-primary-700">
+            View All
+            <span aria-hidden="true" class="ml-1 transition-transform group-hover:translate-x-1">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

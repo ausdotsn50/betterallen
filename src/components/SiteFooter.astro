@@ -1,0 +1,146 @@
+---
+import { ExternalLink } from 'lucide-react';
+import {
+  FacebookIcon,
+  InstagramIcon,
+  TwitterIcon,
+  YoutubeIcon,
+} from './BrandIcons';
+import type { Category } from '../lib/content';
+import type { LocaleDictionary } from '../lib/i18n';
+import { localePath, normalizeLocale } from '../lib/i18n';
+
+const { services, labels, locale: localeProp } = Astro.props as {
+  services: Category[];
+  labels: LocaleDictionary;
+  locale?: string;
+};
+const lp = (path: string) =>
+  localePath(normalizeLocale(localeProp ?? Astro.currentLocale), path);
+const { footer, navbar } = labels;
+
+const social = [
+  { label: 'Facebook', href: 'https://facebook.com/govph', Icon: FacebookIcon },
+  { label: 'Twitter', href: 'https://twitter.com/govph', Icon: TwitterIcon },
+  { label: 'Instagram', href: 'https://instagram.com/govph', Icon: InstagramIcon },
+  { label: 'YouTube', href: 'https://youtube.com/govph', Icon: YoutubeIcon },
+];
+
+const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
+---
+
+<footer class="bg-gray-900 text-white">
+  <div class="container mx-auto px-4 pb-8 pt-12">
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <div class="mb-4 flex items-center">
+          <img
+            src="/betterallen_navbar_white_text.webp"
+            alt={footer.logoAlt}
+            width="1235"
+            height="230"
+            class="mr-3 h-12 w-auto"
+          />
+        </div>
+        <div class="flex space-x-4">
+          {
+            social.map(({ label, href, Icon }) => (
+              <a
+                href={href}
+                aria-label={label}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-gray-400 transition-colors hover:text-white"
+              >
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <nav aria-label={navbar.about}>
+        <h3 class="mb-4 text-lg font-semibold">{navbar.about}</h3>
+        <ul class="space-y-2">
+          <li><a href={lp('/about/allen')} class={linkClass}>{footer.aboutAllen}</a></li>
+          <li><a href={lp('/about/bettergov')} class={linkClass}>{footer.aboutBetterGov}</a></li>
+          <li><a href={lp('/contact')} class={linkClass}>{navbar.contact}</a></li>
+          <li>
+            <a href="https://discord.gg/mHtThpN8bT" class={linkClass} target="_blank" rel="noopener noreferrer">
+              {footer.communityDiscord}
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav aria-label={navbar.services}>
+        <h3 class="mb-4 text-lg font-semibold">{navbar.services}</h3>
+        <ul class="space-y-2">
+          <li><a href={lp('/services')} class={linkClass}>{footer.allServices}</a></li>
+          {
+            services.slice(0, 6).map(category => (
+              <li>
+                <a href={lp(`/services/${category.slug}`)} class={linkClass}>
+                  {category.name}
+                </a>
+              </li>
+            ))
+          }
+          <li><a href={lp('/government/hotlines')} class={linkClass}>{navbar.hotlines}</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label={navbar.government}>
+        <h3 class="mb-4 text-lg font-semibold">{navbar.government}</h3>
+        <ul class="space-y-2">
+          <li><a href={lp('/government/elected-officials')} class={linkClass}>{footer.electedOfficials}</a></li>
+          <li><a href={lp('/government/municipal-offices')} class={linkClass}>{footer.municipalOffices}</a></li>
+          <li><a href={lp('/government/barangays')} class={linkClass}>{footer.barangays}</a></li>
+          <li>
+            <a href="https://transparency.betterallen.org" class={linkClass} target="_blank" rel="noopener noreferrer">
+              {navbar.transparency}
+            </a>
+          </li>
+          <li>
+            <a href="https://data.gov.ph" class={linkClass} target="_blank" rel="noopener noreferrer">
+              {footer.openData}
+            </a>
+          </li>
+          <li>
+            <a href="https://www.foi.gov.ph" class={linkClass} target="_blank" rel="noopener noreferrer">
+              {footer.freedomOfInformation}
+            </a>
+          </li>
+          <li>
+            <a href="https://www.officialgazette.gov.ph" class={linkClass} target="_blank" rel="noopener noreferrer">
+              {footer.officialGazette}
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="mt-8 border-t border-gray-800 pt-8">
+      <div class="flex flex-col items-center justify-between md:flex-row">
+        <p class="mb-4 text-sm text-gray-400 md:mb-0">{footer.copyright}</p>
+        <div class="flex space-x-6">
+          <a
+            href="https://github.com/xandreiAThome/betterallen"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 text-sm text-gray-400 transition-colors hover:text-white"
+          >
+            {footer.contributeAtGithub}
+            <ExternalLink size={12} className="text-gray-600" aria-hidden="true" />
+          </a>
+          <a
+            href="/sitemap-index.xml"
+            class="text-sm text-gray-400 transition-colors hover:text-white"
+          >
+            {footer.sitemap}
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

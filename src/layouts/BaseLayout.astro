@@ -1,0 +1,82 @@
+---
+import SeoHead from '../components/SeoHead.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { getContent, getUiStrings } from '../lib/content-data';
+import { governmentListing, categoriesForSection } from '../lib/routes';
+import type { Hotline } from '../lib/content';
+import '../styles/global.css';
+
+const {
+  title,
+  description,
+  keywords,
+  image,
+  type,
+  chrome = true,
+} = Astro.props as {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  image?: string;
+  type?: string;
+  chrome?: boolean;
+};
+const lang = Astro.currentLocale ?? 'en';
+const locale = lang;
+// Canonical URLs have no trailing slash (except home), matching the
+// pre-Astro SEO builder; Astro's pathname includes one for folders.
+const barePath = Astro.url.pathname.replace(/\/$/, '') || '/';
+// The Filipino home keeps its trailing slash (`/fil/`), like `/`.
+const path = barePath === '/fil' ? '/fil/' : barePath;
+
+const content = chrome ? await getContent() : null;
+const ui = chrome ? await getUiStrings(locale) : null;
+const hotlines: Hotline[] = content
+  ? (governmentListing(content, 'hotline', 'hotlines')?.entries ?? [])
+  : [];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SeoHead
+      title={title}
+      description={description}
+      keywords={keywords}
+      image={image}
+      path={path}
+      type={type}
+    />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    {
+      chrome && content && ui && (
+        <SiteHeader
+          services={categoriesForSection(content, 'services')}
+          tourism={categoriesForSection(content, 'tourism')}
+          government={categoriesForSection(content, 'government')}
+          hotlines={hotlines}
+          labels={ui.navbar}
+          hotlineLabels={ui.hotline}
+          locale={locale}
+          currentPath={Astro.url.pathname}
+        />
+      )
+    }
+    <div class="grow">
+      <slot />
+    </div>
+    {
+      chrome && content && ui && (
+        <SiteFooter
+          services={categoriesForSection(content, 'services')}
+          labels={ui}
+          locale={locale}
+        />
+      )
+    }
+  </body>
+</html>

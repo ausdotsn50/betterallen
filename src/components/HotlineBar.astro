@@ -1,0 +1,77 @@
+---
+import { Copy, List, Phone } from 'lucide-react';
+import ContentIcon from './ContentIcon';
+import RotationButton from './RotationButton.astro';
+import type { Hotline } from '../lib/content';
+import type { LocaleDictionary } from '../lib/i18n';
+
+const { hotlines, labels, title, allLabel, allHref } = Astro.props as {
+  hotlines: Hotline[];
+  labels: LocaleDictionary['hotline'];
+  title: string;
+  allLabel: string;
+  allHref: string;
+};
+---
+
+<div class="bg-red-600 text-white" data-hotline-bar>
+  <div class="mx-auto flex h-10 max-w-7xl items-center gap-2 px-4 text-xs max-[359px]:gap-1 max-[359px]:px-2">
+    <span
+      class="inline-flex shrink-0 items-center gap-1 font-bold uppercase tracking-wider"
+    >
+      <Phone className="hidden h-3.5 w-3.5 sm:block" aria-hidden="true" />
+      <span class="sr-only md:not-sr-only">{title}</span>
+    </span>
+    <!-- src/lib/hotlines.ts turns the links into copy buttons and
+         shows them in rotating groups. Without it, this row scrolls. -->
+    <div
+      data-hotline-viewport
+      data-copy-title={labels.copyNumber}
+      class="group/bar min-w-0 flex-1 overflow-x-auto data-ready:overflow-hidden"
+    >
+      <ul
+        class="flex w-max gap-2 motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out"
+      >
+        {
+          hotlines.map(hotline => (
+            <li class="shrink-0 inert:opacity-0 motion-safe:transition-opacity motion-safe:duration-300">
+              <a
+                href={`tel:${hotline.number}`}
+                data-name={hotline.name}
+                data-number={hotline.number}
+                class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md bg-white/10 px-2 py-1.5 font-medium hover:bg-white/25 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+              >
+                {hotline.icon && (
+                  <ContentIcon
+                    name={hotline.icon}
+                    className="hidden h-3.5 w-3.5 sm:block"
+                  />
+                )}
+                {hotline.name}: <span class="font-mono">{hotline.number}</span>
+                <Copy
+                  className="hidden h-3 w-3 opacity-80 min-[360px]:group-data-ready/bar:block"
+                  aria-hidden="true"
+                />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <RotationButton
+      pauseLabel={labels.pause}
+      playLabel={labels.play}
+      class="h-7 w-7"
+    />
+    <!-- An icon on phones, so that the Hotlines keep their space. -->
+    <a
+      href={allHref}
+      data-hotline-panel-open
+      title={allLabel}
+      class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded font-semibold underline decoration-white/60 hover:decoration-white focus-visible:outline-2 focus-visible:outline-white sm:w-auto"
+    >
+      <List className="h-4 w-4 sm:hidden" aria-hidden="true" />
+      <span class="sr-only sm:not-sr-only">{allLabel}</span>
+    </a>
+  </div>
+</div>

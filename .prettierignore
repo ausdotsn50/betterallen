@@ -19,3 +19,5 @@ coverage
 package-lock.json
 yarn.lock
 pnpm-lock.yaml
+# Intentionally malformed YAML fixture for content validation tests (T3)
+src/lib/content/fixtures/malformed-yaml/

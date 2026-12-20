@@ -1,0 +1,7 @@
+places:
+  - name: Birmingham Allen Resort
+    slug: birmingham-hotel
+    description: A hotel resort in the heart of Allen.
+    barangay: Kinabranan II
+    image: /images/birmingham.jpg
+    featured: true

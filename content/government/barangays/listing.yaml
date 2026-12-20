@@ -1,0 +1,138 @@
+kind: barangay
+entries:
+  - slug: barangay-alejandro
+    barangay_name: ALEJANDRO
+    officials:
+      - role: Punong Barangay
+        name: Jocelyn B. Cadayong
+      - role: SK Chairperson
+        name: Vincent Karl M. Sytico
+  - slug: barangay-bonifacio
+    barangay_name: BONIFACIO
+    officials:
+      - role: Punong Barangay
+        name: Rommel Dineros
+      - role: SK Chairperson
+  - slug: barangay-cabacungan
+    barangay_name: CABACUNGAN
+    officials:
+      - role: Punong Barangay
+        name: Julian G. Cajandab
+      - role: SK Chairperson
+        name: Arnold Gubat Ombrog
+  - slug: barangay-calarayan
+    barangay_name: CALARAYAN
+    officials:
+      - role: Punong Barangay
+        name: Pedro G. Galino
+      - role: SK Chairperson
+        name: Aljun B. Delos Santos
+  - slug: barangay-frederick
+    barangay_name: FREDERICK
+    officials:
+      - role: Punong Barangay
+        name: Raul E. Florano
+      - role: SK Chairperson
+        name: Janine C. Esteves
+  - slug: barangay-guinarawayan
+    barangay_name: GUINARAWAYAN
+    officials:
+      - role: Punong Barangay
+        name: Christine Mendoza Puaso
+      - role: SK Chairperson
+        name: Ali G. Puaso
+  - slug: barangay-imelda
+    barangay_name: IMELDA
+    officials:
+      - role: Punong Barangay
+        name: Joy F. Porio
+      - role: SK Chairperson
+        name: Divine P. Gerero
+  - slug: barangay-jubasan
+    barangay_name: JUBASAN
+    officials:
+      - role: Punong Barangay
+        name: Manolito F. Gubat Jr.
+      - role: SK Chairperson
+        name: Kaisser Jefferson Jao
+  - slug: barangay-kinabranan-i
+    barangay_name: KINABRANAN I
+    officials:
+      - role: Punong Barangay
+        name: Luz J. Jamoralin
+      - role: SK Chairperson
+        name: Nomeriano III O. Diaz
+  - slug: barangay-kinabranan-ii
+    barangay_name: KINABRANAN II
+    officials:
+      - role: Punong Barangay
+        name: Joel V. Grande
+      - role: SK Chairperson
+        name: Paul Gigantana
+  - slug: barangay-kinagiutman
+    barangay_name: KINAGIUTMAN
+    officials:
+      - role: Punong Barangay
+        name: Alfonso M. Rarela Jr.
+      - role: SK Chairperson
+        name: Emmanuel Galaroza
+  - slug: barangay-lagundi
+    barangay_name: LAGUNDI
+    officials:
+      - role: Punong Barangay
+        name: Maximo L. Carlon Jr.
+      - role: SK Chairperson
+        name: Kent Leo G. Lim
+  - slug: barangay-lipata
+    barangay_name: LIPATA
+    officials:
+      - role: Punong Barangay
+        name: Rowena Lebria Rustia
+      - role: SK Chairperson
+        name: Ralph B. Presado
+  - slug: barangay-lo-oc
+    barangay_name: LO-OC
+    officials:
+      - role: Punong Barangay
+        name: James Rodolfo D. Suan
+      - role: SK Chairperson
+        name: Jeany Rose Vetonio
+  - slug: barangay-londres
+    barangay_name: LONDRES
+    officials:
+      - role: Punong Barangay
+        name: Bernadette Pragacha
+      - role: SK Chairperson
+        name: John Carlo Estinopo
+  - slug: barangay-sabang-i
+    barangay_name: SABANG I
+    officials:
+      - role: Punong Barangay
+        name: Alexander L. Suan
+      - role: SK Chairperson
+  - slug: barangay-sabang-ii
+    barangay_name: SABANG II
+    officials:
+      - role: Punong Barangay
+        name: Arturo Tobes Dubongco Jr.
+      - role: SK Chairperson
+        name: Winona Kyla Suan Galaroza
+  - slug: barangay-santa-rita
+    barangay_name: SANTA RITA
+    officials:
+      - role: Punong Barangay
+        name: Renato D. Cula
+      - role: SK Chairperson
+        name: Jessa Mae G. Cula
+  - slug: barangay-tasvilla
+    barangay_name: TASVILLA
+    officials:
+      - role: Punong Barangay
+        name: Benigno B. Floralde Sr.
+      - role: SK Chairperson
+  - slug: barangay-victoria
+    barangay_name: VICTORIA
+    officials:
+      - role: Punong Barangay
+      - role: SK Chairperson
+        name: Mark Floyd S. Are

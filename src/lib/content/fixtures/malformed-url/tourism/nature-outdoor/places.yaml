@@ -1,0 +1,8 @@
+places:
+  - name: Tarangban Peak
+    slug: tarangban-peak
+    description: A peak with views over Allen.
+    barangay: Kinaguitman
+    image: /images/tarangban-peak.jpg
+    mapsUrl: "https://maps.app.goo.gl/aE66KaU68qwJgWed8'"
+    socialUrl: 'not a url'

@@ -1,0 +1,7 @@
+name: Nature and Outdoor Spots
+description: Experience the natural beauty of Allen through its parks, mountains, and outdoor attractions.
+icon: Mountain
+color:
+  bg: bg-green-100
+  text: text-green-600
+  border: border-green-500

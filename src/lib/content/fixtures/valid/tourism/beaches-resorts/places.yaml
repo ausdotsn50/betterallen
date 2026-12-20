@@ -1,0 +1,17 @@
+places:
+  - name: Birmingham Allen Resort
+    slug: birmingham-hotel
+    description: A hotel resort in the heart of Allen.
+    barangay: Kinabranan II
+    image: /images/birmingham.jpg
+    mapsUrl: https://maps.app.goo.gl/rCpUBDLDgiyLdfjV9
+    contact: '0966 185 3693'
+    socialUrl: https://www.facebook.com/BirminghamAllenResort/
+  - name: Caba Beach
+    slug: caba-beach
+    description: A beachfront resort offering cottage rentals.
+    barangay: Cabacungan
+    image: https://static2.example.com/caba.jpg
+    preview: true
+    contact: null
+    mapsUrl: null

@@ -1,7 +1,0 @@
-# Education Category Pages
-# This file contains all the pages/services available under the Education category
-
-pages:
-  - name: 'Access early childhood education programs'
-    slug: 'access-early-childhood-education-programs'
-    description: 'Enroll your child in early childhood education programs offered by the municipal government.'

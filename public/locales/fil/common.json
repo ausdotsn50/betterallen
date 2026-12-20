@@ -2,7 +2,7 @@
   "site_name": "BetterAllen.org",
   "site_description": "Isang portal na pinapatakbo ng komunidad para sa Munisipalidat ng Allen",
   "hero": {
-    "title": "BetterAllen.org",
+    "title": "Maligayang pagdating sa BetterAllen.org",
     "subtitle": "Isang portal na pinapatakbo ng komunidad para sa Pamahalaan ng Munisipalidad ng Allen, Northern Samar",
     "nationalId": "Pambansang Pagkakakilanlan",
     "birthCertificate": "Sertipikong Tagapanganak",
@@ -10,9 +10,10 @@
     "popular_services": "Mga Sikat na Serbisyo",
     "search_service": "Maghanap ng Serbisyo",
     "search_placeholder": "Maghanap ng mga serbisyo...",
-    "browse_services": "Tuklasin ang Mga Serbisyo",
-    "contact_us": "Makipag-ugnayan sa Amin",
-    "no_results": "Walang nahanap na resulta"
+    "no_results": "Walang nahanap na resulta",
+    "strait": "Kipot ng San Bernardino",
+    "map_credit": "Datos ng mapa mula sa",
+    "map_alt": "Mapa ng Kipot ng San Bernardino, kasama ang ruta ng ferry mula Matnog papuntang Allen"
   },
   "services": {
     "title": "Mga Serbisyo & Impormasyon",
@@ -80,18 +81,57 @@
     "title": "Pinakabagong Balita at Update"
   },
   "footer": {
-    "copyright": "© 2026 BetterAllen. Ang lahat ng nilalaman ay nasa pampublikong domain maliban kung iba ang inilaan."
+    "copyright": "© 2026 BetterAllen. Ang lahat ng nilalaman ay nasa pampublikong domain maliban kung iba ang inilaan.",
+    "aboutAllen": "Tungkol sa Allen",
+    "aboutBetterGov": "Tungkol sa BetterGov",
+    "communityDiscord": "Discord ng Komunidad",
+    "allServices": "Lahat ng Mga Serbisyo",
+    "electedOfficials": "Mga Halal na Opisyal",
+    "municipalOffices": "Mga Tanggapan ng Munisipyo",
+    "barangays": "Mga Barangay",
+    "openData": "Bukas na Data",
+    "freedomOfInformation": "Kalayaan sa Impormasyon",
+    "officialGazette": "Opisyal na Gazette",
+    "contributeAtGithub": "Mag-ambag sa GitHub",
+    "sitemap": "Sitemap",
+    "logoAlt": "Logo ng BetterAllen"
   },
   "navbar": {
     "home": "Tahanan",
     "government": "Pamahalaan",
     "services": "Mga Serbisyo",
+    "servicesAll": "Lahat ng Mga Serbisyo",
     "tourism": "Turismo",
+    "tourismAll": "Lahat ng Turismo",
     "hotlines": "Mga Hotline",
+    "emergencyHotlines": "Mga Emergency Hotline",
+    "allHotlines": "Lahat ng Hotline",
     "holidays": "Mga Pista",
     "about": "Tungkol sa Amin",
+    "aboutAllen": "Tungkol sa Allen",
+    "aboutBetterGov": "Tungkol sa BetterGov",
     "contact": "Makipag-ugnayan",
-    "transparency": "Transparency"
+    "transparency": "Transparency",
+    "menu": "Menu",
+    "closeMenu": "Isara ang menu",
+    "language": "Wika",
+    "homeLabel": "Home ng BetterAllen"
+  },
+  "hotline": {
+    "copy": "Kopyahin",
+    "call": "Tawagan",
+    "copyLabel": "Kopyahin ang numero ng {name}",
+    "callLabel": "Tawagan ang {name} sa {number}",
+    "copyNumber": "Kopyahin ang numero",
+    "copied": "Nakopya ang numero ng {name}: {number}",
+    "copyFailed": "Hindi nakopya. {name}: {number}",
+    "pause": "Ihinto ang pag-ikot ng mga hotline",
+    "play": "Paikutin ang mga hotline",
+    "closePanel": "Isara ang mga hotline"
+  },
+  "tourismHero": {
+    "pausePhotos": "Ihinto ang mga larawan",
+    "playPhotos": "Paandarin ang mga larawan"
   },
   "joinUs": {
     "stripTitle": "🚀 Sumali sa #CivicTech Revolution",

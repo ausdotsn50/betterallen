@@ -1,0 +1,34 @@
+---
+import { Pause, Play } from 'lucide-react';
+
+// The script shows this button only when there is something to
+// rotate, and swaps its label (src/lib/rotation-button.ts).
+const { pauseLabel, playLabel, class: className } = Astro.props as {
+  pauseLabel: string;
+  playLabel: string;
+  class?: string;
+};
+---
+
+<button
+  type="button"
+  hidden
+  data-rotation-button
+  data-playing="true"
+  data-pause-label={pauseLabel}
+  data-play-label={playLabel}
+  aria-label={pauseLabel}
+  class:list={[
+    'group inline-flex shrink-0 items-center justify-center rounded-full text-white hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white',
+    className,
+  ]}
+>
+  <Pause
+    className="h-4 w-4 group-data-[playing=false]:hidden"
+    aria-hidden="true"
+  />
+  <Play
+    className="h-4 w-4 group-data-[playing=true]:hidden"
+    aria-hidden="true"
+  />
+</button>

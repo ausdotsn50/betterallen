@@ -1,444 +1,251 @@
-# 📝 Content Writing Guide for Local Government Websites
+# Content Guide — editing BetterAllen as a Maintainer
 
-This guide helps content contributors create clear, helpful, and accessible content for local government websites.
+BetterAllen is a static website. There is no CMS and no admin
+panel: **the files in this repository are the website content**. A
+Maintainer edits files, commits them, and the site rebuilds. This
+guide is the complete editing manual — you never need to touch
+application code (`src/`) to publish content.
 
-## 🎯 Content Principles
+You can edit entirely in the GitHub web interface (no install), or
+clone the repo and run `npm install && npm run dev` to preview
+locally at `http://localhost:4321`.
 
-### 1. **Citizen-First Approach**
+## The content tree
 
-- Write for your constituents, not for government officials
-- Use simple, clear language
-- Focus on what citizens need to know and do
-- Include practical, actionable information
+Everything editable lives under `content/`, one folder per
+**Category** (a named grouping inside Services, Government, or
+Tourism such as `business` or `beaches-resorts`):
 
-### 2. **Accessibility & Inclusion**
-
-- Use plain language (avoid jargon and acronyms)
-- Write in the language your constituents speak
-- Include multiple ways to access information
-- Consider different literacy levels
-
-### 3. **Accuracy & Timeliness**
-
-- Verify all information before publishing
-- Include dates and update schedules
-- Provide current contact information
-- Update content regularly
-
-## 📋 Content Structure
-
-### Department/Office Page Template
-
-```markdown
-# [Department/Office Name] — [Your City Name]
-
-Brief description of the department, its mandate, and who it serves.
-
----
-
-## About the Office
-
-| Information  | Details             |
-| ------------ | ------------------- |
-| **Head**     | [Name and Position] |
-| **Location** | [Office/Building]   |
-| **Phone**    | [Phone Number]      |
-| **Email**    | [Email Address]     |
-| **Hours**    | [Operating Hours]   |
-
----
-
-## Mandate and Functions
-
-Brief statement of the legal mandate and primary functions.
-
-- [Core function 1]
-- [Core function 2]
-- [Core function 3]
-
----
-
-## Key Programs and Services
-
-### [Program or Service Name]
-
-Short description of the program and who benefits from it.
-
-### [Program or Service Name]
-
-Short description of the program and who benefits from it.
-
----
-
-## Contact Information
-
-- **Address**: [Full Address with Landmarks]
-- **Phone**: [Phone Number]
-- **Email**: [Email Address]
-- **Facebook**: [Facebook Page - if available]
+```
+content/
+├── services/<category>/        # Service Documents (.md files)
+├── tourism/<category>/         # Places (places.yaml entries)
+├── government/<category>/      # Government Listings (listing.yaml)
+├── about/allen.yaml            # /about/allen page data
+├── about/bettergov.yaml        # /about/bettergov page data
+└── home/popular-services.json  # home page "popular services" tiles
 ```
 
-### Service Page Template
+The folder name is the Category's slug (URL part) and must be
+unique across the whole site — `content/services/legislative/` and
+a hypothetical `content/government/legislative/` cannot both
+exist. Files are discovered automatically: **adding a folder or a
+file is publishing, with no registration step anywhere.**
+
+## Categories: `category.yaml`
+
+Every Category folder has one metadata file:
+
+```yaml
+# content/services/business/category.yaml
+name: Business and Livelihood # required — shown as the heading
+description: What permits and clearances you need... # required
+icon: Building2 # required — a Lucide icon name (see below)
+```
+
+- **Required:** `name`, `description`, `icon`.
+- **Optional:** `slug` (omit it — the folder name is the slug; if
+  you write it, it must match the folder), `color` with
+  `bg`/`text`/`border` (only if you need custom chip colours).
+- `icon` must be a real [Lucide](https://lucide.dev/icons) icon
+  name, exact case (e.g. `Building2`, `ShieldAlert`, `Palmtree`).
+  An unknown icon name fails the build with an error naming the
+  file — pick from lucide.dev.
+- **Empty Categories are unpublished drafts.** A folder with a
+  `category.yaml` but no documents/places/entries gets no page and
+  no sitemap entry (just a build warning). It goes live by itself
+  the moment you add its first entry. This is how
+  `/services/environment` etc. stay hidden until they have content.
+
+## Service Documents (Services pages)
+
+**New page = one Markdown file** in the Category folder. The file
+name (without `.md`) is the URL slug:
+
+```
+content/services/business/secure-a-business-permit.md
+→ https://betterallen.org/services/business/secure-a-business-permit
+```
+
+Rules that matter:
+
+- **Title = first `# Heading`.** **Description = first paragraph**
+  after it. These two lines become the page title, the listing
+  card text, the search result text, and the SEO/social
+  description — write them for citizens, not for officials.
+- No frontmatter is needed. Write the body in Markdown (headings
+  `##`, lists, tables, links all render).
+- Keep requirements, fees, processing times, and steps explicit;
+  prefer numbered steps for "how to apply".
+
+Template:
 
 ```markdown
-# [Service Name] — [Your City Name]
+# Secure a Business Permit — Municipality of Allen
 
-Brief, clear description of what this service is and who it's for.
-
----
-
-## What You Need to Know
-
-| Information         | Details                |
-| ------------------- | ---------------------- |
-| **Where**           | [Office/Location Name] |
-| **When**            | [Schedule/Hours]       |
-| **Requirements**    | [What to bring]        |
-| **Cost**            | [Fees - if any]        |
-| **Processing Time** | [How long it takes]    |
-
----
-
-## How to Apply
-
-### Step 1: [Action]
-
-- [Specific instruction]
-- [What to bring/prepare]
-
-### Step 2: [Action]
-
-- [Specific instruction]
-- [Where to go/contact]
-
-### Step 3: [Action]
-
-- [Specific instruction]
-- [What happens next]
-
----
+One or two plain sentences: what this is and who it is for.
 
 ## Requirements
 
-### Documents Needed
+- [ ] Document 1
+- [ ] Document 2
 
-- [ ] [Document 1] - [Where to get it]
-- [ ] [Document 2] - [Where to get it]
-- [ ] [Document 3] - [Where to get it]
+## How to Apply
 
-### Eligibility
+1. First step.
+2. Second step.
 
-- [Who can apply]
-- [Age requirements]
-- [Residency requirements]
-- [Other qualifications]
+## Fees and Processing Time
 
----
-
-## Contact Information
-
-- **Office**: [Office Name]
-- **Address**: [Full Address with Landmarks]
-- **Phone**: [Phone Number]
-- **Email**: [Email Address]
-- **Hours**: [Operating Hours]
-- **Facebook**: [Facebook Page - if available]
-
----
-
-## Frequently Asked Questions
-
-**Q: [Common Question]**
-A: [Clear, helpful answer]
-
-**Q: [Common Question]**
-A: [Clear, helpful answer]
-
----
-
-## Related Services
-
-- [Link to related service 1]
-- [Link to related service 2]
-- [Link to related service 3]
+| Item | Details |
+| ---- | ------- |
+| Fee  | …       |
+| Time | …       |
 ```
 
-## ✍️ Writing Guidelines
+## Places (Tourism)
 
-### Language and Tone
+**New Place = one entry in the Category's `places.yaml`**, plus
+optional image and optional body. Each Place gets its own page at
+`/tourism/<category>/<place-slug>` automatically.
 
-**✅ DO:**
-
-- Use active voice: "You can apply online" not "Applications can be submitted online"
-- Write in second person: "You need to bring..." not "Applicants need to bring..."
-- Use simple words: "help" not "assistance"
-- Be specific: "Bring 2 valid IDs" not "Bring identification"
-
-**❌ DON'T:**
-
-- Use government jargon: "LGU" instead of "local government"
-- Use acronyms without explanation
-- Write in third person
-- Use passive voice unnecessarily
-
-### Formatting Best Practices
-
-#### Tables
-
-Use tables for structured information:
-
-```markdown
-| Service         | Location           | Hours            | Contact        |
-| --------------- | ------------------ | ---------------- | -------------- |
-| Health Check-up | City Health Office | Mon-Fri, 8AM-5PM | (032) 123-4567 |
+```yaml
+places:
+  - name: Caba Beach # required
+    slug: caba-beach # required — unique within this Category
+    description: A beautiful beachfront resort... # required
+    barangay: Cabacungan # required
+    image: ./images/caba.jpg # required — see Images below
+    mapsUrl: https://maps.app.goo.gl/... # optional — "View on Maps" button
+    contact: 0966 185 3693 # optional — shown only when present
+    socialUrl: https://www.facebook.com/... # optional — social button
+    featured: true # optional — adds its photo to the rotating /tourism hero (first one shows first)
+    preview: true # optional — eligible for home page tiles (first 3 shown)
 ```
 
-#### Lists
-
-Use numbered lists for steps, bullet points for options:
-
-```markdown
-1. Go to the office
-2. Fill out the form
-3. Submit requirements
-
-- Option 1: Online application
-- Option 2: In-person application
-- Option 3: Mail-in application
-```
-
-#### Headings
-
-Use clear, descriptive headings:
-
-```markdown
-## How to Apply for a Business Permit
-
-## What Documents Do You Need?
-
-## Where to Get Help
-```
-
-### Content Types
-
-#### 0. Department/Office Pages
-
-- Office mandate and legal basis
-- Key officials and contact info
-- Programs and services offered
-- Links to relevant service pages
-
-#### 1. Service Information
-
-- What the service is
-- Who can use it
-- How to access it
-- What it costs
-- How long it takes
-
-#### 2. Step-by-Step Guides
-
-- Clear, numbered steps
-- What to bring to each step
-- Where to go
-- Who to contact
-- What happens next
-
-#### 3. Contact Information
-
-- Office name and location
-- Complete address with landmarks
-- Phone numbers (landline and mobile)
-- Email addresses
-- Operating hours
-- Social media (if official)
-
-#### 4. Requirements Lists
-
-- Documents needed
-- Eligibility criteria
-- Fees and costs
-- Processing times
-
-## 🔧 Dynamic Content with Placeholders
-
-Markdown pages can use `{PLACEHOLDER}` tokens for values that change between LGUs (official names, dates, etc.). Tokens are replaced at load time using a companion JSON file with the same slug.
-
-### How It Works
-
-| File             | Purpose                                                     |
-| ---------------- | ----------------------------------------------------------- |
-| `executive.md`   | Markdown content with `{MAYOR}`, `{GOVERNMENT_NAME}` tokens |
-| `executive.json` | Key-value pairs that supply the token values                |
-
-Resolution order:
-
-1. Value from the companion `.json` file
-2. `VITE_<KEY>` environment variable
-3. Token left unchanged (e.g. `{MAYOR}`)
-
-### When to Use Placeholders
-
-- Official names (mayor, vice mayor, department heads)
-- LGU name and address
-- Dates and election years
-- Any value that differs per deployment
-
-### When NOT to Use Placeholders
-
-- Narrative paragraphs and descriptions — write these directly
-- Content that changes frequently — update the markdown instead
-- Values that don't vary across deployments
-
-### Keeping JSON Files Updated
-
-When officials change, **only update the JSON file** — no need to touch the markdown:
-
-```json
-{
-  "MAYOR": "New Mayor Name",
-  "YEAR_ELECTED": "2025"
-}
-```
-
-## 🌐 Multilingual Content
-
-### Language Considerations
-
-1. **Primary Language**: Write in the language most citizens speak
-2. **Secondary Languages**: Provide translations for key information
-3. **Local Terms**: Use local names for places and services
-4. **Cultural Context**: Consider local customs and practices
-
-### Translation Guidelines
-
-- Translate meaning, not just words
-- Use local terminology
-- Test with native speakers
-- Keep formatting consistent
-- Update all languages when content changes
-
-## 📱 Mobile-Friendly Content
-
-### Formatting for Mobile
-
-- Use short paragraphs (2-3 sentences)
-- Break up long lists
-- Use bullet points and tables
-- Include clear headings
-- Test on mobile devices
-
-### Navigation
-
-- Use descriptive link text
-- Group related information
-- Provide multiple ways to find content
-- Include search functionality
-
-## 🔍 SEO and Discoverability
-
-### Keywords
-
-- Use terms citizens search for
-- Include location names
-- Use service-specific keywords
-- Avoid government jargon
-
-### Meta Information
-
-- Write clear page titles
-- Include helpful descriptions
-- Use relevant keywords
-- Update regularly
-
-## 📊 Content Quality Checklist
-
-Before publishing, verify:
-
-### Content Accuracy
-
-- [ ] All information is current and correct
-- [ ] Contact information is verified
-- [ ] Requirements are accurate
-- [ ] Procedures are up-to-date
-- [ ] Links are working
-
-### Language and Clarity
-
-- [ ] Written in plain language
-- [ ] No unnecessary jargon
-- [ ] Clear and concise
-- [ ] Appropriate for target audience
-- [ ] Free of spelling/grammar errors
-
-### Structure and Formatting
-
-- [ ] Clear headings and sections
-- [ ] Proper use of lists and tables
-- [ ] Consistent formatting
-- [ ] Mobile-friendly layout
-- [ ] Easy to scan and read
-
-### Accessibility
-
-- [ ] Alt text for images
-- [ ] Descriptive link text
-- [ ] Proper heading hierarchy
-- [ ] Good color contrast
-- [ ] Keyboard navigation friendly
-
-## 🎨 Visual Content Guidelines
+- Required fields must be non-empty; an empty `description` fails
+  the build. Optional fields may simply be omitted — omitted means
+  _not rendered_, never an error.
+- `mapsUrl`/`socialUrl` must be valid `https://` URLs (no quotes
+  or spaces). The build rejects malformed ones.
+- The same Place slug may exist in two different tourism
+  Categories (both URLs are kept); duplicates _within_ one
+  Category fail the build.
+- **Optional longer text:** create `content/tourism/<category>/<slug>.md`
+  next to `places.yaml`. Its Markdown renders below the structured
+  entry on the Place page. A `.md` file with no matching entry is
+  ignored (with a warning).
+- Every field shown on the page (name, description, barangay,
+  image, and the optional buttons) comes from the entry — there is
+  no separate per-Place file to keep in sync.
 
 ### Images
 
-- Use high-quality, relevant images
-- Include alt text descriptions
-- Optimize file sizes
-- Use consistent styling
-- Show real people and places when possible
+Put Place photos in the Category's `images/` folder and reference
+them relatively:
 
-### Icons and Graphics
+```yaml
+image: ./images/caba.jpg
+```
 
-- Use clear, recognizable icons
-- Maintain consistent style
-- Ensure accessibility
-- Use appropriate colors
-- Test on different devices
+Colocated images are resized/optimized automatically. External
+`https://` image URLs also work but are used as-is. The same
+`./images/...` convention applies to officials' photos in
+Government listings (relative to the listing's folder). Always
+write meaningful image context in the Place name/description —
+photos carry their Place name as alt text.
 
-## 📈 Content Performance
+## Government Listings
 
-### Measuring Success
+Structured data pages are **Government Listings**: lists of
+entries in a `listing.yaml` file. Format:
 
-- Track page views and engagement
-- Monitor search queries
-- Collect user feedback
-- Analyze user journeys
-- Identify popular content
+```yaml
+kind: hotline # executive | legislative | municipal-office | barangay | hotline
+entries:
+  - name: Police Station # required for hotlines
+    slug: allen-mps # required, unique in this listing
+    number: '09164742061' # required
+    icon: ShieldAlert # optional Lucide icon name
+```
 
-### Continuous Improvement
+Required identity fields by kind (everything else is optional and
+simply not rendered when omitted — see
+`src/lib/content/schemas.ts` for the exact lists):
 
-- Regular content audits
-- User testing and feedback
-- A/B testing for important pages
-- Regular updates and maintenance
-- Staff training and development
+| kind               | required                 | commonly optional                                                                                                     |
+| ------------------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `executive`        | `name`, `role`           | `slug`, `office`, `photo`, `contact`, `website`, `bio`, `isElected`                                                   |
+| `legislative`      | `name`, `position`       | `photo`, `term`, `contact`, `website`, `committee_chair` / `committee_vice_chair` / `committee_member` (string lists) |
+| `municipal-office` | `slug`, `office_name`    | `address`, `trunkline`, `website`, `department_head`                                                                  |
+| `barangay`         | `slug`, `barangay_name`  | `address`, `trunkline`, `website`, `officials`                                                                        |
+| `hotline`          | `name`, `slug`, `number` | `icon`                                                                                                                |
 
-## 🆘 Getting Help
+Notes:
 
-### Resources
+- The **committees page is derived** from councilors'
+  `committee_chair` / `committee_vice_chair` / `committee_member`
+  lists — there is no separate committees file to edit.
+- Nested listings live in subfolders that are _listing ids_, not
+  Categories: `content/government/elected-officials/executive/listing.yaml`
+  and `.../legislative/listing.yaml`.
+- Hotlines (`content/government/hotlines/listing.yaml`) feed the
+  header ticker, the `/contact` page, and `/government/hotlines`
+  from the same entries.
+- Government pages are not Markdown documents; if prose is needed,
+  it belongs on a Service Document or the About pages.
 
-- **Style Guide**: Follow this guide for consistency
-- **Templates**: Use provided templates for new content
-- **Examples**: Review existing content for reference
-- **Training**: Attend content writing workshops
+## About and home data
 
-### Support
+- `content/about/allen.yaml` — name, province, description,
+  history, geography, stats, timeline for `/about/allen`.
+- `content/about/bettergov.yaml` — mission/benefits for
+  `/about/bettergov`.
+- `content/home/popular-services.json` — the six home-page tiles:
+  each needs `label`, `slug` (an existing services Category),
+  `icon` (Lucide name), and `color` (Tailwind classes).
 
-- **Content Team**: Contact your content team for guidance
-- **Technical Support**: Get help with technical issues
-- **Review Process**: Submit content for review before publishing
-- **Feedback**: Share feedback and suggestions
+## Languages
 
----
+Content is **English only**. The Filipino pages (`/fil/…`) reuse
+the same content with translated interface chrome (menus, buttons,
+footer) from `public/locales/fil/common.json`. Content edits
+appear on both versions automatically — you do not translate
+pages. (Interface-string changes are developer work in the two
+locale JSON files, which must keep identical keys.)
 
-**Remember**: Good content helps citizens access government services more easily. Take time to write clearly and test with real users.
+## Writing guidelines
+
+- Citizen-first: active voice, second person ("Bring 2 valid
+  IDs"), plain words over jargon; expand acronyms on first use.
+- Specifics beat adjectives: fees, offices, hours, and documents
+  needed belong in the page.
+- Short paragraphs, descriptive headings, numbered steps for
+  processes, tables for fees/hours/requirements.
+- Descriptive link text ("View Caba Beach on maps", not "click
+  here").
+
+## When the build complains
+
+Validation runs at build time and fails the pull request — never
+production — with messages naming the file and field, e.g.
+missing required field, duplicate slug, unknown icon, malformed
+URL. Fix the content file it names. The one non-fatal case is the
+empty-Category draft warning (§ Categories).
+
+Before committing, verify:
+
+- [ ] Required fields filled; optional fields valid or omitted
+- [ ] New slugs unique (Category site-wide; Place/document within
+      their Category)
+- [ ] Icons are real Lucide names; URLs are clean `https://`
+- [ ] Images are in the Category's `images/` folder (or https)
+- [ ] First heading + first paragraph read well as title/description
+- [ ] `npm run build` passes (or open the PR and read the CI
+      failure — it names the file)
+
+## Deploy note
+
+Merging to `main` deploys production on Cloudflare. There is no
+CMS publish button and no server to restart — git is the publish
+action.

@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+// One stacked photo of the tourism hero. Only the first one loads
+// with the page; src/lib/hero-photos.ts moves `data-active`.
+const {
+  image,
+  url,
+  first = false,
+} = Astro.props as {
+  image?: ImageMetadata;
+  /** Used when the Place image is an external URL. */
+  url: string;
+  first?: boolean;
+};
+const attributes = {
+  alt: '',
+  'aria-hidden': 'true',
+  loading: 'eager',
+  decoding: 'async',
+  fetchpriority: first ? 'high' : 'low',
+  'data-active': first ? '' : undefined,
+  class:
+    'absolute inset-0 h-full w-full object-cover opacity-0 data-active:opacity-100 motion-safe:transition-opacity motion-safe:duration-1000',
+} as const;
+---
+
+{
+  image ? (
+    <Image
+      src={image}
+      widths={[828, 1200, 1920]}
+      sizes="100vw"
+      {...attributes}
+    />
+  ) : (
+    <img src={url} width="1920" height="1080" {...attributes} />
+  )
+}

@@ -1,0 +1,14 @@
+kind: barangay
+entries:
+  - slug: barangay-alejandro
+    barangay_name: ALEJANDRO
+    address: null
+    trunkline: null
+    website: null
+    officials:
+      - role: Punong Barangay
+        name: Jocelyn B. Cadayong
+        contact: null
+      - role: SK Chairperson
+        name: null
+        contact: null

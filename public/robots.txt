@@ -6,7 +6,7 @@ User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: /sitemap.xml
+Sitemap: /sitemap-index.xml
 
 # Crawl delay (in seconds) - allows 1 request per second
 Crawl-delay: 1

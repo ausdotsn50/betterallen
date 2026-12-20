@@ -1,0 +1,7 @@
+name: Activities and Recreation
+description: Enjoy various recreational activities and entertainment options available in Allen.
+icon: Bike
+color:
+  bg: bg-orange-100
+  text: text-orange-600
+  border: border-orange-500

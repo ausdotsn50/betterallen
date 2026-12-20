@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from 'astro';
+import EnPage from '../../../services/[category]/[document].astro';
+import { getContent } from '../../../../lib/content-data';
+import { serviceDocumentPaths } from '../../../../lib/routes';
+
+// Filipino twin of `/services/[category]/[document]` (T7, #33).
+export const getStaticPaths = (async () =>
+  serviceDocumentPaths(await getContent())
+) satisfies GetStaticPaths;
+
+const { doc } = Astro.props;
+---
+
+<EnPage doc={doc} />
