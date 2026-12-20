@@ -23,6 +23,15 @@ async function open(
   await page.goto(path);
 }
 
+/** Wait for the web font, and for the resize that it can cause. */
+const fontsSettled = (page: Page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise<void>(resolve => {
+      new ResizeObserver(() => resolve()).observe(document.body);
+    });
+  });
+
 const bar = (page: Page) => page.locator('[data-hotline-bar]');
 const shownHotlines = (page: Page) =>
   bar(page).locator('li:not([inert])').allInnerTexts();
@@ -159,7 +168,10 @@ for (const width of [320, 375, 768, 1024, 1280]) {
 
     test('the bar shows every Hotline in groups that fit', async ({ page }) => {
       for (const path of ['/', '/fil']) {
-        await open(page, path);
+        // On a slow machine, a running clock can rotate the bar twice
+        // between two reads, and a late font can change the groups.
+        await open(page, path, { paused: true });
+        await fontsSettled(page);
         expect(await noOverflow(page)).toBe(true);
         await expect
           .poll(async () => (await shownHotlines(page)).length)
