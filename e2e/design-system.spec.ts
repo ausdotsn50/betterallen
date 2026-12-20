@@ -50,6 +50,11 @@ test('dismissible Banner island hides the banner on dismiss', async ({
 
   const banner = page.getByTestId('dismissible-banner-light');
   await expect(banner).toBeVisible();
+  // The Island hydrates with client:idle. Astro removes `ssr` then;
+  // a click before that does nothing.
+  await expect(
+    page.locator('astro-island[ssr]').filter({ has: banner })
+  ).toHaveCount(0);
   await banner.getByRole('button', { name: 'Dismiss banner' }).click();
   await expect(banner).toBeHidden();
 });
