@@ -119,6 +119,7 @@
   },
   "hotline": {
     "copy": "Copy",
+    "copyDone": "Copied",
     "call": "Call",
     "copyLabel": "Copy {name} number",
     "callLabel": "Call {name} at {number}",
