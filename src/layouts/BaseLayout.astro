@@ -24,11 +24,8 @@ const {
 };
 const lang = Astro.currentLocale ?? 'en';
 const locale = lang;
-// Canonical URLs have no trailing slash (except home), matching the
-// pre-Astro SEO builder; Astro's pathname includes one for folders.
-const barePath = Astro.url.pathname.replace(/\/$/, '') || '/';
-// The Filipino home keeps its trailing slash (`/fil/`), like `/`.
-const path = barePath === '/fil' ? '/fil/' : barePath;
+// Canonical URLs have no trailing slash, except home (ADR-0007).
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const content = chrome ? await getContent() : null;
 const ui = chrome ? await getUiStrings(locale) : null;

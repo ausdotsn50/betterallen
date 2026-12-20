@@ -158,7 +158,7 @@ for (const width of [320, 375, 768, 1024, 1280]) {
     test.use({ viewport: { width, height: 800 } });
 
     test('the bar shows every Hotline in groups that fit', async ({ page }) => {
-      for (const path of ['/', '/fil/']) {
+      for (const path of ['/', '/fil']) {
         await open(page, path);
         expect(await noOverflow(page)).toBe(true);
         await expect
@@ -481,7 +481,7 @@ test.describe('home hero crossing', () => {
       page,
     }) => {
       await page.setViewportSize({ width, height });
-      for (const path of ['/', '/fil/']) {
+      for (const path of ['/', '/fil']) {
         await page.goto(path);
         const hero = page.getByRole('region', { name: 'Welcome' });
         const { top, bottom } = await hero.evaluate(el =>
@@ -509,7 +509,7 @@ test.describe('home hero crossing', () => {
       page,
     }) => {
       await page.setViewportSize({ width, height });
-      for (const path of ['/', '/fil/']) {
+      for (const path of ['/', '/fil']) {
         await page.goto(path);
         const inside = await page.locator('[data-crossing]').evaluate(el => {
           const town = el.querySelector<SVGPathElement>('.boundary')!;
@@ -530,7 +530,7 @@ test.describe('home hero crossing', () => {
     });
   }
 
-  for (const path of ['/', '/fil/']) {
+  for (const path of ['/', '/fil']) {
     for (const width of [1024, 1366, 1920]) {
       test(`the services card is on the right, below Allen (${path}, ${width} px)`, async ({
         page,

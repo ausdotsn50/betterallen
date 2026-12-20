@@ -165,7 +165,7 @@ for (const [width, height] of [
     page,
   }) => {
     await page.setViewportSize({ width, height });
-    for (const path of ['/', '/fil/']) {
+    for (const path of ['/', '/fil']) {
       await page.goto(path);
       await page.getByRole('searchbox').fill('permit');
       const list = page.getByRole('listbox');

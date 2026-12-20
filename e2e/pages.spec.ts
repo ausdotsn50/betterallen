@@ -229,9 +229,9 @@ test('/government and /about redirect to their landing pages', async ({
   page,
   request,
 }) => {
-  // Static Astro redirects are meta-refresh pages (HTTP 200).
-  const govHtml = await (await request.get('/government')).text();
-  expect(govHtml).toContain('/government/elected-officials');
+  const response = await request.get('/government', { maxRedirects: 0 });
+  expect(response.status()).toBe(301);
+  expect(response.headers().location).toBe('/government/elected-officials');
   await page.goto('/government');
   await expect(page).toHaveURL(/\/government\/elected-officials/);
   await expect(page.getByText(/Katrina Mae E\. Suan/).first()).toBeVisible();

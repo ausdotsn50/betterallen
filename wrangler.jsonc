@@ -4,6 +4,8 @@
   "compatibility_date": "2026-12-13",
   "assets": {
     "directory": "./dist",
+    // Page addresses have no trailing slash (ADR-0007).
+    "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
   },
   // Required by `wrangler preview` (Cloudflare PR previews); may be empty.
