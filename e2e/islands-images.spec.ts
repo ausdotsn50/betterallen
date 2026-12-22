@@ -299,13 +299,32 @@ test('listing images are responsive with explicit dimensions', async ({
   const cardImg = html.match(/<img[^>]*Caba Beach[^>]*>/)?.[0] ?? '';
   expect(cardImg).toContain('srcset="');
   expect(cardImg).toContain('400w');
+  expect(cardImg).toContain('680w');
   expect(cardImg).toContain('800w');
-  expect(cardImg).toContain(
-    'sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"'
-  );
   expect(cardImg).toMatch(/\bwidth="\d+"/);
   expect(cardImg).toMatch(/\bheight="\d+"/);
   expect(cardImg).toContain('loading="lazy"');
+});
+
+test('Place cards download an image that fits their slot', async ({ page }) => {
+  for (const width of [1366, 1024, 820, 412]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/', '/tourism/beaches-resorts']) {
+      await page.goto(path);
+      const image = page.locator('img[srcset*="680w"]').first();
+      await image.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
+        .not.toBe('');
+      const [source, slot] = await image.evaluate((img: HTMLImageElement) => {
+        const chosen = new URL(img.currentSrc).pathname;
+        const entry = img.srcset.split(', ').find(s => s.startsWith(chosen))!;
+        return [parseInt(entry.split(' ')[1]), img.clientWidth];
+      });
+      expect(source, `${path} at ${width}`).toBe(400);
+      expect(source).toBeGreaterThanOrEqual(slot);
+    }
+  }
 });
 
 test('Place detail image is responsive, eager, and dimensioned', async ({
@@ -338,7 +357,7 @@ test('tourism hero and header/footer logos are dimensioned', async ({
   // explicit intrinsic dimensions to reserve their box (zero CLS).
   const homeHtml = await (await request.get('/')).text();
   expect(homeHtml).toContain(
-    'src="/betterallen_navbar.webp" alt="BetterAllen" width="1235" height="230"'
+    'src="/betterallen_navbar.webp" alt="BetterAllen" width="644" height="120"'
   );
-  expect(homeHtml).toContain('width="1235" height="230"');
+  expect(homeHtml).toContain('width="773" height="144"');
 });
