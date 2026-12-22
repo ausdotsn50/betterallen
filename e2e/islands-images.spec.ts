@@ -61,6 +61,20 @@ async function typeUntilVisible(
     .toBe(true);
 }
 
+/** Hold matching requests until the returned function is called. */
+async function holdRoute(
+  page: Page,
+  pattern: string | RegExp
+): Promise<() => void> {
+  let release = () => {};
+  const released = new Promise<void>(resolve => (release = resolve));
+  await page.route(pattern, async route => {
+    await released;
+    await route.continue();
+  });
+  return release;
+}
+
 test('content pages ship only the tiny vanilla header script (no React)', async ({
   page,
 }) => {
@@ -134,12 +148,7 @@ test('search Island shows the no-results label', async ({ page }) => {
 test('search Island shows results for text typed before it loads', async ({
   page,
 }) => {
-  let release = () => {};
-  const released = new Promise<void>(resolve => (release = resolve));
-  await page.route(/SearchBar.*\.js/, async route => {
-    await released;
-    await route.continue();
-  });
+  const release = await holdRoute(page, /SearchBar.*\.js/);
   await page.goto('/services', { waitUntil: 'domcontentloaded' });
   const input = page.getByPlaceholder('Search services...');
   await input.fill('business permit');
@@ -209,12 +218,7 @@ test('the search index loads on focus, once', async ({ page }) => {
 test('the search index loads for a box focused before the Island', async ({
   page,
 }) => {
-  let release = () => {};
-  const released = new Promise<void>(resolve => (release = resolve));
-  await page.route(/SearchBar.*\.js/, async route => {
-    await released;
-    await route.continue();
-  });
+  const release = await holdRoute(page, /SearchBar.*\.js/);
   await page.goto('/services', { waitUntil: 'domcontentloaded' });
   await page.getByPlaceholder('Search services...').focus();
   const requested = page.waitForRequest('**/search-index.json');
@@ -225,12 +229,7 @@ test('the search index loads for a box focused before the Island', async ({
 test('a slow search index shows no message until it loads', async ({
   page,
 }) => {
-  let release = () => {};
-  const released = new Promise<void>(resolve => (release = resolve));
-  await page.route('**/search-index.json', async route => {
-    await released;
-    await route.continue();
-  });
+  const release = await holdRoute(page, '**/search-index.json');
   await page.goto('/services');
   const requested = page.waitForRequest('**/search-index.json');
   await page.getByPlaceholder('Search services...').fill('zzz-no-such-service');
