@@ -27,8 +27,8 @@ export default function SearchBar({
   servicesHref,
   placeholder = 'Search services...',
   noResultsLabel = 'No results found',
-  unavailableLabel = 'Search is not available right now.',
-  servicesLabel = 'Browse all services.',
+  unavailableLabel,
+  servicesLabel,
   label = 'Search services',
   size = 'md',
 }: {
@@ -36,8 +36,8 @@ export default function SearchBar({
   servicesHref: string;
   placeholder?: string;
   noResultsLabel?: string;
-  unavailableLabel?: string;
-  servicesLabel?: string;
+  unavailableLabel: string;
+  servicesLabel: string;
   label?: string;
   size?: 'md' | 'lg';
 }) {

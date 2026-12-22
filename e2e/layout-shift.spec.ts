@@ -43,6 +43,7 @@ test.afterAll(() => {
 });
 
 for (const [width, height] of [
+  [360, 640],
   [412, 823],
   [1350, 940],
 ]) {
@@ -63,6 +64,17 @@ for (const [width, height] of [
       });
       await page.goto(`${origin}${path}`, { waitUntil: 'load' });
       await page.waitForTimeout(500);
+
+      // The test proves nothing if the first paint waits for all the HTML.
+      const [paint, htmlEnd] = await page.evaluate(() => [
+        performance.getEntriesByName('first-contentful-paint')[0].startTime,
+        (
+          performance.getEntriesByType(
+            'navigation'
+          )[0] as PerformanceNavigationTiming
+        ).responseEnd,
+      ]);
+      expect(paint).toBeLessThan(htmlEnd / 2);
 
       // The sum of all shifts is never less than the reported score.
       const shift = await page.evaluate(() =>

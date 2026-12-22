@@ -77,20 +77,20 @@ All colocated content images already went through `astro:assets`
 browsers pick a right-sized variant and reserve the box before load
 (no layout shift):
 
-| Surface                                                           | `widths`         | `sizes`                                                    | Loading                                                                 |
-| ----------------------------------------------------------------- | ---------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Place cards (`PlaceCard.astro`)                                   | 400, 800         | `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw` | lazy                                                                    |
-| Place detail hero (`tourism/[category]/[place].astro`)            | 640, 960, 1280\* | `(max-width: 896px) 100vw, 896px`                          | eager, `fetchpriority=high`                                             |
-| Tourism index hero                                                | 828, 1200, 1920  | `100vw`                                                    | first photo eager, `fetchpriority=high`; the others after load and idle |
-| Official avatars (home + elected-officials)                       | 96/192, 64/128   | `96px` / `64px`                                            | lazy, explicit `width`/`height`                                         |
-| Header/footer logos (`public/*.webp`, cannot use `astro:assets`)  | —                | —                                                          | explicit `width=1235 height=230` (intrinsic) so the box is reserved     |
-| External place images (plain `<img>` fallback, e.g. Bobby's Cafe) | —                | —                                                          | lazy/eager as above, explicit `width`/`height`, `decoding=async`        |
+| Surface                                                           | `widths`         | `sizes`                                             | Loading                                                                      |
+| ----------------------------------------------------------------- | ---------------- | --------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Place cards (`PlaceCard.astro`)                                   | 400, 680, 800    | the card grid column (`sizes` in `PlaceCard.astro`) | lazy                                                                         |
+| Place detail hero (`tourism/[category]/[place].astro`)            | 640, 960, 1280\* | `(max-width: 896px) 100vw, 896px`                   | eager, `fetchpriority=high`                                                  |
+| Tourism index hero                                                | 828, 1200, 1920  | `100vw`                                             | first photo eager, `fetchpriority=high`; the others after load and idle      |
+| Official avatars (home + elected-officials)                       | 96/192, 64/128   | `96px` / `64px`                                     | lazy, explicit `width`/`height`                                              |
+| Header/footer logos (`public/*.webp`, cannot use `astro:assets`)  | —                | —                                                   | explicit `width` and `height` (3x the displayed size) so the box is reserved |
+| External place images (plain `<img>` fallback, e.g. Bobby's Cafe) | —                | —                                                   | lazy/eager as above, explicit `width`/`height`, `decoding=async`             |
 
 \* capped by the source image's intrinsic width.
 
 Verified by Playwright raw-HTML assertions in
 `e2e/islands-images.spec.ts` (`srcset`/`sizes`/`width`/`height` on
-listing, Place, hero, and logo images). The build now emits ~116
+listing, Place, hero, and logo images). The build now emits ~146
 optimized variants (was 28 single-size files); a phone downloading a
 card image gets the 400w variant instead of the multi-hundred-KB
 original.

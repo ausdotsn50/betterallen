@@ -206,6 +206,22 @@ test('the search index loads on focus, once', async ({ page }) => {
   expect(requests).toHaveLength(1);
 });
 
+test('the search index loads for a box focused before the Island', async ({
+  page,
+}) => {
+  let release = () => {};
+  const released = new Promise<void>(resolve => (release = resolve));
+  await page.route(/SearchBar.*\.js/, async route => {
+    await released;
+    await route.continue();
+  });
+  await page.goto('/services', { waitUntil: 'domcontentloaded' });
+  await page.getByPlaceholder('Search services...').focus();
+  const requested = page.waitForRequest('**/search-index.json');
+  release();
+  await requested;
+});
+
 test('a slow search index shows no message until it loads', async ({
   page,
 }) => {
@@ -254,8 +270,14 @@ for (const [path, placeholder, message, services] of [
     await expect(panel).toHaveText(message);
     await expect(panel.getByRole('link')).toHaveAttribute('href', services);
 
-    fail = false;
+    // A keystroke retries, and so does the next focus.
+    const retried = page.waitForResponse('**/search-index.json');
     await input.press('t');
+    await retried;
+    await expect(panel).toHaveText(message);
+    await input.blur();
+    fail = false;
+    await input.focus();
     await expect(
       panel.getByRole('link', { name: /Secure a Business Permit/ })
     ).toBeVisible();
