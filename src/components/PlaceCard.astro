@@ -18,6 +18,15 @@ const image = resolveContentImage(`tourism/${place.categorySlug}`, place.image);
 const colorClass = category?.color
   ? `${category.color.bg} ${category.color.text}`
   : 'bg-primary-100 text-primary-700';
+
+// The card grid of the home and tourism pages: 1, 2, then 3 columns in a
+// `max-w-7xl` container, less its padding and the smallest gap.
+const sizes = [
+  '(min-width: 1280px) 400px',
+  '(min-width: 1024px) calc((100vw - 80px) / 3)',
+  '(min-width: 640px) calc((100vw - 64px) / 2)',
+  'calc(100vw - 32px)',
+].join(', ');
 ---
 
 <Card
@@ -34,8 +43,8 @@ const colorClass = category?.color
           <Image
             src={image}
             alt={`${place.name} - Tourist attraction in ${place.barangay}, Allen`}
-            widths={[400, 800]}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            widths={[400, 680, 800]}
+            sizes={sizes}
             class="h-48 w-full rounded-t-md object-cover"
           />
         ) : (

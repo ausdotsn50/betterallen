@@ -61,6 +61,20 @@ async function typeUntilVisible(
     .toBe(true);
 }
 
+/** Hold matching requests until the returned function is called. */
+async function holdRoute(
+  page: Page,
+  pattern: string | RegExp
+): Promise<() => void> {
+  let release = () => {};
+  const released = new Promise<void>(resolve => (release = resolve));
+  await page.route(pattern, async route => {
+    await released;
+    await route.continue();
+  });
+  return release;
+}
+
 test('content pages ship only the tiny vanilla header script (no React)', async ({
   page,
 }) => {
@@ -101,7 +115,7 @@ test('search Island on home finds a Service Document', async ({ page }) => {
   await typeUntilVisible(page, 'business permit', /Secure a Business Permit/);
 
   const result = page
-    .getByRole('option', { name: /Secure a Business Permit/ })
+    .getByRole('link', { name: /Secure a Business Permit/ })
     .first();
   await expect(result).toHaveAttribute(
     'href',
@@ -117,7 +131,7 @@ test('search Island on /services finds a Service Document', async ({
   await typeUntilVisible(page, 'business permit', /Secure a Business Permit/);
 
   await page
-    .getByRole('option', { name: /Secure a Business Permit/ })
+    .getByRole('link', { name: /Secure a Business Permit/ })
     .first()
     .click();
   await expect(page).toHaveURL(
@@ -134,22 +148,140 @@ test('search Island shows the no-results label', async ({ page }) => {
 test('search Island shows results for text typed before it loads', async ({
   page,
 }) => {
-  let release = () => {};
-  const released = new Promise<void>(resolve => (release = resolve));
-  await page.route(/SearchBar.*\.js/, async route => {
-    await released;
-    await route.continue();
-  });
+  const release = await holdRoute(page, /SearchBar.*\.js/);
   await page.goto('/services', { waitUntil: 'domcontentloaded' });
   const input = page.getByPlaceholder('Search services...');
   await input.fill('business permit');
   release();
 
   await expect(
-    page.getByRole('option', { name: /Secure a Business Permit/ }).first()
+    page.getByRole('link', { name: /Secure a Business Permit/ }).first()
   ).toBeVisible();
   await expect(input).toHaveValue('business permit');
 });
+
+for (const [path, placeholder, prefix] of [
+  ['/', 'Search services...', ''],
+  ['/services', 'Search services...', ''],
+  ['/fil', 'Maghanap ng mga serbisyo...', '/fil'],
+  ['/fil/services', 'Maghanap ng mga serbisyo...', '/fil'],
+]) {
+  test(`a keyboard user can open a search result on ${path}`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.getByPlaceholder(placeholder).fill('secure a business permit');
+    const results = page.getByTestId('search-results').getByRole('link');
+    await expect(results.first()).toBeVisible();
+
+    await page.keyboard.press('Tab');
+    await expect(results.first()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(
+      new RegExp(`:\\d+${prefix}/services/business/secure-a-business-permit$`)
+    );
+  });
+}
+
+test('search results close when focus leaves them', async ({ page }) => {
+  await page.goto('/services');
+  await page.getByPlaceholder('Search services...').fill('business permit');
+  const panel = page.getByTestId('search-results');
+  await expect(panel).toBeVisible();
+  const count = await panel.getByRole('link').count();
+  for (let i = 0; i < count; i++) {
+    await page.keyboard.press('Tab');
+    await expect(panel.getByRole('link').nth(i)).toBeFocused();
+  }
+  await page.keyboard.press('Tab');
+  await expect(panel).toBeHidden();
+});
+
+test('the search index loads on focus, once', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('search-index')) requests.push(request.url());
+  });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  expect(requests).toHaveLength(0);
+
+  const input = page.getByPlaceholder('Search services...');
+  await input.fill('permit');
+  await expect(page.getByTestId('search-results')).toBeVisible();
+  await input.blur();
+  await input.fill('business');
+  await expect(page.getByTestId('search-results')).toBeVisible();
+  expect(requests).toHaveLength(1);
+});
+
+test('the search index loads for a box focused before the Island', async ({
+  page,
+}) => {
+  const release = await holdRoute(page, /SearchBar.*\.js/);
+  await page.goto('/services', { waitUntil: 'domcontentloaded' });
+  await page.getByPlaceholder('Search services...').focus();
+  const requested = page.waitForRequest('**/search-index.json');
+  release();
+  await requested;
+});
+
+test('a slow search index shows no message until it loads', async ({
+  page,
+}) => {
+  const release = await holdRoute(page, '**/search-index.json');
+  await page.goto('/services');
+  const requested = page.waitForRequest('**/search-index.json');
+  await page.getByPlaceholder('Search services...').fill('zzz-no-such-service');
+  await requested;
+  await page.waitForTimeout(300);
+  await expect(page.getByTestId('search-results')).toBeHidden();
+
+  release();
+  await expect(page.getByText('No results found')).toBeVisible();
+});
+
+for (const [path, placeholder, message, services] of [
+  [
+    '/',
+    'Search services...',
+    'Search is not available right now. Browse all services.',
+    '/services',
+  ],
+  [
+    '/fil',
+    'Maghanap ng mga serbisyo...',
+    'Hindi available ang paghahanap sa ngayon. Tingnan ang lahat ng serbisyo.',
+    '/fil/services',
+  ],
+]) {
+  test(`a failed search index links to Services and retries on ${path}`, async ({
+    page,
+  }) => {
+    let fail = true;
+    await page.route('**/search-index.json', route =>
+      fail ? route.fulfill({ status: 503 }) : route.continue()
+    );
+    await page.goto(path);
+    const input = page.getByPlaceholder(placeholder);
+    await input.fill('business permi');
+    const panel = page.getByTestId('search-results');
+    await expect(panel).toHaveText(message);
+    await expect(panel.getByRole('link')).toHaveAttribute('href', services);
+
+    // A keystroke retries, and so does the next focus.
+    const retried = page.waitForResponse('**/search-index.json');
+    await input.press('t');
+    await retried;
+    await expect(panel).toHaveText(message);
+    await input.blur();
+    fail = false;
+    await input.focus();
+    await expect(
+      panel.getByRole('link', { name: /Secure a Business Permit/ })
+    ).toBeVisible();
+  });
+}
 
 for (const [width, height] of [
   [320, 568],
@@ -168,7 +300,7 @@ for (const [width, height] of [
     for (const path of ['/', '/fil']) {
       await page.goto(path);
       await page.getByRole('searchbox').fill('permit');
-      const list = page.getByRole('listbox');
+      const list = page.getByTestId('search-results');
       await expect(list).toBeVisible();
       expect(await page.evaluate(() => window.scrollY), path).toBe(0);
       const box = (await list.boundingBox())!;
@@ -188,13 +320,32 @@ test('listing images are responsive with explicit dimensions', async ({
   const cardImg = html.match(/<img[^>]*Caba Beach[^>]*>/)?.[0] ?? '';
   expect(cardImg).toContain('srcset="');
   expect(cardImg).toContain('400w');
+  expect(cardImg).toContain('680w');
   expect(cardImg).toContain('800w');
-  expect(cardImg).toContain(
-    'sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"'
-  );
   expect(cardImg).toMatch(/\bwidth="\d+"/);
   expect(cardImg).toMatch(/\bheight="\d+"/);
   expect(cardImg).toContain('loading="lazy"');
+});
+
+test('Place cards download an image that fits their slot', async ({ page }) => {
+  for (const width of [1366, 1024, 820, 412]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/', '/tourism/beaches-resorts']) {
+      await page.goto(path);
+      const image = page.locator('img[srcset*="680w"]').first();
+      await image.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
+        .not.toBe('');
+      const [source, slot] = await image.evaluate((img: HTMLImageElement) => {
+        const chosen = new URL(img.currentSrc).pathname;
+        const entry = img.srcset.split(', ').find(s => s.startsWith(chosen))!;
+        return [parseInt(entry.split(' ')[1]), img.clientWidth];
+      });
+      expect(source, `${path} at ${width}`).toBe(400);
+      expect(source).toBeGreaterThanOrEqual(slot);
+    }
+  }
 });
 
 test('Place detail image is responsive, eager, and dimensioned', async ({
@@ -227,7 +378,7 @@ test('tourism hero and header/footer logos are dimensioned', async ({
   // explicit intrinsic dimensions to reserve their box (zero CLS).
   const homeHtml = await (await request.get('/')).text();
   expect(homeHtml).toContain(
-    'src="/betterallen_navbar.webp" alt="BetterAllen" width="1235" height="230"'
+    'src="/betterallen_navbar.webp" alt="BetterAllen" width="644" height="120"'
   );
-  expect(homeHtml).toContain('width="1235" height="230"');
+  expect(homeHtml).toContain('width="773" height="144"');
 });

@@ -7,7 +7,6 @@ import SearchBar from '../../components/SearchBar';
 import { getContent, getUiStrings } from '../../lib/content-data';
 import { localePath } from '../../lib/i18n';
 import { categoriesForSection } from '../../lib/routes';
-import { buildSearchIndex } from '../../lib/search';
 
 const content = await getContent();
 const ui = await getUiStrings(Astro.currentLocale);
@@ -29,9 +28,12 @@ const description =
     <div class="mx-auto mt-6 max-w-xl">
       <SearchBar
         client:visible
-        index={buildSearchIndex(content, lp)}
+        indexUrl={lp('/search-index.json')}
         placeholder={ui.hero.search_placeholder}
         noResultsLabel={ui.hero.no_results}
+        unavailableLabel={ui.hero.search_unavailable}
+        servicesLabel={ui.hero.browse_services}
+        servicesHref={lp('/services')}
         label={ui.hero.search_service}
       />
     </div>

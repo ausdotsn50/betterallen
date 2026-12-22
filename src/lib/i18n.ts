@@ -1,7 +1,7 @@
 /**
  * Build-time UI locale dictionaries (T7, #33).
  *
- * The existing `public/locales/{en,fil}/common.json` files (94 leaf
+ * The existing `public/locales/{en,fil}/common.json` files (98 leaf
  * keys each, identical key sets) are imported here as build-time
  * modules — no runtime fetch, no i18next. Content (categories,
  * documents, places, listings) stays English-only; only chrome
@@ -31,6 +31,8 @@ export interface LocaleDictionary {
     search_service: string;
     search_placeholder: string;
     no_results: string;
+    search_unavailable: string;
+    browse_services: string;
     map_alt: string;
     strait: string;
     map_credit: string;

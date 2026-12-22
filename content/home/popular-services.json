@@ -5,7 +5,7 @@
       "label": "Business",
       "slug": "business",
       "icon": "Briefcase",
-      "color": "text-blue-600 bg-blue-50"
+      "color": "text-blue-700 bg-blue-50"
     },
     {
       "labelKey": "services.health-services.category",
@@ -40,7 +40,7 @@
       "label": "Civil Registry",
       "slug": "civil-registry",
       "icon": "FileStack",
-      "color": "text-purple-600 bg-purple-50"
+      "color": "text-purple-700 bg-purple-50"
     }
   ]
 }
