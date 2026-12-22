@@ -151,6 +151,80 @@ test('search Island shows results for text typed before it loads', async ({
   await expect(input).toHaveValue('business permit');
 });
 
+test('the search index loads on focus, once', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('search-index')) requests.push(request.url());
+  });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  expect(requests).toHaveLength(0);
+
+  const input = page.getByPlaceholder('Search services...');
+  await input.fill('permit');
+  await expect(page.getByTestId('search-results')).toBeVisible();
+  await input.blur();
+  await input.fill('business');
+  await expect(page.getByTestId('search-results')).toBeVisible();
+  expect(requests).toHaveLength(1);
+});
+
+test('a slow search index shows no message until it loads', async ({
+  page,
+}) => {
+  let release = () => {};
+  const released = new Promise<void>(resolve => (release = resolve));
+  await page.route('**/search-index.json', async route => {
+    await released;
+    await route.continue();
+  });
+  await page.goto('/services');
+  const requested = page.waitForRequest('**/search-index.json');
+  await page.getByPlaceholder('Search services...').fill('zzz-no-such-service');
+  await requested;
+  await page.waitForTimeout(300);
+  await expect(page.getByTestId('search-results')).toBeHidden();
+
+  release();
+  await expect(page.getByText('No results found')).toBeVisible();
+});
+
+for (const [path, placeholder, message, services] of [
+  [
+    '/',
+    'Search services...',
+    'Search is not available right now. Browse all services.',
+    '/services',
+  ],
+  [
+    '/fil',
+    'Maghanap ng mga serbisyo...',
+    'Hindi available ang paghahanap sa ngayon. Tingnan ang lahat ng serbisyo.',
+    '/fil/services',
+  ],
+]) {
+  test(`a failed search index links to Services and retries on ${path}`, async ({
+    page,
+  }) => {
+    let fail = true;
+    await page.route('**/search-index.json', route =>
+      fail ? route.fulfill({ status: 503 }) : route.continue()
+    );
+    await page.goto(path);
+    const input = page.getByPlaceholder(placeholder);
+    await input.fill('business permi');
+    const panel = page.getByTestId('search-results');
+    await expect(panel).toHaveText(message);
+    await expect(panel.getByRole('link')).toHaveAttribute('href', services);
+
+    fail = false;
+    await input.press('t');
+    await expect(
+      panel.getByRole('option', { name: /Secure a Business Permit/ })
+    ).toBeVisible();
+  });
+}
+
 for (const [width, height] of [
   [320, 568],
   [390, 664],
@@ -168,7 +242,7 @@ for (const [width, height] of [
     for (const path of ['/', '/fil']) {
       await page.goto(path);
       await page.getByRole('searchbox').fill('permit');
-      const list = page.getByRole('listbox');
+      const list = page.getByTestId('search-results');
       await expect(list).toBeVisible();
       expect(await page.evaluate(() => window.scrollY), path).toBe(0);
       const box = (await list.boundingBox())!;

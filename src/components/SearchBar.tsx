@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -15,20 +16,28 @@ const GAP = 8;
 
 /**
  * Search Island (T8, #34): the one interactive piece restored from
- * the pre-Astro site. The index is built at build time and passed as
- * a prop (`src/lib/search.ts`); this component fetches nothing and
- * imports no loaders, router, or i18n runtime.
+ * the pre-Astro site. The index is a static file from the build
+ * (`src/lib/search.ts`). This component fetches it once, when the
+ * visitor first uses the box, because an index in the page HTML
+ * delays the rest of the hero and shifts the layout (#40). It imports
+ * no loaders, router, or i18n runtime.
  */
 export default function SearchBar({
-  index,
+  indexUrl,
+  servicesHref,
   placeholder = 'Search services...',
   noResultsLabel = 'No results found',
+  unavailableLabel = 'Search is not available right now.',
+  servicesLabel = 'Browse all services.',
   label = 'Search services',
   size = 'md',
 }: {
-  index: SearchEntry[];
+  indexUrl: string;
+  servicesHref: string;
   placeholder?: string;
   noResultsLabel?: string;
+  unavailableLabel?: string;
+  servicesLabel?: string;
   label?: string;
   size?: 'md' | 'lg';
 }) {
@@ -36,7 +45,27 @@ export default function SearchBar({
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [focused, setFocused] = useState(false);
-  const results = useMemo(() => searchEntries(index, query), [index, query]);
+  const [index, setIndex] = useState<SearchEntry[] | 'failed' | null>(null);
+  const results = useMemo(
+    () => (Array.isArray(index) ? searchEntries(index, query) : []),
+    [index, query]
+  );
+
+  // A failed request clears the flag, so the next focus or keystroke
+  // tries again. The failure message stays until a request succeeds.
+  const requested = useRef(false);
+  const loadIndex = useCallback(async () => {
+    if (requested.current) return;
+    requested.current = true;
+    try {
+      const response = await fetch(indexUrl);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setIndex(await response.json());
+    } catch {
+      requested.current = false;
+      setIndex('failed');
+    }
+  }, [indexUrl]);
 
   // The box can be in use before this Island loads, and React does not
   // see those events. Pick up the focus and the text from the page.
@@ -44,10 +73,12 @@ export default function SearchBar({
     const input = inputRef.current;
     if (!input) return;
     if (input.value) setQuery(input.value);
-    if (document.activeElement === input) setFocused(true);
-  }, []);
+    const inUse = document.activeElement === input;
+    if (inUse) setFocused(true);
+    if (inUse || input.value) loadIndex();
+  }, [loadIndex]);
 
-  const showResults = focused && query.trim().length > 0;
+  const showResults = focused && query.trim().length > 0 && index !== null;
 
   // Open on the side with room, between the sticky header and the bottom
   // of the screen (or the on-screen keyboard).
@@ -87,8 +118,14 @@ export default function SearchBar({
         id={inputId}
         type="search"
         value={query}
-        onChange={event => setQuery(event.target.value)}
-        onFocus={() => setFocused(true)}
+        onChange={event => {
+          setQuery(event.target.value);
+          loadIndex();
+        }}
+        onFocus={() => {
+          setFocused(true);
+          loadIndex();
+        }}
         onBlur={() => setFocused(false)}
         placeholder={placeholder}
         aria-expanded={showResults}
@@ -98,6 +135,7 @@ export default function SearchBar({
       {showResults && (
         <div
           id={`${inputId}-results`}
+          data-testid="search-results"
           role="listbox"
           aria-label="Search results"
           className={`absolute left-0 right-0 z-20 overflow-y-auto rounded-lg border border-gray-300 bg-white text-left shadow-lg ${place.above ? 'bottom-full mb-2' : 'top-full mt-2'}`}
@@ -106,28 +144,45 @@ export default function SearchBar({
           // before a click navigates.
           onMouseDown={event => event.preventDefault()}
         >
-          {results.length > 0 ? (
-            results.map(result => (
+          {index === 'failed' ? (
+            <p className="p-4 text-center text-sm text-gray-700">
+              {unavailableLabel}{' '}
               <a
-                key={result.href}
-                href={result.href}
-                role="option"
-                aria-selected={false}
-                className="block border-b border-gray-100 px-4 py-2 last:border-b-0 hover:bg-primary-50"
+                href={servicesHref}
+                className="font-medium text-primary-700 underline"
               >
-                <span className="block text-sm font-medium leading-5 text-gray-900">
-                  {result.title}{' '}
-                  <span className="whitespace-nowrap rounded-full bg-blue-100 px-2 py-0.5 align-middle text-xs font-medium text-blue-700">
-                    {result.typeLabel}
-                  </span>
-                </span>
-                {result.description && (
-                  <span className="block truncate text-xs leading-4 text-gray-600">
-                    {result.description}
-                  </span>
-                )}
+                {servicesLabel}
               </a>
-            ))
+            </p>
+          ) : results.length > 0 ? (
+            <ul role="presentation">
+              {results.map(result => (
+                <li
+                  role="presentation"
+                  key={result.href}
+                  className="border-b border-gray-100 last:border-b-0"
+                >
+                  <a
+                    href={result.href}
+                    role="option"
+                    aria-selected={false}
+                    className="block px-4 py-2 hover:bg-primary-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600"
+                  >
+                    <span className="block text-sm font-medium leading-5 text-gray-900">
+                      {result.title}{' '}
+                      <span className="whitespace-nowrap rounded-full bg-blue-100 px-2 py-0.5 align-middle text-xs font-medium text-blue-700">
+                        {result.typeLabel}
+                      </span>
+                    </span>
+                    {result.description && (
+                      <span className="block truncate text-xs leading-4 text-gray-600">
+                        {result.description}
+                      </span>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
           ) : (
             <p className="p-4 text-center text-sm text-gray-500">
               {noResultsLabel}

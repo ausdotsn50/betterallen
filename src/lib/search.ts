@@ -1,10 +1,11 @@
 /**
  * Build-time search index for the SearchBar Island (T8, #34).
  *
- * The index is serialized from discovered content at build time and
- * passed as a prop, so the Island never fetches data or imports the
- * old runtime loaders. Only services Categories and Service
- * Documents are indexed, matching the pre-Astro SearchBar.
+ * The index is built from discovered content at build time and
+ * written to `/search-index.json` (and `/fil/search-index.json`).
+ * The Island fetches it when a visitor uses the search box, so it
+ * adds nothing to the page HTML (#40). Only services Categories and
+ * Service Documents are indexed, matching the pre-Astro SearchBar.
  */
 import type { DiscoveredContent } from './content';
 import { serviceDocumentUrl } from './routes';
