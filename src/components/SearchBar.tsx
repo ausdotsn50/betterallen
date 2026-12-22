@@ -105,7 +105,18 @@ export default function SearchBar({
   }, [showResults]);
 
   return (
-    <div className="relative w-full text-left">
+    <div
+      className="relative w-full text-left"
+      onFocus={() => setFocused(true)}
+      onBlur={event => {
+        // Stay open while focus is on a result. When the visitor goes to
+        // another window, the focused element stays the active one.
+        const box = event.currentTarget;
+        if (box.contains(event.relatedTarget)) return;
+        if (box.contains(document.activeElement)) return;
+        setFocused(false);
+      }}
+    >
       <label htmlFor={inputId} className="sr-only">
         {label}
       </label>
@@ -122,22 +133,13 @@ export default function SearchBar({
           setQuery(event.target.value);
           loadIndex();
         }}
-        onFocus={() => {
-          setFocused(true);
-          loadIndex();
-        }}
-        onBlur={() => setFocused(false)}
+        onFocus={loadIndex}
         placeholder={placeholder}
-        aria-expanded={showResults}
-        aria-controls={`${inputId}-results`}
         className={`w-full rounded-full border-0 bg-white py-3 pl-11 pr-5 text-gray-700 shadow-sm focus:outline-none focus:ring-2 ${size === 'lg' ? 'h-14 text-base focus:ring-4 focus:ring-primary-300' : 'h-11 text-sm focus:ring-primary-600'}`}
       />
       {showResults && (
         <div
-          id={`${inputId}-results`}
           data-testid="search-results"
-          role="listbox"
-          aria-label="Search results"
           className={`absolute left-0 right-0 z-20 overflow-y-auto rounded-lg border border-gray-300 bg-white text-left shadow-lg ${place.above ? 'bottom-full mb-2' : 'top-full mt-2'}`}
           style={{ maxHeight: place.maxHeight }}
           // Keep the input focused/blur state from hiding results
@@ -155,17 +157,14 @@ export default function SearchBar({
               </a>
             </p>
           ) : results.length > 0 ? (
-            <ul role="presentation">
+            <ul aria-label="Search results">
               {results.map(result => (
                 <li
-                  role="presentation"
                   key={result.href}
                   className="border-b border-gray-100 last:border-b-0"
                 >
                   <a
                     href={result.href}
-                    role="option"
-                    aria-selected={false}
                     className="block px-4 py-2 hover:bg-primary-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-600"
                   >
                     <span className="block text-sm font-medium leading-5 text-gray-900">

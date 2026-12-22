@@ -101,7 +101,7 @@ test('search Island on home finds a Service Document', async ({ page }) => {
   await typeUntilVisible(page, 'business permit', /Secure a Business Permit/);
 
   const result = page
-    .getByRole('option', { name: /Secure a Business Permit/ })
+    .getByRole('link', { name: /Secure a Business Permit/ })
     .first();
   await expect(result).toHaveAttribute(
     'href',
@@ -117,7 +117,7 @@ test('search Island on /services finds a Service Document', async ({
   await typeUntilVisible(page, 'business permit', /Secure a Business Permit/);
 
   await page
-    .getByRole('option', { name: /Secure a Business Permit/ })
+    .getByRole('link', { name: /Secure a Business Permit/ })
     .first()
     .click();
   await expect(page).toHaveURL(
@@ -146,9 +146,46 @@ test('search Island shows results for text typed before it loads', async ({
   release();
 
   await expect(
-    page.getByRole('option', { name: /Secure a Business Permit/ }).first()
+    page.getByRole('link', { name: /Secure a Business Permit/ }).first()
   ).toBeVisible();
   await expect(input).toHaveValue('business permit');
+});
+
+for (const [path, placeholder, prefix] of [
+  ['/', 'Search services...', ''],
+  ['/services', 'Search services...', ''],
+  ['/fil', 'Maghanap ng mga serbisyo...', '/fil'],
+  ['/fil/services', 'Maghanap ng mga serbisyo...', '/fil'],
+]) {
+  test(`a keyboard user can open a search result on ${path}`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.getByPlaceholder(placeholder).fill('secure a business permit');
+    const results = page.getByTestId('search-results').getByRole('link');
+    await expect(results.first()).toBeVisible();
+
+    await page.keyboard.press('Tab');
+    await expect(results.first()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(
+      new RegExp(`:\\d+${prefix}/services/business/secure-a-business-permit$`)
+    );
+  });
+}
+
+test('search results close when focus leaves them', async ({ page }) => {
+  await page.goto('/services');
+  await page.getByPlaceholder('Search services...').fill('business permit');
+  const panel = page.getByTestId('search-results');
+  await expect(panel).toBeVisible();
+  const count = await panel.getByRole('link').count();
+  for (let i = 0; i < count; i++) {
+    await page.keyboard.press('Tab');
+    await expect(panel.getByRole('link').nth(i)).toBeFocused();
+  }
+  await page.keyboard.press('Tab');
+  await expect(panel).toBeHidden();
 });
 
 test('the search index loads on focus, once', async ({ page }) => {
@@ -220,7 +257,7 @@ for (const [path, placeholder, message, services] of [
     fail = false;
     await input.press('t');
     await expect(
-      panel.getByRole('option', { name: /Secure a Business Permit/ })
+      panel.getByRole('link', { name: /Secure a Business Permit/ })
     ).toBeVisible();
   });
 }
