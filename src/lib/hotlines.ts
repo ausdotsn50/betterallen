@@ -104,11 +104,6 @@ function initCopyButtons(doc: Document, win: Window): void {
   const { copied = '', copyFailed = '' } = toast.dataset;
   let clear = () => {};
 
-  for (const button of doc.querySelectorAll<HTMLElement>(
-    '[data-copy-number][hidden]'
-  )) {
-    button.hidden = false;
-  }
   doc.addEventListener('click', async event => {
     const button =
       event.target instanceof Element

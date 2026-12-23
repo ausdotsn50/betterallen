@@ -678,6 +678,29 @@ test.describe('with reduced motion', () => {
   });
 });
 
+test('the Call button does not move when the scripts load', async ({
+  page,
+}) => {
+  // Hold back every script, then compare with the loaded page.
+  const callBox = () =>
+    page
+      .getByRole('main')
+      .getByRole('link', { name: /Police Station/ })
+      .boundingBox();
+  await page.route(/\.js(\?|$)/, route => route.abort());
+  await page.goto('/government/hotlines');
+  await expect(
+    page.getByRole('main').getByRole('button', { name: /Police Station/ })
+  ).toBeVisible();
+  const before = await callBox();
+  await page.unrouteAll();
+  await page.reload();
+  await expect(page.locator('[data-hotline-viewport]')).toHaveAttribute(
+    'data-ready'
+  );
+  expect(await callBox()).toEqual(before);
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
