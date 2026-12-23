@@ -4,6 +4,7 @@ import { Banner } from '@bettergov/kapwa/banner';
 import { Card, CardContent } from '../../../components/Card';
 import IconTile from '../../../components/IconTile.astro';
 import PersonRow from '../../../components/PersonRow.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
 import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
 import { getContent } from '../../../lib/content-data';
 import { governmentListing } from '../../../lib/routes';
@@ -30,9 +31,7 @@ const cleanName = (name: string) =>
       <Banner description="No barangays found." icon />
     ) : (
       <>
-        <p class="kapwa-body-sm-default mb-4 text-(--color-kapwa-text-support)">
-          {barangays.length} component barangays
-        </p>
+        <SectionHeader title={`${barangays.length} component barangays`} />
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {barangays.map(brgy => {
             const rows = ['Punong Barangay', 'SK Chairperson'].map(role => ({
@@ -46,9 +45,9 @@ const cleanName = (name: string) =>
                     <IconTile>
                       <MapPin />
                     </IconTile>
-                    <h2 class="kapwa-label-lg">
+                    <h3 class="kapwa-label-lg">
                       {cleanName(brgy.barangay_name)}
-                    </h2>
+                    </h3>
                   </div>
                   {rows.map(({ role, official }) => (
                     <PersonRow

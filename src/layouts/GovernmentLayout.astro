@@ -1,5 +1,4 @@
 ---
-import { Card } from '../components/Card';
 import ContentIcon from '../components/ContentIcon';
 import PageLayout from './PageLayout.astro';
 import { getContent } from '../lib/content-data';
@@ -27,13 +26,6 @@ const branches = categoriesForSection(content, 'government').map(category => ({
   icon: category.icon,
 }));
 
-const officials = '/government/elected-officials';
-const officialsPages = [
-  { title: 'Elected Officials', href: officials },
-  { title: 'Committees', href: `${officials}/committees` },
-];
-const focus =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus)';
 const current =
   'border-(--color-kapwa-border-brand) bg-(--color-kapwa-bg-brand-weak) text-(--color-kapwa-brand-800)';
 ---
@@ -44,25 +36,31 @@ const current =
   keywords={keywords}
   bannerDescription={bannerDescription}
 >
-  <nav aria-label="Government sections">
-    <ul class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+  <nav
+    slot="nav"
+    aria-label="Government sections"
+    class="border-b border-(--color-kapwa-border-weak)"
+  >
+    <ul class="mx-auto grid max-w-7xl grid-cols-2 sm:px-6 lg:grid-cols-4">
       {
         branches.map(branch => (
           <li>
             <a
               href={lp(branch.href)}
               aria-current={isIn(branch.href) ? 'page' : undefined}
-              class:list={['block h-full rounded-lg', focus]}
+              class:list={[
+                'kapwa-label-sm sm:kapwa-label-md flex h-full min-h-12 items-center justify-center gap-2 border-b-2 px-2 py-3 lg:min-h-14',
+                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus)',
+                isIn(branch.href)
+                  ? current
+                  : 'border-transparent text-(--color-kapwa-text-support) hover:border-(--color-kapwa-border-brand)',
+              ]}
             >
-              <Card
-                className={`flex h-full items-center gap-3 p-4 hover:border-(--color-kapwa-border-brand) ${isIn(branch.href) ? current : ''}`}
-              >
-                <ContentIcon
-                  name={branch.icon}
-                  className="size-5 shrink-0 text-(--color-kapwa-text-brand)"
-                />
-                <span class="kapwa-label-md">{branch.title}</span>
-              </Card>
+              <ContentIcon
+                name={branch.icon}
+                className="size-5 shrink-0 text-(--color-kapwa-text-brand)"
+              />
+              {branch.title}
             </a>
           </li>
         ))
@@ -70,33 +68,5 @@ const current =
     </ul>
   </nav>
 
-  {
-    isIn(officials) && (
-      <nav class="mt-4" aria-label="Elected officials navigation">
-        <ul class="flex flex-wrap gap-2">
-          {officialsPages.map(page => (
-            <li>
-              <a
-                href={lp(page.href)}
-                aria-current={path === page.href ? 'page' : undefined}
-                class:list={[
-                  'kapwa-label-sm inline-flex h-10 items-center rounded-md border px-4',
-                  focus,
-                  path === page.href
-                    ? current
-                    : 'border-(--color-kapwa-border-weak) text-(--color-kapwa-text-support) hover:border-(--color-kapwa-border-brand)',
-                ]}
-              >
-                {page.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )
-  }
-
-  <div class="mt-8">
-    <slot />
-  </div>
+  <slot />
 </PageLayout>

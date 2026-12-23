@@ -3,9 +3,12 @@ import { Image } from 'astro:assets';
 import { Mail, Phone } from 'lucide-react';
 import { Card, CardContent } from '../../../components/Card';
 import ExecutiveCard from '../../../components/ExecutiveCard.astro';
+import LinkButton from '../../../components/LinkButton.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
 import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
 import { getContent, resolveContentImage } from '../../../lib/content-data';
 import { governmentListing } from '../../../lib/routes';
+import { localePath } from '../../../lib/i18n';
 import { toTitleCase } from '../../../lib/stringUtils';
 import type { LegislativeOfficial } from '../../../lib/content';
 
@@ -16,6 +19,14 @@ const legislative =
   governmentListing(content, 'legislative', 'elected-officials')?.entries ??
   [];
 const leaders = executive.filter(o => o.isElected !== false);
+
+const allCommittees = {
+  href: localePath(
+    Astro.currentLocale,
+    '/government/elected-officials/committees'
+  ),
+  label: 'View committees',
+};
 
 const contactOf = (contact: LegislativeOfficial['contact']) =>
   contact && typeof contact === 'object'
@@ -46,10 +57,16 @@ const contactLink =
 
     {
       legislative.length > 0 && (
-        <section aria-labelledby="legislative-branch">
-          <h2 id="legislative-branch" class="kapwa-heading-md mb-6">
-            Sangguniang Bayan
-          </h2>
+        <section
+          id="sangguniang-bayan"
+          aria-labelledby="legislative-branch"
+          class="scroll-mt-20 noscript:scroll-mt-39"
+        >
+          <SectionHeader
+            title="Sangguniang Bayan"
+            titleId="legislative-branch"
+            action={allCommittees}
+          />
           <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {legislative.map(member => {
               const contact = contactOf(member.contact);
@@ -136,6 +153,11 @@ const contactLink =
                 </Card>
               );
             })}
+          </div>
+          <div class="mt-8 text-center sm:hidden">
+            <LinkButton href={allCommittees.href} variant="outline">
+              {allCommittees.label}
+            </LinkButton>
           </div>
         </section>
       )

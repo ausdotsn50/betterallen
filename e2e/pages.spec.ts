@@ -402,11 +402,25 @@ test('government listings render elected officials, committees, offices, baranga
   await expect(page.getByText(/Hon\. Christian G\. Lao/)).toBeVisible();
   await expect(page.getByText(/Hon\. Apple P\. Cajandab/)).toBeVisible();
 
-  await page.goto('/government/elected-officials/committees');
+  await page.getByRole('link', { name: 'View committees' }).click();
+  await expect(page).toHaveURL(/\/elected-officials\/committees$/);
   await expect(
     page.getByText('Appropriation, Budget & Finance').first()
   ).toBeVisible();
-  await expect(page.getByText(/Showing \d+ of \d+ committees/)).toBeVisible();
+  await expect(page.getByText(/\d+ standing committees/)).toBeVisible();
+  await page.getByRole('link', { name: 'Back to Elected Officials' }).click();
+  await expect(page).toHaveURL(/\/elected-officials#sangguniang-bayan$/);
+  // The sticky header does not cover the title.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const box = (selector: string) =>
+          document.querySelector(selector)!.getBoundingClientRect();
+        const title = box('#legislative-branch');
+        return title.top >= box('header').bottom && title.bottom <= innerHeight;
+      })
+    )
+    .toBe(true);
 
   await page.goto('/government/municipal-offices');
   await expect(page.getByText('21 active offices')).toBeVisible();

@@ -5,8 +5,10 @@ import { Card, CardContent } from '../../../components/Card';
 import IconTile from '../../../components/IconTile.astro';
 import PersonRow from '../../../components/PersonRow.astro';
 import { Badge } from '../../../components/ui/badge';
+import SectionHeader from '../../../components/SectionHeader.astro';
 import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
 import { getContent } from '../../../lib/content-data';
+import { localePath } from '../../../lib/i18n';
 import { deriveCommittees, governmentListing } from '../../../lib/routes';
 import { toTitleCase } from '../../../lib/stringUtils';
 
@@ -15,6 +17,11 @@ const legislative =
   governmentListing(content, 'legislative', 'elected-officials')?.entries ??
   [];
 const committees = deriveCommittees(legislative);
+// Returns to the section that has the "View committees" link.
+const back = localePath(
+  Astro.currentLocale,
+  '/government/elected-officials#sangguniang-bayan'
+);
 ---
 
 <GovernmentLayout
@@ -23,14 +30,18 @@ const committees = deriveCommittees(legislative);
   keywords="municipal committees, sangguniang bayan, local legislation, committee assignments"
   bannerDescription="The standing committees of the Sangguniang Bayan and their roles in local governance."
 >
+  <a
+    href={back}
+    class="mb-6 inline-block rounded-sm text-(--color-kapwa-text-link) hover:text-(--color-kapwa-text-link-hover) hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus)"
+  >
+    ← Back to Elected Officials
+  </a>
   {
     committees.length === 0 ? (
       <Banner description="No committee data available." icon />
     ) : (
       <>
-        <p class="kapwa-body-sm-default mb-4 text-(--color-kapwa-text-support)">
-          Showing {committees.length} of {committees.length} committees
-        </p>
+        <SectionHeader title={`${committees.length} standing committees`} />
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {committees.map(committee => (
             <Card className="h-full">
@@ -39,9 +50,9 @@ const committees = deriveCommittees(legislative);
                   <IconTile>
                     <BookOpen />
                   </IconTile>
-                  <h2 class="kapwa-label-lg min-w-0">
+                  <h3 class="kapwa-label-lg min-w-0">
                     {toTitleCase(committee.committee)}
-                  </h2>
+                  </h3>
                 </div>
                 <PersonRow
                   role="Chairperson"
@@ -49,9 +60,9 @@ const committees = deriveCommittees(legislative);
                 />
                 {committee.members.length > 0 && (
                   <div class="border-t border-(--color-kapwa-border-weak) pt-3">
-                    <h3 class="kapwa-body-xs-default mb-2 text-(--color-kapwa-text-support)">
+                    <h4 class="kapwa-body-xs-default mb-2 text-(--color-kapwa-text-support)">
                       Members ({committee.members.length})
-                    </h3>
+                    </h4>
                     <ul class="space-y-2">
                       {committee.members.map(member => (
                         <li class="kapwa-body-sm-default flex items-center justify-between gap-2">

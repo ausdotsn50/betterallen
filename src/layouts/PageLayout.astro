@@ -11,6 +11,9 @@ import PageBanner from '../components/PageBanner.astro';
  * - `wide`: lists, Service Documents, government pages, About, and
  *   Contact.
  * - `narrow`: text to read, such as a Place.
+ *
+ * The `nav` slot is for links between sibling pages. It is attached to
+ * the bottom of the banner, above the content.
  */
 const {
   title,
@@ -53,6 +56,7 @@ const {
         </PageBanner>
       )
     }
+    <slot name="nav" />
     <div
       class:list={[
         'mx-auto px-4 py-8 sm:px-6 md:py-12',
