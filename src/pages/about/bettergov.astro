@@ -1,5 +1,5 @@
 ---
-import { Globe, Mail } from 'lucide-react';
+import { Globe, Lightbulb, Mail, Target } from 'lucide-react';
 import { FacebookIcon, GithubIcon } from '../../components/BrandIcons';
 import { Card, CardContent } from '../../components/Card';
 import ContentIcon from '../../components/ContentIcon';
@@ -17,28 +17,44 @@ const data = await getAboutBetterGov();
   description={data.description}
   keywords="BetterGov, BetterLGU, local government, civic technology, Philippines"
   bannerTitle={data.name}
-  bannerDescription="Learn about the volunteer initiative making local government information accessible to every Filipino."
+  bannerDescription={data.description}
 >
-  <div class="space-y-12">
-    <p class="kapwa-body-lg-default max-w-prose">{data.description}</p>
-
-    <div class="grid gap-6 md:grid-cols-2">
-      <Card>
-        <CardContent>
-          <h2 class="kapwa-heading-sm mb-2">Our Mission</h2>
-          <p class="text-(--color-kapwa-text-support)">{data.mission}</p>
+  <div class="space-y-12 md:space-y-16">
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <Card className="h-full">
+        <CardContent className="flex items-start gap-4">
+          <IconTile>
+            <Target />
+          </IconTile>
+          <div class="min-w-0">
+            <h2 class="kapwa-label-lg">Our Mission</h2>
+            <p
+              class="kapwa-body-sm-default mt-1 text-(--color-kapwa-text-support)"
+            >
+              {data.mission}
+            </p>
+          </div>
         </CardContent>
       </Card>
-      <Card>
-        <CardContent>
-          <h2 class="kapwa-heading-sm mb-2">Why It Was Created</h2>
-          <p class="text-(--color-kapwa-text-support)">{data.why}</p>
+      <Card className="h-full">
+        <CardContent className="flex items-start gap-4">
+          <IconTile>
+            <Lightbulb />
+          </IconTile>
+          <div class="min-w-0">
+            <h2 class="kapwa-label-lg">Why It Was Created</h2>
+            <p
+              class="kapwa-body-sm-default mt-1 text-(--color-kapwa-text-support)"
+            >
+              {data.why}
+            </p>
+          </div>
         </CardContent>
       </Card>
     </div>
 
     <section aria-labelledby="audience">
-      <h2 id="audience" class="kapwa-heading-md mb-6">Who It's For</h2>
+      <SectionHeader title="Who It's For" titleId="audience" />
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         {
           data.benefits.map(benefit => (
@@ -60,11 +76,11 @@ const data = await getAboutBetterGov();
       </div>
     </section>
 
-    <section aria-labelledby="work">
+    <section aria-labelledby="follow">
       <SectionHeader
-        title="Our Work"
-        titleId="work"
-        description="Stay updated on our progress and engage with the BetterGov community."
+        title="Follow BetterGov"
+        titleId="follow"
+        description="See our progress and join the community."
       />
       <div class="grid gap-6 sm:grid-cols-2">
         <LinkCard
