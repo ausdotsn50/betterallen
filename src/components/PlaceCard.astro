@@ -57,7 +57,7 @@ const sizes = [
       }
       <div class="p-4 md:px-6">
         <h3 class="kapwa-label-lg">{place.name}</h3>
-        <p class="kapwa-body-sm-default mb-3 mt-1 text-(--color-kapwa-text-support)">
+        <p class="kapwa-body-sm-default mb-3 mt-1 line-clamp-2 min-h-[2lh] text-(--color-kapwa-text-support)">
           {place.description}
         </p>
         <div class="flex flex-wrap gap-2">
@@ -79,7 +79,7 @@ const sizes = [
               target="_blank"
               rel="noopener noreferrer"
             >
-              View on Maps
+              Maps
             </a>
           )}
           {place.contact && (
