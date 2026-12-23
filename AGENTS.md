@@ -100,11 +100,15 @@ hotline`. Required identity fields per kind (e.g. official
   (`src/components/SearchBar.astro` + `src/lib/search-box.ts`, home
   - services). `npm run budget:js` allows 30 KiB per page.
 - Page frames (ADR-0007): a new page uses
-  `src/layouts/PageLayout.astro` (`width="wide"` for lists,
-  `"narrow"` for text) or `GovernmentLayout.astro`. Do not set a
-  page width, banner, or vertical spacing in the page itself.
-  Only a Service Document sets `banner={false}`: it shows its own
-  left-aligned title, beside the "At a Glance" box.
+  `src/layouts/PageLayout.astro` or `GovernmentLayout.astro`. Do not
+  set a page width, banner, or vertical spacing in the page itself.
+  Only a Service Document and a Place set `banner={false}`: they show
+  their own left-aligned title, beside the "At a Glance" box or the
+  photo.
+- Place pages: `src/lib/place-page.ts` picks the related Places and
+  writes the structured data (JSON-LD) for search engines. A new
+  tourism Category is a `TouristAttraction` there, unless you add its
+  schema.org type to `SCHEMA_TYPES`.
 - Service Document pages: `src/lib/service-page.ts` moves the facts
   and contact lines to the "At a Glance" box, and puts the
   requirements above the steps. It finds them by their Markdown

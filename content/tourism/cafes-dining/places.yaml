@@ -1,7 +1,7 @@
 places:
   - name: Jamie's Cafe
     slug: jamies-kain
-    description: A cozy local cafe with a variety coffee drinks and homemade pastries.
+    description: A cozy local cafe with a variety of coffee drinks and homemade pastries.
     barangay: Sabang II
     image: ./images/jamies.jpg
     mapsUrl: https://maps.app.goo.gl/9aP78bBiurBymqu27

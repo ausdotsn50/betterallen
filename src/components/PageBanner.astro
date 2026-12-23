@@ -2,36 +2,19 @@
 import Breadcrumbs from './Breadcrumbs.astro';
 
 // The blue title area of every page frame (src/layouts/PageLayout.astro).
-const {
-  title,
-  description,
-  width = 'wide',
-} = Astro.props as {
+const { title, description } = Astro.props as {
   title: string;
   description?: string;
-  /** `narrow` is compact, and lines up with a column of text. */
-  width?: 'wide' | 'narrow';
 };
-const narrow = width === 'narrow';
 ---
 
 <div
-  class:list={[
-    'bg-linear-to-r from-kapwa-brand-600 to-kapwa-brand-700 text-white',
-    narrow ? 'py-6 md:py-8' : 'py-8 md:py-12',
-  ]}
+  class="bg-linear-to-r from-kapwa-brand-600 to-kapwa-brand-700 py-8 text-white md:py-12"
 >
   <div class="mx-auto max-w-3xl px-4 sm:px-6">
-    <div class:list={[!narrow && 'text-center']}>
-      <Breadcrumbs class={narrow ? 'mb-3' : 'mb-4 justify-center'} />
-      <h1
-        class:list={[
-          'kapwa-heading-md text-balance',
-          narrow ? 'sm:text-3xl' : 'sm:kapwa-heading-lg',
-        ]}
-      >
-        {title}
-      </h1>
+    <div class="text-center">
+      <Breadcrumbs class="mb-4 justify-center" />
+      <h1 class="kapwa-heading-md sm:kapwa-heading-lg text-balance">{title}</h1>
       {
         description && (
           <p class="kapwa-body-md-default mx-auto mt-2 max-w-xl text-pretty text-kapwa-brand-50">

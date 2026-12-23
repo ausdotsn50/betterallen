@@ -236,8 +236,8 @@ test('Place detail image is responsive, eager, and dimensioned', async ({
 
   const heroImg = html.match(/<img[^>]*Caba Beach in[^>]*>/)?.[0] ?? '';
   expect(heroImg).toContain('srcset="');
-  expect(heroImg).toContain('640w');
-  expect(heroImg).toContain('sizes="(max-width: 768px) 100vw, 768px"');
+  expect(heroImg).toContain('800w');
+  expect(heroImg).toContain('sizes="(max-width: 767px) 100vw, ');
   expect(heroImg).toMatch(/\bwidth="\d+"/);
   expect(heroImg).toMatch(/\bheight="\d+"/);
   expect(heroImg).toContain('fetchpriority="high"');

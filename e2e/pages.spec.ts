@@ -373,12 +373,14 @@ test('tourism index and category list places; place detail renders fully', async
   await expect(page.getByRole('heading', { name: 'Caba Beach' })).toBeVisible();
   await expect(page.getByText('Cabacungan').first()).toBeVisible();
   await expect(
-    page.getByRole('link', { name: /View Caba Beach on maps/ })
+    page.getByRole('link', { name: 'Open in Maps', exact: true })
   ).toHaveAttribute('href', 'https://maps.app.goo.gl/pq4zygcsmtvFeb98A');
   await expect(page.getByText('0966 185 3693')).toHaveCount(0);
 
   await page.goto('/tourism/beaches-resorts/birmingham-hotel');
-  await expect(page.getByText('0966 185 3693')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Call 0966 185 3693', exact: true })
+  ).toHaveAttribute('href', 'tel:09661853693');
 
   // Colocated local images are build-optimized; the one external
   // place image stays an external URL.

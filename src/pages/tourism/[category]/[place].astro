@@ -1,13 +1,25 @@
 ---
 import { Image } from 'astro:assets';
-import { MapPin, Phone } from 'lucide-react';
-import { FacebookIcon } from '../../../components/BrandIcons';
+import { Globe, MapPin, Phone } from 'lucide-react';
 import type { GetStaticPaths } from 'astro';
+import { FacebookIcon } from '../../../components/BrandIcons';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import LinkButton from '../../../components/LinkButton.astro';
-import { Badge } from '../../../components/ui/badge';
+import PlaceCard from '../../../components/PlaceCard.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
 import PageLayout from '../../../layouts/PageLayout.astro';
-import { getContent, markdownContentFor, resolveContentImage } from '../../../lib/content-data';
-import { localePath } from '../../../lib/i18n';
+import { breadcrumbsFor } from '../../../lib/breadcrumbs';
+import {
+  getContent,
+  markdownContentFor,
+  resolveContentImage,
+} from '../../../lib/content-data';
+import { localePath, normalizeLocale } from '../../../lib/i18n';
+import {
+  phoneHref,
+  placeJsonLd,
+  relatedPlaces,
+} from '../../../lib/place-page';
 import { placePaths, tourismCategory } from '../../../lib/routes';
 
 export const getStaticPaths = (async () =>
@@ -17,121 +29,195 @@ export const getStaticPaths = (async () =>
 const { place } = Astro.props;
 const lp = (path: string) => localePath(Astro.currentLocale, path);
 const content = await getContent();
-const category = tourismCategory(content, place.categorySlug);
+const category = tourismCategory(content, place.categorySlug)!;
 const image = resolveContentImage(`tourism/${place.categorySlug}`, place.image);
+const imageUrl = image?.src ?? place.image;
+const alt = `${place.name} in ${place.barangay}, Allen`;
+// The frame follows the shape of the photo, so little is cut off. A
+// portrait photo gets the narrower column.
+const ratio = image ? image.width / image.height : 1.5;
+const portrait = ratio < 1;
+const frame = portrait
+  ? 'aspect-square md:aspect-4/5'
+  : ratio > 2
+    ? 'aspect-2/1'
+    : 'aspect-4/3';
 // Optional Markdown body lives at tourism/<category>/<place>.md.
 const PlaceBody = place.body
   ? markdownContentFor(`tourism/${place.categorySlug}/${place.slug}.md`)
   : null;
-const ogImage = image ? image.src : place.image;
+
+const { nearby, places: related } = relatedPlaces(place, content.places);
+const sameCategory = related.every(p => p.categorySlug === category.slug);
+const inCategory = !nearby && sameCategory;
+const more = {
+  title: nearby
+    ? `Nearby in ${place.barangay}`
+    : inCategory
+      ? `More in ${category.name}`
+      : 'More Places to Visit',
+  href: lp(inCategory ? `/tourism/${category.slug}` : '/tourism'),
+  label: inCategory ? 'View all' : 'All categories',
+  ariaLabel: inCategory ? `View all ${category.name}` : undefined,
+};
+const onFacebook = /\bfacebook\.com\//.test(place.socialUrl ?? '');
+// Directions first. The first button that a Place has is the main one.
+const actions = [
+  place.mapsUrl && {
+    href: place.mapsUrl,
+    label: 'Open in Maps',
+    Icon: MapPin,
+  },
+  place.contact && {
+    href: phoneHref(place.contact),
+    label: `Call ${place.contact}`,
+    Icon: Phone,
+  },
+  place.socialUrl && {
+    href: place.socialUrl,
+    label: onFacebook ? 'Facebook' : 'Website',
+    Icon: onFacebook ? FacebookIcon : Globe,
+  },
+].filter(action => !!action);
+const jsonLd = placeJsonLd(place, {
+  path: Astro.url.pathname.replace(/\/$/, ''),
+  image: imageUrl,
+  trail: breadcrumbsFor(
+    content,
+    Astro.url.pathname,
+    normalizeLocale(Astro.currentLocale)
+  ).map(crumb => ({ ...crumb, href: crumb.href && lp(crumb.href) })),
+});
 ---
 
 <PageLayout
   title={place.name}
   description={place.description}
   keywords={`${place.name}, tourism, travel, Allen, ${place.barangay}`}
-  image={ogImage}
-  width="narrow"
+  image={imageUrl}
+  banner={false}
 >
-  {
-    image ? (
-      <Image
-        src={image}
-        alt={`${place.name} in ${place.barangay}, Allen`}
-        widths={[640, 960, 1280]}
-        sizes="(max-width: 768px) 100vw, 768px"
-        loading="eager"
-        fetchpriority="high"
-        class="mb-6 w-full rounded-lg object-cover"
-      />
-    ) : (
-      <img
-        src={place.image}
-        alt={`${place.name} in ${place.barangay}, Allen`}
-        width="800"
-        height="450"
-        class="mb-6 w-full rounded-lg object-cover"
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
-      />
-    )
-  }
+  <script type="application/ld+json" is:inline set:html={jsonLd} />
+  <Breadcrumbs class="mb-6 text-muted-foreground" current={false} />
+  {/* Place text is English, also on the Filipino twin of the page. */}
+  <div lang="en">
+    <div
+      class:list={[
+        'grid gap-x-8 gap-y-6 md:items-center lg:gap-x-12',
+        portrait ? 'md:grid-cols-[2fr_3fr]' : 'md:grid-cols-[3fr_2fr]',
+      ]}
+    >
+      <div
+        class:list={[
+          'overflow-hidden rounded-lg bg-(--color-kapwa-bg-gray-default)',
+          frame,
+        ]}
+      >
+        {
+          image ? (
+            <Image
+              src={image}
+              alt={alt}
+              widths={[400, 800, 1200, 1600]}
+              sizes={`(max-width: 767px) 100vw, (max-width: 1279px) ${portrait ? 40 : 60}vw, ${portrait ? 474 : 711}px`}
+              loading="eager"
+              fetchpriority="high"
+              class="size-full object-cover"
+            />
+          ) : (
+            <img
+              src={place.image}
+              alt={alt}
+              width="1200"
+              height="900"
+              class="size-full object-cover"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+          )
+        }
+      </div>
 
-  <div class="mb-4 flex flex-wrap items-center gap-2">
-    {
-      category && (
-        <a
-          href={lp(`/tourism/${category.slug}`)}
-          class="inline-flex rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus)"
+      <div class="min-w-0">
+        <h1 class="kapwa-heading-md sm:kapwa-heading-lg text-balance">
+          {place.name}
+        </h1>
+        <p
+          class="mt-2 flex items-start gap-2 text-(--color-kapwa-text-support)"
         >
-          <Badge>{category.name}</Badge>
-        </a>
+          <MapPin className="mt-1 size-4 shrink-0" aria-hidden="true" />
+          Barangay {place.barangay}, Allen, Northern Samar
+        </p>
+        <p class="mt-4 max-w-2xl text-pretty sm:text-lg">
+          {place.description}
+        </p>
+        {
+          actions.length > 0 && (
+            <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              {actions.map(({ href, label, Icon }, index) => (
+                <LinkButton
+                  href={href}
+                  variant={index === 0 ? 'primary' : 'outline'}
+                  class="h-11 whitespace-nowrap"
+                >
+                  <Icon className="size-4 shrink-0" aria-hidden="true" />
+                  {label}
+                </LinkButton>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+
+    {
+      PlaceBody && (
+        <div class="prose sm:prose-lg mt-10 max-w-2xl wrap-break-word md:mt-12">
+          <PlaceBody />
+        </div>
       )
     }
-    <Badge variant="secondary">
-      <MapPin aria-hidden="true" />
-      <span class="sr-only">Barangay</span>
-      {place.barangay}
-    </Badge>
+
+    {
+      related.length > 0 && (
+        <section
+          aria-labelledby="more-places"
+          class="mt-12 border-t border-(--color-kapwa-border-weak) pt-10 md:mt-16"
+        >
+          <SectionHeader
+            title={more.title}
+            titleId="more-places"
+            action={more}
+          />
+          <div
+            class:list={[
+              'grid gap-4 sm:grid-cols-2 lg:gap-6',
+              related.length > 2 && 'lg:grid-cols-3',
+            ]}
+          >
+            {related.map(other => (
+              <PlaceCard
+                place={other}
+                category={
+                  inCategory
+                    ? undefined
+                    : tourismCategory(content, other.categorySlug)
+                }
+              />
+            ))}
+          </div>
+          <div class="mt-6 text-center sm:hidden">
+            <LinkButton
+              href={more.href}
+              variant="outline"
+              aria-label={more.ariaLabel}
+            >
+              {more.label}
+            </LinkButton>
+          </div>
+        </section>
+      )
+    }
   </div>
-
-  <p class="kapwa-body-lg-default">{place.description}</p>
-
-  {
-    (place.mapsUrl || place.contact || place.socialUrl) && (
-      <div class="mt-6 flex flex-wrap gap-3">
-        {place.mapsUrl && (
-          <LinkButton
-            href={place.mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`View ${place.name} on maps in a new tab`}
-          >
-            <MapPin className="size-4" aria-hidden="true" />
-            View on Maps
-          </LinkButton>
-        )}
-        {place.contact && (
-          <LinkButton
-            href={`tel:${place.contact}`}
-            variant="outline"
-            aria-label={`Call ${place.name} at ${place.contact}`}
-          >
-            <Phone className="size-4" aria-hidden="true" />
-            {place.contact}
-          </LinkButton>
-        )}
-        {place.socialUrl && (
-          <LinkButton
-            href={place.socialUrl}
-            variant="outline"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Visit ${place.name} social media page in a new tab`}
-          >
-            <FacebookIcon className="size-4" aria-hidden="true" />
-            Social Media
-          </LinkButton>
-        )}
-      </div>
-    )
-  }
-
-  {
-    PlaceBody && (
-      <div class="prose mt-8 max-w-none">
-        <PlaceBody />
-      </div>
-    )
-  }
-
-  <p class="mt-8">
-    <a
-      href={lp(`/tourism/${place.categorySlug}`)}
-      class="text-(--color-kapwa-text-link) hover:text-(--color-kapwa-text-link-hover) hover:underline"
-    >
-      ← Back to {category?.name ?? place.categorySlug}
-    </a>
-  </p>
 </PageLayout>
