@@ -1,5 +1,4 @@
 ---
-import { MapPin } from 'lucide-react';
 import { FacebookIcon } from '../../components/BrandIcons';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
@@ -47,21 +46,21 @@ const description =
               <HeroPhoto {...photo} />
             ))}
           </template>
-          <RotationButton
-            pauseLabel={ui.tourismHero.pausePhotos}
-            playLabel={ui.tourismHero.playPhotos}
-            class="absolute bottom-4 right-4 z-20 h-11 w-11 bg-black/50"
-          />
+          {/* On the content grid: level with the Facebook link, or with
+              the breadcrumbs on a phone, where the link needs the width. */}
+          <div class="pointer-events-none absolute inset-0 z-20 mx-auto max-w-7xl">
+            <RotationButton
+              pauseLabel={ui.tourismHero.pausePhotos}
+              playLabel={ui.tourismHero.playPhotos}
+              class="pointer-events-auto absolute top-6 right-4 h-11 w-11 bg-black/50 sm:top-auto sm:right-6 sm:bottom-8 sm:h-12 sm:w-12 md:bottom-12"
+            />
+          </div>
         </div>
       )
     }
     <div class="absolute inset-0 bg-kapwa-brand-900/65" aria-hidden="true" />
     <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6">
       <Breadcrumbs class="mb-4" />
-      <p class="kapwa-body-sm-strong inline-flex items-center gap-2 text-kapwa-brand-100">
-        <MapPin aria-hidden="true" className="h-4 w-4" />
-        Allen, Northern Samar
-      </p>
       <h1 class="kapwa-heading-lg mb-2 md:kapwa-heading-xl">Tourism</h1>
       <p class="kapwa-heading-sm mb-2 text-kapwa-brand-50">
         "The Gateway of Eastern Visayas"
@@ -77,6 +76,7 @@ const description =
       <LinkButton
         href="https://www.facebook.com/allensamartourism/"
         size="lg"
+        class="max-sm:px-4 max-sm:text-base"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Follow Allen Tourism on Facebook"

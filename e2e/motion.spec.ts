@@ -603,6 +603,34 @@ test.describe('tourism hero', () => {
     expect(await active(page)).toBe(1);
   });
 
+  for (const width of [320, 390, 768, 1280, 1920]) {
+    test(`the pause button is on the content grid at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, '/tourism');
+      await loadPhotos(page, 5);
+      const hero = page.getByLabel('Tourism hero');
+      const box = async (locator: Locator) => (await locator.boundingBox())!;
+      const button = await box(
+        hero.getByRole('button', { name: 'Pause photos' })
+      );
+      const cards = await box(page.locator('main .grid').first());
+      expect(button.x + button.width).toBeCloseTo(cards.x + cards.width, 0);
+
+      const level = await box(
+        width < 640
+          ? hero.getByRole('navigation', { name: 'Breadcrumb' })
+          : hero.getByRole('link', { name: /on Facebook/ })
+      );
+      const middle = (b: typeof level) => b.y + b.height / 2;
+      expect(Math.abs(middle(button) - middle(level))).toBeLessThanOrEqual(2);
+      if (width >= 640) {
+        expect(button.y + button.height).toBeCloseTo(level.y + level.height, 0);
+      }
+    });
+  }
+
   test('a photo that fails to load is skipped', async ({ page }) => {
     await page.route(/sigad/, route => route.abort());
     await open(page, '/tourism');
