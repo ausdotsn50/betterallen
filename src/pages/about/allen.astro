@@ -6,6 +6,10 @@ import PageLayout from '../../layouts/PageLayout.astro';
 import { getAboutAllen } from '../../lib/content-data';
 
 const data = await getAboutAllen();
+
+// The text is beside its timeline or map on a wide screen, above it on
+// a smaller one.
+const sectionClass = 'grid gap-8 lg:grid-cols-3 lg:gap-12';
 ---
 
 <PageLayout
@@ -15,7 +19,7 @@ const data = await getAboutAllen();
   bannerTitle={`${data.name}, ${data.province}`}
   bannerDescription={data.description}
 >
-  <div class="space-y-12">
+  <div class="space-y-12 md:space-y-16">
     <ul
       class="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4"
       aria-label="Key statistics about Allen"
@@ -24,19 +28,19 @@ const data = await getAboutAllen();
         data.stats.map(stat => (
           <li>
             <Card className="h-full">
-              <CardContent className="flex flex-col items-center text-center">
-                <IconTile class="mb-3">
+              <CardContent className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+                <IconTile>
                   <ContentIcon name={stat.icon} />
                 </IconTile>
-                <p class="kapwa-label-lg wrap-anywhere">{stat.value}</p>
-                <p class="kapwa-body-sm-default mt-1 text-(--color-kapwa-text-support)">
-                  {stat.label}
-                </p>
-                {stat.sublabel && (
-                  <p class="kapwa-body-xs-default text-(--color-kapwa-text-support)">
-                    {stat.sublabel}
-                  </p>
-                )}
+                <div class="min-w-0">
+                  <p class="kapwa-heading-sm wrap-anywhere">{stat.value}</p>
+                  <p class="kapwa-body-sm-strong mt-1">{stat.label}</p>
+                  {stat.sublabel && (
+                    <p class="kapwa-body-sm-default text-(--color-kapwa-text-support)">
+                      {stat.sublabel}
+                    </p>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </li>
@@ -44,47 +48,52 @@ const data = await getAboutAllen();
       }
     </ul>
 
-    <section aria-labelledby="history">
-      <h2 id="history" class="kapwa-heading-md">History</h2>
-      <p class="mb-8 mt-1 max-w-3xl text-(--color-kapwa-text-support)">
-        {data.history}
-      </p>
-      <ol
-        class="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3"
-        aria-label="Historical timeline"
-      >
+    <section aria-labelledby="history" class={sectionClass}>
+      <div>
+        <h2 id="history" class="kapwa-heading-md">History</h2>
+        <p class="mt-3 max-w-2xl text-pretty">{data.history}</p>
+      </div>
+      <ol class="lg:col-span-2" aria-label="Historical timeline">
         {
           data.timeline.map(entry => (
-            <li class="relative border-t-2 border-(--color-kapwa-border-weak) pt-4">
+            <li class="group relative pb-8 pl-8 last:pb-0 sm:grid sm:grid-cols-[7rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-6">
               <span
-                class="absolute -top-[7px] left-0 size-3 rounded-full bg-(--color-kapwa-bg-brand-default)"
+                class="absolute top-3 left-[5px] h-full w-0.5 bg-(--color-kapwa-border-weak) group-last:hidden"
+                aria-hidden="true"
+              />
+              <span
+                class="absolute top-1.5 left-0 size-3 rounded-full bg-(--color-kapwa-bg-brand-default)"
                 aria-hidden="true"
               />
               <p class="kapwa-label-md text-(--color-kapwa-text-brand)">
                 {entry.year}
               </p>
-              <p class="mt-1">{entry.event}</p>
+              <p class="mt-1 text-pretty text-(--color-kapwa-text-support) sm:mt-0">
+                {entry.event}
+              </p>
             </li>
           ))
         }
       </ol>
     </section>
 
-    <section aria-labelledby="geography">
-      <h2 id="geography" class="kapwa-heading-md mb-6">Geography</h2>
-      <Card>
-        <div class="grid lg:grid-cols-3">
-          <CardContent>
-            <h3 class="kapwa-label-lg mb-2">{data.province}, {data.region}</h3>
-            <p class="text-(--color-kapwa-text-support)">{data.geography}</p>
-          </CardContent>
-          <iframe
-            title="Map showing location of Allen, Northern Samar in the Philippines"
-            src="https://maps.google.com/maps?q=12.5,124.282&z=14&output=embed"
-            class="h-80 w-full lg:col-span-2"
-            loading="lazy"></iframe>
-        </div>
-      </Card>
+    <section aria-labelledby="geography" class={sectionClass}>
+      <div>
+        <h2 id="geography" class="kapwa-heading-md">Geography</h2>
+        <p class="mt-3 max-w-2xl text-pretty">{data.geography}</p>
+      </div>
+      <figure class="lg:col-span-2">
+        <iframe
+          title="Map showing location of Allen, Northern Samar in the Philippines"
+          src="https://maps.google.com/maps?q=12.5,124.282&z=14&output=embed"
+          class="h-80 w-full rounded-lg border border-(--color-kapwa-border-weak) md:h-96"
+          loading="lazy"></iframe>
+        <figcaption
+          class="kapwa-body-sm-default mt-2 text-(--color-kapwa-text-support)"
+        >
+          {data.name}, {data.province}, {data.region}
+        </figcaption>
+      </figure>
     </section>
   </div>
 </PageLayout>

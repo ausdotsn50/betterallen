@@ -25,7 +25,7 @@ geography: >
 stats:
   - label: Population
     value: '26,527'
-    sublabel: Population (2025 Census)
+    sublabel: 2025 Census
     icon: Users
 
   - label: Barangays

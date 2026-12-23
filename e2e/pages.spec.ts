@@ -456,6 +456,32 @@ test('about pages render Allen stats/timeline and BetterGov mission', async ({
   await expect(page.getByText('For Citizens')).toBeVisible();
 });
 
+for (const [width, beside] of [
+  [360, false],
+  [768, false],
+  [1024, true],
+  [1440, true],
+] as const) {
+  test(`About Allen sections fit the page at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/about/allen');
+    for (const [name, content] of [
+      ['History', page.getByRole('list', { name: 'Historical timeline' })],
+      ['Geography', page.locator('figure')],
+    ] as const) {
+      const heading = await page
+        .getByRole('heading', { name, exact: true })
+        .boundingBox();
+      const box = await content.boundingBox();
+      expect(box!.x > heading!.x + heading!.width).toBe(beside);
+      expect(box!.y > heading!.y + heading!.height).toBe(!beside);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth)
+    ).toBe(width);
+  });
+}
+
 test('contact page shows office hours and hotlines with no undefined env values', async ({
   page,
   request,
