@@ -11,6 +11,8 @@
     "search_service": "Search Service",
     "search_placeholder": "Search services...",
     "no_results": "No results found",
+    "search_unavailable": "Search is not available right now.",
+    "browse_services": "Browse all services.",
     "strait": "San Bernardino Strait",
     "map_credit": "Map data from",
     "map_alt": "Map of the San Bernardino Strait, with the ferry route from Matnog to Allen"
@@ -119,6 +121,7 @@
   },
   "hotline": {
     "copy": "Copy",
+    "copyDone": "Copied",
     "call": "Call",
     "copyLabel": "Copy {name} number",
     "callLabel": "Call {name} at {number}",

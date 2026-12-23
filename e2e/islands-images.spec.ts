@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
  * T8 (#34) acceptance against the built site: pages ship only the
  * tiny vanilla header script (header widgets, menus, Hotlines, and
  * page motion), home and services add the small search script
- * (ADR-0007: no React), and colocated images are responsive
+ * (ADR-0008: no React), and colocated images are responsive
  * with explicit dimensions (no layout shift).
  */
 
@@ -57,6 +57,20 @@ async function typeUntilVisible(
       { timeout: 15_000 }
     )
     .toBe(true);
+}
+
+/** Hold matching requests until the returned function is called. */
+async function holdRoute(
+  page: Page,
+  pattern: string | RegExp
+): Promise<() => void> {
+  let release = () => {};
+  const released = new Promise<void>(resolve => (release = resolve));
+  await page.route(pattern, async route => {
+    await released;
+    await route.continue();
+  });
+  return release;
 }
 
 test('content pages ship only the tiny vanilla header script (no React)', async ({
@@ -128,13 +142,8 @@ test('search box shows the no-results label', async ({ page }) => {
 test('search box shows results for text typed before it loads', async ({
   page,
 }) => {
-  let release = () => {};
-  const released = new Promise<void>(resolve => (release = resolve));
   // The search script is inline and runs after the header script.
-  await page.route(/SiteHeader.*\.js/, async route => {
-    await released;
-    await route.continue();
-  });
+  const release = await holdRoute(page, /SiteHeader.*\.js/);
   await page.goto('/services', { waitUntil: 'commit' });
   const input = page.getByPlaceholder('Search services...');
   await input.fill('business permit');
@@ -181,6 +190,123 @@ test('the keyboard moves through search results and opens one', async ({
   await expect(page).toHaveURL(new RegExp(`${href}/?$`));
 });
 
+for (const [path, placeholder, prefix] of [
+  ['/', 'Search services...', ''],
+  ['/services', 'Search services...', ''],
+  ['/fil', 'Maghanap ng mga serbisyo...', '/fil'],
+  ['/fil/services', 'Maghanap ng mga serbisyo...', '/fil'],
+]) {
+  test(`a keyboard user can open a search result on ${path}`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    await page.getByPlaceholder(placeholder).fill('secure a business permit');
+    const results = page.getByRole('option');
+    await expect(results.first()).toBeVisible();
+
+    await page.keyboard.press('ArrowDown');
+    await expect(results.first()).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(
+      new RegExp(`:\\d+${prefix}/services/business/secure-a-business-permit$`)
+    );
+  });
+}
+
+test('search results close when focus leaves the box', async ({ page }) => {
+  await page.goto('/services');
+  await page.getByPlaceholder('Search services...').fill('business permit');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('listbox')).toBeHidden();
+});
+
+test('the search index loads on focus, once', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('search-index')) requests.push(request.url());
+  });
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  expect(requests).toHaveLength(0);
+
+  const input = page.getByPlaceholder('Search services...');
+  await input.fill('permit');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  await input.blur();
+  await input.fill('business');
+  await expect(page.getByRole('listbox')).toBeVisible();
+  expect(requests).toHaveLength(1);
+});
+
+test('the search index loads for a box focused before its script', async ({
+  page,
+}) => {
+  const release = await holdRoute(page, /SiteHeader.*\.js/);
+  await page.goto('/services', { waitUntil: 'commit' });
+  await page.getByPlaceholder('Search services...').focus();
+  const requested = page.waitForRequest('**/search-index.json');
+  release();
+  await requested;
+});
+
+test('a slow search index shows no message until it loads', async ({
+  page,
+}) => {
+  const release = await holdRoute(page, '**/search-index.json');
+  await page.goto('/services');
+  const requested = page.waitForRequest('**/search-index.json');
+  await page.getByPlaceholder('Search services...').fill('zzz-no-such-service');
+  await requested;
+  await page.waitForTimeout(300);
+  await expect(page.getByRole('listbox')).toBeHidden();
+
+  release();
+  await expect(page.getByRole('listbox')).toHaveText('No results found');
+});
+
+for (const [path, placeholder, message, services] of [
+  [
+    '/',
+    'Search services...',
+    'Search is not available right now. Browse all services.',
+    '/services',
+  ],
+  [
+    '/fil',
+    'Maghanap ng mga serbisyo...',
+    'Hindi available ang paghahanap sa ngayon. Tingnan ang lahat ng serbisyo.',
+    '/fil/services',
+  ],
+]) {
+  test(`a failed search index links to Services and retries on ${path}`, async ({
+    page,
+  }) => {
+    let fail = true;
+    await page.route('**/search-index.json', route =>
+      fail ? route.fulfill({ status: 503 }) : route.continue()
+    );
+    await page.goto(path);
+    const input = page.getByPlaceholder(placeholder);
+    await input.fill('business permi');
+    const panel = page.getByRole('listbox');
+    await expect(panel).toHaveText(message);
+    await expect(panel.getByRole('option')).toHaveAttribute('href', services);
+
+    // A keystroke retries, and so does the next focus.
+    const retried = page.waitForResponse('**/search-index.json');
+    await input.press('t');
+    await retried;
+    await expect(panel).toHaveText(message);
+    await input.blur();
+    fail = false;
+    await input.focus();
+    await expect(
+      panel.getByRole('option', { name: /Secure a Business Permit/ })
+    ).toBeVisible();
+  });
+}
+
 for (const [width, height] of [
   [320, 568],
   [390, 664],
@@ -195,7 +321,7 @@ for (const [width, height] of [
     page,
   }) => {
     await page.setViewportSize({ width, height });
-    for (const path of ['/', '/fil/']) {
+    for (const path of ['/', '/fil']) {
       await page.goto(path);
       await page.getByRole('combobox').fill('permit');
       const list = page.getByRole('listbox');
@@ -218,13 +344,32 @@ test('listing images are responsive with explicit dimensions', async ({
   const cardImg = html.match(/<img[^>]*Caba Beach[^>]*>/)?.[0] ?? '';
   expect(cardImg).toContain('srcset="');
   expect(cardImg).toContain('400w');
+  expect(cardImg).toContain('680w');
   expect(cardImg).toContain('800w');
-  expect(cardImg).toContain(
-    'sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"'
-  );
   expect(cardImg).toMatch(/\bwidth="\d+"/);
   expect(cardImg).toMatch(/\bheight="\d+"/);
   expect(cardImg).toContain('loading="lazy"');
+});
+
+test('Place cards download an image that fits their slot', async ({ page }) => {
+  for (const width of [1366, 1024, 820, 412]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/', '/tourism/beaches-resorts']) {
+      await page.goto(path);
+      const image = page.locator('img[srcset*="680w"]').first();
+      await image.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
+        .not.toBe('');
+      const [source, slot] = await image.evaluate((img: HTMLImageElement) => {
+        const chosen = new URL(img.currentSrc).pathname;
+        const entry = img.srcset.split(', ').find(s => s.startsWith(chosen))!;
+        return [parseInt(entry.split(' ')[1]), img.clientWidth];
+      });
+      expect(source, `${path} at ${width}`).toBe(400);
+      expect(source).toBeGreaterThanOrEqual(slot);
+    }
+  }
 });
 
 test('Place detail image is responsive, eager, and dimensioned', async ({
@@ -257,7 +402,7 @@ test('tourism hero and header/footer logos are dimensioned', async ({
   // explicit intrinsic dimensions to reserve their box (zero CLS).
   const homeHtml = await (await request.get('/')).text();
   expect(homeHtml).toContain(
-    'src="/betterallen_navbar.webp" alt="BetterAllen" width="1235" height="230"'
+    'src="/betterallen_navbar.webp" alt="BetterAllen" width="644" height="120"'
   );
-  expect(homeHtml).toContain('width="1235" height="230"');
+  expect(homeHtml).toContain('width="773" height="144"');
 });

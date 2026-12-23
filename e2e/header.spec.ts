@@ -150,7 +150,7 @@ test.describe('mobile navigation dialog', () => {
       page.locator(
         '[data-testid="language-switcher-mobile"] a[data-locale="fil"]'
       )
-    ).toHaveAttribute('href', '/fil/');
+    ).toHaveAttribute('href', '/fil');
 
     // Escape closes the modal and focus returns to the trigger.
     await page.keyboard.press('Escape');

@@ -2,7 +2,8 @@
  * The search box (`SearchBar.astro`): a list of results under a static
  * kapwa Input, as a small vanilla script. It follows the ARIA combobox
  * pattern: the focus stays in the box, the arrow keys move through the
- * results, Enter opens one, and Escape closes the list.
+ * results, Enter opens one, and Escape closes the list. The index is
+ * fetched once, when the visitor first uses the box (#40).
  */
 import { searchEntries, type SearchEntry } from './search';
 
@@ -19,11 +20,17 @@ export function initSearchBoxes(doc: Document = document): void {
 function initSearchBox(box: HTMLElement): void {
   const input = box.querySelector('input')!;
   const list = box.querySelector<HTMLElement>('[role="listbox"]')!;
-  const status = box.querySelector<HTMLElement>('[data-search-empty]')!;
+  const status = box.querySelector<HTMLElement>('[data-search-status]')!;
   const option = box.querySelector('template')!.content.firstElementChild!;
-  const index: SearchEntry[] = JSON.parse(
-    box.querySelector('script[type="application/json"]')!.textContent
-  );
+  const {
+    indexUrl = '',
+    noResults = '',
+    unavailable = '',
+    servicesLabel = '',
+    servicesHref = '',
+  } = box.dataset;
+  let index: SearchEntry[] | 'failed' | null = null;
+  let requested = false;
   const win = box.ownerDocument.defaultView!;
   let active = -1;
 
@@ -69,29 +76,47 @@ function initSearchBox(box: HTMLElement): void {
     list.style.maxHeight = `${Math.min(MAX_HEIGHT, room)}px`;
   };
 
-  const render = () => {
-    const results = searchEntries(index, input.value);
-    status.textContent = '';
-    if (!input.value.trim()) {
-      close();
-      return;
+  const createOption = (href: string, title: string, position: number) => {
+    const el = option.cloneNode(true) as HTMLAnchorElement;
+    el.id = `${list.id}-${position}`;
+    el.href = href;
+    el.querySelector('[data-title]')!.textContent = title;
+    return el;
+  };
+
+  const createMessage = (text: string) => {
+    const el = box.ownerDocument.createElement('p');
+    el.className = 'kapwa-body-sm-default p-4 text-center';
+    el.textContent = `${text} `;
+    status.textContent = text;
+    return el;
+  };
+
+  const createItems = (entries: SearchEntry[] | 'failed'): HTMLElement[] => {
+    if (entries === 'failed') {
+      const services = createOption(servicesHref, servicesLabel, 0);
+      services.querySelector('[data-type]')!.remove();
+      services.querySelector('[data-description]')!.remove();
+      return [createMessage(unavailable), services];
     }
-    const items: HTMLElement[] = results.map((result, i) => {
-      const el = option.cloneNode(true) as HTMLAnchorElement;
-      el.id = `${list.id}-${i}`;
-      el.href = result.href;
-      el.querySelector('[data-title]')!.textContent = result.title;
+    const results = searchEntries(entries, input.value);
+    if (results.length === 0) return [createMessage(noResults)];
+    return results.map((result, i) => {
+      const el = createOption(result.href, result.title, i);
       el.querySelector('[data-type]')!.textContent = result.typeLabel;
       el.querySelector('[data-description]')!.textContent =
         result.description ?? '';
       return el;
     });
-    if (items.length === 0) {
-      const empty = box.ownerDocument.createElement('p');
-      empty.className = 'kapwa-body-sm-default p-4 text-center';
-      empty.textContent = status.textContent = status.dataset.label ?? '';
-      items.push(empty);
+  };
+
+  const render = () => {
+    status.textContent = '';
+    if (!input.value.trim() || index === null) {
+      close();
+      return;
     }
+    const items = createItems(index);
     list.replaceChildren(...items);
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
@@ -100,8 +125,29 @@ function initSearchBox(box: HTMLElement): void {
     place();
   };
 
-  input.addEventListener('input', render);
-  input.addEventListener('focus', render);
+  // After a failure, the next focus or keystroke tries again. The message
+  // stays until a request succeeds.
+  const load = async () => {
+    if (requested) return;
+    requested = true;
+    try {
+      const response = await fetch(indexUrl);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      index = await response.json();
+    } catch {
+      requested = false;
+      index = 'failed';
+    }
+    if (box.ownerDocument.activeElement === input) render();
+  };
+
+  const use = () => {
+    render();
+    void load();
+  };
+
+  input.addEventListener('input', use);
+  input.addEventListener('focus', use);
   input.addEventListener('blur', close);
   // Keep the focus in the box until a click opens its result.
   list.addEventListener('pointerdown', event => event.preventDefault());
@@ -133,5 +179,5 @@ function initSearchBox(box: HTMLElement): void {
   (win.visualViewport ?? win).addEventListener('resize', place);
 
   // The box can be in use before this script loads.
-  if (box.ownerDocument.activeElement === input) render();
+  if (box.ownerDocument.activeElement === input || input.value) void load();
 }

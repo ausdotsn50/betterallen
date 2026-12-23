@@ -12,14 +12,14 @@ import {
 } from './i18n';
 
 describe('locale dictionaries (T7, #33)', () => {
-  it('ships en and fil with identical 94 leaf keys', () => {
+  it('ships en and fil with identical 98 leaf keys', () => {
     expect(LOCALES).toEqual(['en', 'fil']);
     expect(DEFAULT_LOCALE).toBe('en');
 
     const enKeys = flattenKeys(getDictionary('en'));
     const filKeys = flattenKeys(getDictionary('fil'));
 
-    expect(enKeys).toHaveLength(95);
+    expect(enKeys).toHaveLength(98);
     expect([...filKeys].sort()).toEqual([...enKeys].sort());
   });
 
@@ -73,7 +73,7 @@ describe('localePath / stripLocalePrefix / alternatePath', () => {
     expect(localePath('en', '/services')).toBe('/services');
     expect(localePath('en', '/')).toBe('/');
     expect(localePath('fil', '/services')).toBe('/fil/services');
-    expect(localePath('fil', '/')).toBe('/fil/');
+    expect(localePath('fil', '/')).toBe('/fil');
   });
 
   it('strips the fil prefix and leaves en paths untouched', () => {
@@ -95,7 +95,7 @@ describe('localePath / stripLocalePrefix / alternatePath', () => {
     expect(alternatePath('/fil/services/business', 'en')).toBe(
       '/services/business'
     );
-    expect(alternatePath('/', 'fil')).toBe('/fil/');
+    expect(alternatePath('/', 'fil')).toBe('/fil');
     expect(alternatePath('/fil/', 'en')).toBe('/');
     expect(
       alternatePath('/fil/tourism/beaches-resorts/caba-beach', 'fil')

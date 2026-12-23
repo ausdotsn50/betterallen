@@ -105,7 +105,7 @@ scripts/                 # js-budget, url-parity, dist preview server
 - **kapwa first, shadcn second** (ADR-0003): `@bettergov/kapwa`
   components, shadcn copied source where kapwa has no equivalent
   (badge, breadcrumb, carousel), custom `.astro` components last —
-  one token system, two shared page frames (ADR-0007).
+  one token system, two shared page frames (ADR-0008).
 - **Cloudflare Workers Static Assets** (ADR-0004): `wrangler.jsonc`
   serves `dist/`; Cloudflare Workers Builds Git integration handles
   PR previews and production deploys on merge to `main` directly

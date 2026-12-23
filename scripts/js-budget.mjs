@@ -5,7 +5,7 @@
  * references plus its inline scripts (Astro inlines small ones),
  * prints a table for CI output, and exits non-zero when a budget is
  * exceeded. Content pages ship small vanilla scripts only; React is
- * on the design-system check page (ADR-0007).
+ * on the design-system check page (ADR-0008).
  *
  * Usage: node scripts/js-budget.mjs [dist-dir]
  */

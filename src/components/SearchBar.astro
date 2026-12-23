@@ -2,24 +2,42 @@
 import { Input } from '@bettergov/kapwa/input';
 import { Search } from 'lucide-react';
 import { Badge } from './ui/badge';
-import type { SearchEntry } from '../lib/search';
 
-// The kapwa Input is static HTML; src/lib/search-box.ts shows the
-// results. The index is built with the page, so nothing is fetched.
-const { index, placeholder, noResultsLabel, label, size = 'md' } =
-  Astro.props as {
-    index: SearchEntry[];
-    placeholder: string;
-    noResultsLabel: string;
-    label: string;
-    size?: 'md' | 'lg';
-  };
+// The kapwa Input is static HTML. src/lib/search-box.ts shows the results,
+// and fetches the index when a visitor first uses the box: an index in the
+// page HTML delays the rest of the hero (#40).
+const {
+  indexUrl,
+  placeholder,
+  noResultsLabel,
+  unavailableLabel,
+  servicesLabel,
+  servicesHref,
+  label,
+  size = 'md',
+} = Astro.props as {
+  indexUrl: string;
+  placeholder: string;
+  noResultsLabel: string;
+  /** Shown with a link to Services when the index does not load. */
+  unavailableLabel: string;
+  servicesLabel: string;
+  servicesHref: string;
+  label: string;
+  size?: 'md' | 'lg';
+};
 const id = 'site-search';
-// `<` cannot end the script element early.
-const json = JSON.stringify(index).replaceAll('<', '\\u003c');
 ---
 
-<div class="relative w-full text-left" data-search-box>
+<div
+  class="relative w-full text-left"
+  data-search-box
+  data-index-url={indexUrl}
+  data-no-results={noResultsLabel}
+  data-unavailable={unavailableLabel}
+  data-services-label={servicesLabel}
+  data-services-href={servicesHref}
+>
   <label for={id} class="sr-only">{label}</label>
   <Search
     className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-(--color-kapwa-text-brand)"
@@ -44,8 +62,7 @@ const json = JSON.stringify(index).replaceAll('<', '\\u003c');
     class="absolute inset-x-0 z-20 overflow-y-auto rounded-lg border border-(--color-kapwa-border-strong) bg-(--color-kapwa-bg-surface) text-(--color-kapwa-text-strong) shadow-lg"
   >
   </div>
-  <p data-search-empty role="status" class="sr-only" data-label={noResultsLabel}>
-  </p>
+  <p data-search-status role="status" class="sr-only"></p>
   <template>
     <a
       role="option"
@@ -63,7 +80,6 @@ const json = JSON.stringify(index).replaceAll('<', '\\u003c');
       ></span>
     </a>
   </template>
-  <script type="application/json" is:inline set:html={json} />
 </div>
 
 <script>

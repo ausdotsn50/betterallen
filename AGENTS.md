@@ -4,7 +4,7 @@ BetterAllen is a fully prerendered **Astro** site (static HTML,
 React only as Islands). Content is colocated files under `content/`,
 auto-discovered at build time — there is no loader registration, no
 `src/data/*.yaml` registry, and no env-var configuration. See
-`GLOSSARY.md` for terms and `docs/adr/0002`–`0006` for decisions.
+`GLOSSARY.md` for terms and `docs/adr/0002`–`0008` for decisions.
 
 ## Commands
 
@@ -99,7 +99,7 @@ hotline`. Required identity fields per kind (e.g. official
   page reveals, tourism hero), and the search box
   (`src/components/SearchBar.astro` + `src/lib/search-box.ts`, home
   - services). `npm run budget:js` allows 30 KiB per page.
-- Page frames (ADR-0007): a new page uses
+- Page frames (ADR-0008): a new page uses
   `src/layouts/PageLayout.astro` or `GovernmentLayout.astro`. Do not
   set a page width, banner, or vertical spacing in the page itself.
   Only a Service Document and a Place set `banner={false}`: they show
@@ -135,7 +135,12 @@ hotline`. Required identity fields per kind (e.g. official
 - Sitemap: `@astrojs/sitemap` output is filtered by
   `src/lib/sitemap.ts` (excludes `/design-system`, `/404`, and the
   `/government` + `/about` redirect sources). `e2e/sitemap.spec.ts`
-  proves every sitemap URL renders 200 with canonical/OG/`lang`.
+  proves every sitemap URL renders 200, without a redirect, with a
+  matching canonical plus OG/`lang`.
+- Page addresses have no trailing slash (ADR-0007): `trailingSlash`
+  in `astro.config.mts` and `html_handling` in `wrangler.jsonc` must
+  agree. Redirects live in `src/lib/redirects.ts`; the build writes
+  `dist/_redirects` from it, so never add `public/_redirects`.
 - Routing data lives in `src/lib/routes.ts`
   (`buildRouteManifest` is the single definition of "published").
 - Breadcrumbs come from the page address (`src/lib/breadcrumbs.ts`);
@@ -163,7 +168,8 @@ Single quotes, semicolons, trailing commas (ES5), 2-space indent,
 ## Other
 
 - Tests: Vitest (`src/**/*.test.ts`) for the content layer/routes/
-  SEO/sitemap filter; Playwright (`e2e/`) against the built site.
+  SEO/sitemap filter; Playwright (`e2e/`) against the built site,
+  served by `wrangler dev` so that Cloudflare redirects apply.
 - Glossary: `GLOSSARY.md`. ADRs: `docs/adr/`. Reports:
   `docs/url-parity-report.md` (cutover URL parity),
   `docs/content-migration-parity.md`, `docs/islands-audit.md`.

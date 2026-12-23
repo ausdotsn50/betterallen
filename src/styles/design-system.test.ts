@@ -105,7 +105,7 @@ describe('kapwa-first consolidation (ADR-0003: no component in both)', () => {
   });
 });
 
-describe('page composition (ADR-0007)', () => {
+describe('page composition (ADR-0008)', () => {
   const sources = globSync('src/**/*.{astro,tsx,ts}', { cwd: root })
     .filter(file => !file.endsWith('.test.ts'))
     .map(file => ({ file, text: read(file) }));

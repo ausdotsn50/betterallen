@@ -23,6 +23,15 @@ async function open(
   await page.goto(path);
 }
 
+/** Wait for the web font, and for the resize that it can cause. */
+const fontsSettled = (page: Page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise<void>(resolve => {
+      new ResizeObserver(() => resolve()).observe(document.body);
+    });
+  });
+
 const bar = (page: Page) => page.locator('[data-hotline-bar]');
 const shownHotlines = (page: Page) =>
   bar(page).locator('li:not([inert])').allInnerTexts();
@@ -158,8 +167,11 @@ for (const width of [320, 375, 768, 1024, 1280]) {
     test.use({ viewport: { width, height: 800 } });
 
     test('the bar shows every Hotline in groups that fit', async ({ page }) => {
-      for (const path of ['/', '/fil/']) {
-        await open(page, path);
+      for (const path of ['/', '/fil']) {
+        // On a slow machine, a running clock can rotate the bar twice
+        // between two reads, and a late font can change the groups.
+        await open(page, path, { paused: true });
+        await fontsSettled(page);
         expect(await noOverflow(page)).toBe(true);
         await expect
           .poll(async () => (await shownHotlines(page)).length)
@@ -380,13 +392,18 @@ test.describe('Hotline panel', () => {
     await expect(page).toHaveURL(/\/$/);
 
     await opener.click();
-    await panel(page)
-      .getByRole('button', { name: 'Copy MDRRMO number' })
-      .click();
+    const copy = panel(page).getByRole('button', {
+      name: 'Copy MDRRMO number',
+    });
+    await copy.click();
+    // The button shows the result where the person tapped.
+    await expect(copy).toHaveAttribute('data-copy-done');
     await expect(panel(page).getByRole('status')).toHaveText(
       'MDRRMO number copied: 09617609997'
     );
     await expect(toast(page)).toBeEmpty();
+    await page.clock.runFor(4_000);
+    await expect(copy).not.toHaveAttribute('data-copy-done');
     await panel(page).getByRole('button', { name: 'Close hotlines' }).click();
     await expect(panel(page)).toBeHidden();
 
@@ -394,6 +411,23 @@ test.describe('Hotline panel', () => {
     await opener.click();
     await page.mouse.click(5, 400);
     await expect(panel(page)).toBeHidden();
+  });
+
+  test('a failed copy shows the number in the panel', async ({ page }) => {
+    await breakClipboard(page);
+    await open(page, '/');
+    await bar(page).getByRole('link', { name: 'All hotlines' }).click();
+    const copy = panel(page).getByRole('button', {
+      name: 'Copy MDRRMO number',
+    });
+    await copy.click();
+    const status = panel(page).getByRole('status');
+    await expect(status).toHaveText('Could not copy. MDRRMO: 09617609997');
+    expect((await status.boundingBox())!.height).toBeGreaterThan(20);
+    await expect(copy).not.toHaveAttribute('data-copy-done');
+    await page.clock.runFor(12_000);
+    await expect(status).toBeEmpty();
+    expect((await status.boundingBox())!.height).toBeLessThanOrEqual(1);
   });
 
   test.describe('on a small phone', () => {
@@ -459,7 +493,7 @@ test.describe('home hero crossing', () => {
       page,
     }) => {
       await page.setViewportSize({ width, height });
-      for (const path of ['/', '/fil/']) {
+      for (const path of ['/', '/fil']) {
         await page.goto(path);
         const hero = page.getByRole('region', { name: 'Welcome' });
         const { top, bottom } = await hero.evaluate(el =>
@@ -487,7 +521,7 @@ test.describe('home hero crossing', () => {
       page,
     }) => {
       await page.setViewportSize({ width, height });
-      for (const path of ['/', '/fil/']) {
+      for (const path of ['/', '/fil']) {
         await page.goto(path);
         const inside = await page.locator('[data-crossing]').evaluate(el => {
           const town = el.querySelector<SVGPathElement>('.boundary')!;
@@ -508,7 +542,7 @@ test.describe('home hero crossing', () => {
     });
   }
 
-  for (const path of ['/', '/fil/']) {
+  for (const path of ['/', '/fil']) {
     for (const width of [1024, 1366, 1920]) {
       test(`the services card is on the right, below Allen (${path}, ${width} px)`, async ({
         page,

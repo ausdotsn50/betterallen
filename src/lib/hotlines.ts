@@ -125,6 +125,7 @@ function initCopyButtons(doc: Document, win: Window): void {
     clear();
     status.textContent = repeated ? `${message}\u00a0` : message;
     status.toggleAttribute('data-failed', !ok);
+    button.toggleAttribute('data-copy-done', ok);
     const timer = win.setTimeout(
       () => clear(),
       ok ? COPIED_MESSAGE_MS : COPY_FAILED_MESSAGE_MS
@@ -132,6 +133,7 @@ function initCopyButtons(doc: Document, win: Window): void {
     clear = () => {
       win.clearTimeout(timer);
       status.textContent = '';
+      button.removeAttribute('data-copy-done');
     };
   });
 }

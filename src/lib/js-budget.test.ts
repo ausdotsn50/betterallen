@@ -101,7 +101,7 @@ describe('summarizePages', () => {
   });
 });
 
-describe('DEFAULT_BUDGETS (ADR-0007)', () => {
+describe('DEFAULT_BUDGETS (ADR-0008)', () => {
   it('has room for React on the design-system page only', () => {
     const pages = ['/index.html', '/design-system/index.html'].map(path => ({
       path,

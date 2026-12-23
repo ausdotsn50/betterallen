@@ -1,6 +1,6 @@
 ---
 import { Button } from '@bettergov/kapwa/button';
-import { Copy, Phone } from 'lucide-react';
+import { Check, Copy, Phone } from 'lucide-react';
 import LinkButton from './LinkButton.astro';
 import type { Hotline } from '../lib/content';
 import type { LocaleDictionary } from '../lib/i18n';
@@ -8,11 +8,14 @@ import { fillHotline } from '../lib/hotlines';
 
 // Copy needs JavaScript, so CSS hides that button when scripting is
 // off. A script must not reveal it: that moves the Call button.
-const { hotline, labels } = Astro.props as {
+const { hotline, labels, compact = false } = Astro.props as {
   hotline: Hotline;
   labels: LocaleDictionary['hotline'];
+  /** For narrow rows: larger targets, and Copy is an icon on phones. */
+  compact?: boolean;
 };
 const { name, number } = hotline;
+const touch = compact ? 'min-h-11 min-w-11' : '';
 ---
 
 <div class="flex shrink-0 items-center gap-2">
@@ -22,15 +25,36 @@ const { name, number } = hotline;
     data-copy-name={name}
     data-copy-number={number}
     aria-label={fillHotline(labels.copyLabel, hotline)}
-    className="gap-2 noscript:hidden"
+    className={`group/copy gap-2 noscript:hidden data-copy-done:border-(--color-kapwa-border-success) data-copy-done:text-(--color-kapwa-text-success) ${touch}`}
   >
-    <Copy className="size-4" aria-hidden="true" />
-    {labels.copy}
+    <Copy
+      className="size-4 group-data-copy-done/copy:hidden"
+      aria-hidden="true"
+    />
+    <Check
+      className="hidden size-4 group-data-copy-done/copy:block"
+      aria-hidden="true"
+    />
+    <span
+      class:list={[
+        'group-data-copy-done/copy:hidden',
+        compact && 'max-sm:hidden',
+      ]}>{labels.copy}</span
+    >
+    <span
+      class:list={[
+        'hidden',
+        compact
+          ? 'sm:group-data-copy-done/copy:inline'
+          : 'group-data-copy-done/copy:inline',
+      ]}>{labels.copyDone}</span
+    >
   </Button>
   <LinkButton
     href={`tel:${number}`}
     variant="danger"
     aria-label={fillHotline(labels.callLabel, hotline)}
+    class={touch}
   >
     <Phone className="size-4" aria-hidden="true" />
     {labels.call}

@@ -21,7 +21,7 @@ const { hotlines, labels, title } = Astro.props as {
 >
   <div class="flex max-h-[85dvh] flex-col">
     <div
-      class="flex items-center justify-between border-b border-(--color-kapwa-border-weak) px-4 py-3"
+      class="flex items-center justify-between border-b border-(--color-kapwa-border-weak) py-2 pl-4 pr-2"
     >
       <h2 id="hotline-panel-title" class="kapwa-label-lg">{title}</h2>
       <Button
@@ -30,7 +30,7 @@ const { hotlines, labels, title } = Astro.props as {
         data-hotline-panel-close
         aria-label={labels.closePanel}
         autoFocus
-        className="px-2 shadow-none"
+        className="min-h-11 min-w-11 px-3 shadow-none"
       >
         <X className="h-5 w-5" aria-hidden="true" />
       </Button>
@@ -44,31 +44,30 @@ const { hotlines, labels, title } = Astro.props as {
           <li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
             {hotline.icon && (
               <span
-                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--color-kapwa-bg-danger-weak) text-(--color-kapwa-text-accent-red)"
+                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--color-kapwa-bg-danger-weak) text-(--color-kapwa-text-accent-red) max-[359px]:hidden"
                 aria-hidden="true"
               >
                 <ContentIcon name={hotline.icon} className="h-5 w-5" />
               </span>
             )}
-            <span class="min-w-32 flex-1">
+            <span class="min-w-28 flex-1">
               <span class="block font-semibold">{hotline.name}</span>
               <span class="font-mono text-sm text-(--color-kapwa-text-support)">
                 {hotline.number}
               </span>
             </span>
-            <HotlineActions hotline={hotline} labels={labels} />
+            <HotlineActions hotline={hotline} labels={labels} compact />
           </li>
         ))
       }
     </ul>
 
     <!-- A modal dialog makes the page's toast inert, so copy
-         messages from the panel show here. -->
+         messages from the panel go here. The button shows a success,
+         so that message is for screen readers only. -->
     <p
       data-hotline-status
       role="status"
-      class="min-h-11 border-t border-(--color-kapwa-border-weak) px-4 py-3 text-sm font-semibold text-(--color-kapwa-text-success) data-failed:text-(--color-kapwa-text-danger)"
-    >
-    </p>
+      class="border-t border-(--color-kapwa-border-weak) px-4 py-3 text-sm font-semibold text-(--color-kapwa-text-danger) not-data-failed:sr-only empty:sr-only"></p>
   </div>
 </dialog>
