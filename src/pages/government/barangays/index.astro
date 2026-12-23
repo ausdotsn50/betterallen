@@ -4,7 +4,6 @@ import { Banner } from '@bettergov/kapwa/banner';
 import { Card, CardContent } from '../../../components/Card';
 import IconTile from '../../../components/IconTile.astro';
 import PersonRow from '../../../components/PersonRow.astro';
-import SectionHeader from '../../../components/SectionHeader.astro';
 import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
 import { getContent } from '../../../lib/content-data';
 import { governmentListing } from '../../../lib/routes';
@@ -30,54 +29,51 @@ const cleanName = (name: string) =>
     barangays.length === 0 ? (
       <Banner description="No barangays found." icon />
     ) : (
-      <>
-        <SectionHeader title={`${barangays.length} component barangays`} />
-        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {barangays.map(brgy => {
-            const rows = ['Punong Barangay', 'SK Chairperson'].map(role => ({
-              role,
-              official: brgy.officials?.find(o => o.role?.includes(role)),
-            }));
-            return (
-              <Card className="h-full">
-                <CardContent className="space-y-3">
-                  <div class="flex items-center gap-3">
-                    <IconTile>
-                      <MapPin />
-                    </IconTile>
-                    <h3 class="kapwa-label-lg">
-                      {cleanName(brgy.barangay_name)}
-                    </h3>
-                  </div>
-                  {rows.map(({ role, official }) => (
-                    <PersonRow
-                      role={role}
-                      name={
-                        official?.name
-                          ? toTitleCase(official.name)
-                          : 'Awaiting Data'
-                      }
-                    >
-                      {[official?.contact, official?.email]
-                        .filter(Boolean)
-                        .map(line => (
-                          <p class="kapwa-body-xs-default wrap-break-word text-(--color-kapwa-text-support)">
-                            {line}
-                          </p>
-                        ))}
-                    </PersonRow>
-                  ))}
-                  {brgy.address && (
-                    <p class="kapwa-body-sm-default text-(--color-kapwa-text-support)">
-                      {brgy.address}
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      </>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {barangays.map(brgy => {
+          const rows = ['Punong Barangay', 'SK Chairperson'].map(role => ({
+            role,
+            official: brgy.officials?.find(o => o.role?.includes(role)),
+          }));
+          return (
+            <Card className="h-full">
+              <CardContent className="space-y-3">
+                <div class="flex items-center gap-3">
+                  <IconTile>
+                    <MapPin />
+                  </IconTile>
+                  <h2 class="kapwa-label-lg">
+                    {cleanName(brgy.barangay_name)}
+                  </h2>
+                </div>
+                {rows.map(({ role, official }) => (
+                  <PersonRow
+                    role={role}
+                    name={
+                      official?.name
+                        ? toTitleCase(official.name)
+                        : 'Awaiting Data'
+                    }
+                  >
+                    {[official?.contact, official?.email]
+                      .filter(Boolean)
+                      .map(line => (
+                        <p class="kapwa-body-xs-default wrap-break-word text-(--color-kapwa-text-support)">
+                          {line}
+                        </p>
+                      ))}
+                  </PersonRow>
+                ))}
+                {brgy.address && (
+                  <p class="kapwa-body-sm-default text-(--color-kapwa-text-support)">
+                    {brgy.address}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
     )
   }
 </GovernmentLayout>

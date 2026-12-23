@@ -423,10 +423,14 @@ test('government listings render elected officials, committees, offices, baranga
     .toBe(true);
 
   await page.goto('/government/municipal-offices');
-  await expect(page.getByText('21 active offices')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: "Local Civil Registrar's Office" })
+  ).toBeVisible();
 
   await page.goto('/government/barangays');
-  await expect(page.getByText('20 component barangays')).toBeVisible();
+  await expect(
+    page.getByRole('main').getByRole('heading', { level: 2 })
+  ).toHaveCount(20);
   await expect(page.getByText(/Jocelyn B\. Cadayong/)).toBeVisible();
 
   await page.goto('/government/hotlines');

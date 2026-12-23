@@ -5,7 +5,6 @@ import { Card, CardContent } from '../../../components/Card';
 import ContentIcon from '../../../components/ContentIcon';
 import IconTile from '../../../components/IconTile.astro';
 import PersonRow from '../../../components/PersonRow.astro';
-import SectionHeader from '../../../components/SectionHeader.astro';
 import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
 import { getContent } from '../../../lib/content-data';
 import { governmentListing } from '../../../lib/routes';
@@ -40,65 +39,62 @@ const link =
     offices.length === 0 ? (
       <Banner description="No municipal office data available." icon />
     ) : (
-      <>
-        <SectionHeader title={`${offices.length} active offices`} />
-        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {offices.map(office => {
-            const contact = office.department_head?.contact;
-            const role = elected.includes(office.slug)
-              ? 'Elected Official'
-              : 'Department Head';
-            const head = office.department_head?.name
-              ? splitHeadStatus(office.department_head.name)
-              : undefined;
-            return (
-              <Card className="h-full">
-                <CardContent className="flex h-full flex-col gap-3">
-                  {/* Grows, so that the person rows line up in a grid row. */}
-                  <div class="flex flex-1 items-center gap-3">
-                    <IconTile>
-                      <ContentIcon name={office.icon ?? 'Building2'} />
-                    </IconTile>
-                    <h3 class="kapwa-label-lg min-w-0 text-pretty">
-                      {office.title}
-                    </h3>
-                  </div>
-                  {(head || contact) && (
-                    <PersonRow
-                      role={[role, head?.status]
-                        .filter(Boolean)
-                        .join(' · ')}
-                      name={head ? toTitleCase(head.name) : 'Awaiting Data'}
-                    >
-                      {contact && (
-                        <a
-                          href={`tel:${contact}`}
-                          aria-label={`Call the ${role.toLowerCase()} of ${office.title} at ${contact}`}
-                          class={`mt-1 ${link}`}
-                        >
-                          <Phone className="size-4" aria-hidden="true" />
-                          {contact}
-                        </a>
-                      )}
-                    </PersonRow>
-                  )}
-                  {office.website && (
-                    <a
-                      href={office.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${office.title} website in a new tab`}
-                      class={`self-start ${link}`}
-                    >
-                      Website
-                    </a>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      </>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {offices.map(office => {
+          const contact = office.department_head?.contact;
+          const role = elected.includes(office.slug)
+            ? 'Elected Official'
+            : 'Department Head';
+          const head = office.department_head?.name
+            ? splitHeadStatus(office.department_head.name)
+            : undefined;
+          return (
+            <Card className="h-full">
+              <CardContent className="flex h-full flex-col gap-3">
+                {/* Grows, so that the person rows line up in a grid row. */}
+                <div class="flex flex-1 items-center gap-3">
+                  <IconTile>
+                    <ContentIcon name={office.icon ?? 'Building2'} />
+                  </IconTile>
+                  <h2 class="kapwa-label-lg min-w-0 text-pretty">
+                    {office.title}
+                  </h2>
+                </div>
+                {(head || contact) && (
+                  <PersonRow
+                    role={[role, head?.status]
+                      .filter(Boolean)
+                      .join(' · ')}
+                    name={head ? toTitleCase(head.name) : 'Awaiting Data'}
+                  >
+                    {contact && (
+                      <a
+                        href={`tel:${contact}`}
+                        aria-label={`Call the ${role.toLowerCase()} of ${office.title} at ${contact}`}
+                        class={`mt-1 ${link}`}
+                      >
+                        <Phone className="size-4" aria-hidden="true" />
+                        {contact}
+                      </a>
+                    )}
+                  </PersonRow>
+                )}
+                {office.website && (
+                  <a
+                    href={office.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${office.title} website in a new tab`}
+                    class={`self-start ${link}`}
+                  >
+                    Website
+                  </a>
+                )}
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
     )
   }
 </GovernmentLayout>
