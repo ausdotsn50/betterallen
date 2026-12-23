@@ -1,106 +1,90 @@
 ---
-import { MapPin } from 'lucide-react';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageBanner from '../../components/PageBanner.astro';
+import { Card, CardContent } from '../../components/Card';
 import ContentIcon from '../../components/ContentIcon';
+import IconTile from '../../components/IconTile.astro';
+import PageLayout from '../../layouts/PageLayout.astro';
 import { getAboutAllen } from '../../lib/content-data';
 
 const data = await getAboutAllen();
 ---
 
-<BaseLayout
+<PageLayout
   title={`About ${data.name}`}
   description={data.description}
   keywords={`${data.name}, ${data.province}, municipality, history, Philippines`}
+  bannerTitle={`${data.name}, ${data.province}`}
+  bannerDescription={data.description}
 >
-  <PageBanner
-    title={`${data.name}, ${data.province}`}
-    description={data.description}
-  />
-  <main>
-    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <div class="mb-6">
-        <div
-          class="grid grid-cols-2 gap-4 sm:flex sm:flex-row sm:justify-center"
-          role="region"
-          aria-label="Key statistics about Allen"
-        >
-          {
-            data.stats.map(stat => (
-              <div
-                class="flex flex-col items-center justify-center gap-2 rounded-xl border bg-white px-6 py-4 shadow-sm sm:h-44 sm:w-44 sm:gap-0 lg:h-48 lg:w-56"
-                role="group"
-                aria-label={`${stat.label}: ${stat.value}`}
-              >
-                <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary-50 sm:mb-4" aria-hidden="true">
-                  <ContentIcon name={stat.icon} className="h-6 w-6 text-primary-600" />
-                </div>
-                <div class="text-center">
-                  <p class={`max-w-none font-bold text-blue-900 ${String(stat.value).length > 6 ? 'text-sm' : 'text-xl'}`}>
-                    {stat.value}
-                  </p>
-                  <p class="max-w-none text-sm font-medium text-gray-600">{stat.label}</p>
-                  {stat.sublabel && (
-                    <p class="text-xs text-gray-500">{stat.sublabel}</p>
-                  )}
-                </div>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-
-      <div class="mb-12">
-        <h2 class="text-2xl font-bold md:text-3xl">History</h2>
-        <p class="mb-8 mt-2 max-w-none text-gray-600">{data.history}</p>
-        <div
-          class="relative space-y-6 border-l-2 border-primary-200 pl-8"
-          role="list"
-          aria-label="Historical timeline"
-        >
-          {
-            data.timeline.map(entry => (
-              <div class="relative" role="listitem">
-                <div class="absolute -left-[2.35rem] top-1.5 h-4 w-4 rounded-full border-4 border-white bg-primary-500 ring-2 ring-primary-300" aria-hidden="true" />
-                <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-all duration-200 hover:border-primary-400 hover:shadow-md">
-                  <p class="mb-1 max-w-none text-sm font-bold text-primary-600">{entry.year}</p>
-                  <p class="max-w-none text-sm text-gray-700">{entry.event}</p>
-                </div>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-bold md:text-3xl">Geography</h2>
-        <div class="mt-6 overflow-hidden rounded-xl border border-primary-100 bg-primary-50">
-          <div class="flex flex-col lg:flex-row">
-            <div class="p-8 lg:w-1/2">
-              <div class="mb-4 flex items-center gap-2">
-                <div class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600" aria-hidden="true">
-                  <MapPin className="h-5 w-5 text-white" aria-hidden={true} />
-                </div>
-                <p class="text-sm font-bold uppercase tracking-wide text-primary-700">
-                  {data.province}, {data.region}
+  <div class="space-y-12">
+    <ul
+      class="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4"
+      aria-label="Key statistics about Allen"
+    >
+      {
+        data.stats.map(stat => (
+          <li>
+            <Card className="h-full">
+              <CardContent className="flex flex-col items-center text-center">
+                <IconTile class="mb-3">
+                  <ContentIcon name={stat.icon} />
+                </IconTile>
+                <p class="kapwa-label-lg wrap-anywhere">{stat.value}</p>
+                <p class="kapwa-body-sm-default mt-1 text-(--color-kapwa-text-support)">
+                  {stat.label}
                 </p>
-              </div>
-              <p class="max-w-none leading-relaxed text-gray-700">{data.geography}</p>
-            </div>
-            <div class="relative flex items-stretch p-4 lg:w-1/2 lg:p-6">
-              <div class="relative w-full overflow-hidden rounded-xl border border-primary-200/50 bg-white shadow-inner">
-                <iframe
-                  title="Map showing location of Allen, Northern Samar in the Philippines"
-                  src="https://maps.google.com/maps?q=12.5,124.282&z=14&output=embed"
-                  class="h-80 w-full lg:h-full lg:min-h-75"
-                  loading="lazy"
-                  aria-label="Geographic map of Allen, Northern Samar"
-                />
-              </div>
-            </div>
-          </div>
+                {stat.sublabel && (
+                  <p class="kapwa-body-xs-default text-(--color-kapwa-text-support)">
+                    {stat.sublabel}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </li>
+        ))
+      }
+    </ul>
+
+    <section aria-labelledby="history">
+      <h2 id="history" class="kapwa-heading-md">History</h2>
+      <p class="mb-8 mt-1 max-w-3xl text-(--color-kapwa-text-support)">
+        {data.history}
+      </p>
+      <ol
+        class="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3"
+        aria-label="Historical timeline"
+      >
+        {
+          data.timeline.map(entry => (
+            <li class="relative border-t-2 border-(--color-kapwa-border-weak) pt-4">
+              <span
+                class="absolute -top-[7px] left-0 size-3 rounded-full bg-(--color-kapwa-bg-brand-default)"
+                aria-hidden="true"
+              />
+              <p class="kapwa-label-md text-(--color-kapwa-text-brand)">
+                {entry.year}
+              </p>
+              <p class="mt-1">{entry.event}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section aria-labelledby="geography">
+      <h2 id="geography" class="kapwa-heading-md mb-6">Geography</h2>
+      <Card>
+        <div class="grid lg:grid-cols-3">
+          <CardContent>
+            <h3 class="kapwa-label-lg mb-2">{data.province}, {data.region}</h3>
+            <p class="text-(--color-kapwa-text-support)">{data.geography}</p>
+          </CardContent>
+          <iframe
+            title="Map showing location of Allen, Northern Samar in the Philippines"
+            src="https://maps.google.com/maps?q=12.5,124.282&z=14&output=embed"
+            class="h-80 w-full lg:col-span-2"
+            loading="lazy"></iframe>
         </div>
-      </div>
-    </div>
-  </main>
-</BaseLayout>
+      </Card>
+    </section>
+  </div>
+</PageLayout>

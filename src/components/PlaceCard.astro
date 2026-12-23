@@ -1,13 +1,14 @@
 ---
 import { Image } from 'astro:assets';
-import { Card, CardContent } from '@bettergov/kapwa/card';
+import { Card, CardContent } from './Card';
 import { MapPin } from 'lucide-react';
+import { Badge } from './ui/badge';
 import { resolveContentImage } from '../lib/content-data';
 import { placeUrl } from '../lib/routes';
 import { localePath } from '../lib/i18n';
+import type { Category, DiscoveredPlace } from '../lib/content';
 
 const locale = Astro.currentLocale;
-import type { Category, DiscoveredPlace } from '../lib/content';
 
 const { place, category } = Astro.props as {
   place: DiscoveredPlace;
@@ -15,19 +16,14 @@ const { place, category } = Astro.props as {
 };
 
 const image = resolveContentImage(`tourism/${place.categorySlug}`, place.image);
-const colorClass = category?.color
-  ? `${category.color.bg} ${category.color.text}`
-  : 'bg-primary-100 text-primary-700';
 ---
 
-<Card
-  className="h-full drop-shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-primary-200"
->
-  <CardContent className="p-0!">
+<Card hoverable className="h-full">
+  <CardContent className="flex h-full flex-col p-0 md:p-0">
     <a
       href={localePath(locale, placeUrl(place.categorySlug, place.slug))}
       aria-label={`${place.name} - Tourist attraction in ${place.barangay}, Allen`}
-      class="block"
+      class="block focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus)"
     >
       {
         image ? (
@@ -36,7 +32,7 @@ const colorClass = category?.color
             alt={`${place.name} - Tourist attraction in ${place.barangay}, Allen`}
             widths={[400, 800]}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            class="h-48 w-full rounded-t-md object-cover"
+            class="h-48 w-full object-cover"
           />
         ) : (
           <img
@@ -44,70 +40,59 @@ const colorClass = category?.color
             alt={`${place.name} - Tourist attraction in ${place.barangay}, Allen`}
             width="800"
             height="450"
-            class="h-48 w-full rounded-t-md object-cover"
+            class="h-48 w-full object-cover"
             loading="lazy"
             decoding="async"
           />
         )
       }
-      <div class="p-6">
-        <h3 class="mb-2 text-lg font-semibold text-gray-900">{place.name}</h3>
-        <p class="mb-2 text-sm text-gray-600">{place.description}</p>
-        <span
-          class={`mb-2 mr-2 inline-block rounded-sm px-2 py-1 text-xs font-medium ${colorClass}`}
-        >
-          {category?.name}
-        </span>
-        <span
-          class="mb-2 inline-flex items-center justify-center gap-1 rounded-sm bg-gray-100 px-2 py-1 text-xs font-medium text-gray-800"
-          aria-label={`Location: ${place.barangay}`}
-        >
-          <MapPin size={12} aria-hidden="true" />
-          {place.barangay}
-        </span>
-        <span class="mt-2 block text-xs font-semibold text-primary-600">
-          View details →
-        </span>
+      <div class="p-4 md:px-6">
+        <h3 class="kapwa-label-lg">{place.name}</h3>
+        <p class="kapwa-body-sm-default mb-3 mt-1 text-(--color-kapwa-text-support)">
+          {place.description}
+        </p>
+        <div class="flex flex-wrap gap-2">
+          {category && <Badge>{category.name}</Badge>}
+          <Badge variant="secondary">
+            <MapPin aria-hidden="true" />
+            {place.barangay}
+          </Badge>
+        </div>
       </div>
     </a>
-    <div class="flex flex-wrap gap-2 px-6 pb-6 text-xs">
-      {
-        place.mapsUrl && (
-          <a
-            aria-label={`View ${place.name} on maps in a new tab`}
-            href={place.mapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-primary-600 hover:text-primary-700"
-          >
-            View on Maps
-          </a>
-        )
-      }
-      {
-        place.contact && (
-          <a
-            href={`tel:${place.contact}`}
-            aria-label={`Call ${place.name} at ${place.contact}`}
-            class="text-gray-700"
-          >
-            {place.contact}
-          </a>
-        )
-      }
-      {
-        place.socialUrl && (
-          <a
-            href={place.socialUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-primary-600 hover:text-primary-700"
-            aria-label={`Visit ${place.name} social media page in a new tab`}
-          >
-            Social Media
-          </a>
-        )
-      }
-    </div>
+    {
+      (place.mapsUrl || place.contact || place.socialUrl) && (
+        <div class="kapwa-body-sm-default mt-auto flex flex-wrap gap-x-4 gap-y-2 px-4 pb-4 md:px-6 [&>a]:text-(--color-kapwa-text-link) [&>a]:hover:text-(--color-kapwa-text-link-hover) [&>a]:hover:underline">
+          {place.mapsUrl && (
+            <a
+              aria-label={`View ${place.name} on maps in a new tab`}
+              href={place.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View on Maps
+            </a>
+          )}
+          {place.contact && (
+            <a
+              href={`tel:${place.contact}`}
+              aria-label={`Call ${place.name} at ${place.contact}`}
+            >
+              {place.contact}
+            </a>
+          )}
+          {place.socialUrl && (
+            <a
+              href={place.socialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Visit ${place.name} social media page in a new tab`}
+            >
+              Social Media
+            </a>
+          )}
+        </div>
+      )
+    }
   </CardContent>
 </Card>

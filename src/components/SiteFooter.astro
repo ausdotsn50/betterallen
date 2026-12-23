@@ -26,11 +26,11 @@ const social = [
   { label: 'YouTube', href: 'https://youtube.com/govph', Icon: YoutubeIcon },
 ];
 
-const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
+const linkClass = 'text-sm text-(--color-kapwa-text-inverse-subtle) transition-colors hover:text-white';
 ---
 
-<footer class="bg-gray-900 text-white">
-  <div class="container mx-auto px-4 pb-8 pt-12">
+<footer class="bg-(--color-kapwa-bg-surface-bold) text-white">
+  <div class="mx-auto max-w-7xl px-4 pb-8 pt-12 sm:px-6">
     <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
       <div>
         <div class="mb-4 flex items-center">
@@ -50,7 +50,7 @@ const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
                 aria-label={label}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-gray-400 transition-colors hover:text-white"
+                class="text-(--color-kapwa-text-inverse-subtle) transition-colors hover:text-white"
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </a>
@@ -60,7 +60,7 @@ const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
       </div>
 
       <nav aria-label={navbar.about}>
-        <h3 class="mb-4 text-lg font-semibold">{navbar.about}</h3>
+        <h2 class="kapwa-label-md mb-4">{navbar.about}</h2>
         <ul class="space-y-2">
           <li><a href={lp('/about/allen')} class={linkClass}>{footer.aboutAllen}</a></li>
           <li><a href={lp('/about/bettergov')} class={linkClass}>{footer.aboutBetterGov}</a></li>
@@ -74,7 +74,7 @@ const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
       </nav>
 
       <nav aria-label={navbar.services}>
-        <h3 class="mb-4 text-lg font-semibold">{navbar.services}</h3>
+        <h2 class="kapwa-label-md mb-4">{navbar.services}</h2>
         <ul class="space-y-2">
           <li><a href={lp('/services')} class={linkClass}>{footer.allServices}</a></li>
           {
@@ -91,7 +91,7 @@ const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
       </nav>
 
       <nav aria-label={navbar.government}>
-        <h3 class="mb-4 text-lg font-semibold">{navbar.government}</h3>
+        <h2 class="kapwa-label-md mb-4">{navbar.government}</h2>
         <ul class="space-y-2">
           <li><a href={lp('/government/elected-officials')} class={linkClass}>{footer.electedOfficials}</a></li>
           <li><a href={lp('/government/municipal-offices')} class={linkClass}>{footer.municipalOffices}</a></li>
@@ -120,22 +120,22 @@ const linkClass = 'text-sm text-gray-400 transition-colors hover:text-white';
       </nav>
     </div>
 
-    <div class="mt-8 border-t border-gray-800 pt-8">
+    <div class="mt-8 border-t border-kapwa-gray-800 pt-8">
       <div class="flex flex-col items-center justify-between md:flex-row">
-        <p class="mb-4 text-sm text-gray-400 md:mb-0">{footer.copyright}</p>
+        <p class="mb-4 text-sm text-(--color-kapwa-text-inverse-subtle) md:mb-0">{footer.copyright}</p>
         <div class="flex space-x-6">
           <a
             href="https://github.com/xandreiAThome/betterallen"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 text-sm text-gray-400 transition-colors hover:text-white"
+            class="inline-flex items-center gap-1 text-sm text-(--color-kapwa-text-inverse-subtle) transition-colors hover:text-white"
           >
             {footer.contributeAtGithub}
-            <ExternalLink size={12} className="text-gray-600" aria-hidden="true" />
+            <ExternalLink size={12} className="text-(--color-kapwa-text-inverse-subtle)" aria-hidden="true" />
           </a>
           <a
             href="/sitemap-index.xml"
-            class="text-sm text-gray-400 transition-colors hover:text-white"
+            class="text-sm text-(--color-kapwa-text-inverse-subtle) transition-colors hover:text-white"
           >
             {footer.sitemap}
           </a>

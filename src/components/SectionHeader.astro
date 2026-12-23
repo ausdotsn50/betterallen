@@ -1,0 +1,50 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import LinkButton from './LinkButton.astro';
+
+// The title of a page section, its short text, and an optional link to
+// the full list at the right of the title row (ADR-0007). The link is
+// hidden on a phone: the page repeats it below the content there.
+interface Props extends HTMLAttributes<'div'> {
+  title: string;
+  description?: string;
+  /** For `aria-labelledby` on the section. */
+  titleId?: string;
+  action?: { href: string; label: string; ariaLabel?: string };
+}
+
+const {
+  title,
+  description,
+  titleId,
+  action,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<div
+  class:list={['mb-6 flex items-end justify-between gap-4', className]}
+  {...rest}
+>
+  <div class="min-w-0">
+    <h2 id={titleId} class="kapwa-heading-md">{title}</h2>
+    {
+      description && (
+        <p class="mt-1 text-(--color-kapwa-text-support)">{description}</p>
+      )
+    }
+  </div>
+  {
+    action && (
+      <LinkButton
+        href={action.href}
+        variant="outline"
+        class="shrink-0 max-sm:hidden"
+        aria-label={action.ariaLabel}
+      >
+        {action.label}
+      </LinkButton>
+    )
+  }
+</div>

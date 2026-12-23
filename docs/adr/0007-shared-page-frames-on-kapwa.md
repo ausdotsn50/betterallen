@@ -1,0 +1,28 @@
+---
+status: accepted
+---
+
+# Two shared page frames built from kapwa tokens, and no React on content pages
+
+Kapwa gives us components, colors, spacing, and type presets, but no page layout. ADR-0003 decides which library a component comes from. This record decides how pages are composed, when a kapwa component counts as an equivalent, and how much JavaScript a page can ship.
+
+- Every page uses one of two frames in `src/layouts/PageLayout.astro`. The `wide` frame is for lists, government pages, About, and Contact. The `narrow` frame is for text, such as a Service Document or a Place. The home, tourism, and 404 pages keep their own top area, but use the same widths and spacing.
+- `SectionHeader.astro` is the title of a section with a short text or a link to the full list. The link is on the title row, at the right. On a phone, it is centered below the content instead.
+- Pages use kapwa color names and type presets, not numbered grays or sizes of their own.
+- A kapwa component is an equivalent only if it does the same job without the loss of links, content, accessibility, or phone-size images.
+- A small wrapper is allowed where kapwa is almost right. `Card.tsx` removes the fixed "Service card" screen reader label. `LinkButton.astro` gives a link the look of the kapwa `Button`, and its red variant is only for calling a Hotline.
+- shadcn is for display parts that kapwa does not have (Breadcrumb, Badge, carousel). The header menus, the phone drawer, and the Hotline panel stay native HTML.
+- A page can ship 30 KiB of JavaScript. Only `/design-system` can ship 350 KiB, because it shows React Islands.
+
+## Considered Options
+
+- **kapwa `Input` in a React Island for search**: rejected. It costs about 250 KiB on the home page. The same `Input` as static HTML with a small script does the same job.
+- **kapwa Article card, List, Table, OfficialBiography, StripBanner, and CivicTechBanner**: rejected for now, because each one fails the equivalent rule. Compare them again when kapwa releases a new version.
+- **shadcn menus and dialogs**: rejected. They need React on every page, and native `<details>` and `<dialog>` already do the job.
+
+## Consequences
+
+- A new page gets its width, banner, and spacing from `PageLayout`, and does not set its own.
+- `src/styles/design-system.test.ts` fails if a page imports the kapwa Card directly or uses a numbered gray or Allen blue.
+- `LinkButton` copies classes from kapwa 1.4. Compare them when kapwa changes its `Button`.
+- React on a content page breaks the budget, and needs a new decision.

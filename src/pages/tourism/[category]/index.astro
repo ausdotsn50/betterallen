@@ -1,9 +1,8 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import ContentIcon from '../../../components/ContentIcon';
+import { Banner } from '@bettergov/kapwa/banner';
 import PlaceCard from '../../../components/PlaceCard.astro';
+import PageLayout from '../../../layouts/PageLayout.astro';
 import { getContent } from '../../../lib/content-data';
 import { tourismCategoryPaths } from '../../../lib/routes';
 
@@ -14,36 +13,30 @@ export const getStaticPaths = (async () =>
 const { category, places } = Astro.props;
 ---
 
-<BaseLayout
+<PageLayout
   title={category.name}
   description={category.description}
   keywords={`${category.name}, tourism, travel, Allen`}
+  bannerDescription={category.description}
 >
-  <main class="bg-white py-12">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      <Breadcrumbs class="mb-8" />
+  {
+    places.length === 0 ? (
+      <Banner
+        description="No places available in this category at the moment."
+        icon
+      />
+    ) : (
       <div
-        class={`mb-4 w-fit rounded-md p-3 ${category.color?.bg ?? 'bg-primary-100'} ${category.color?.text ?? 'text-primary-600'}`}
-        aria-hidden="true"
+        class:list={[
+          'grid grid-cols-1 gap-6 sm:grid-cols-2',
+          // Two cards fill the row; three columns leave a gap.
+          places.length > 2 && 'lg:grid-cols-3',
+        ]}
       >
-        <ContentIcon name={category.icon} className="h-6 w-6" />
+        {places.map(place => (
+          <PlaceCard place={place} category={category} />
+        ))}
       </div>
-      <h1 class="text-3xl font-bold leading-relaxed md:text-4xl">{category.name}</h1>
-      <p class="mb-6 max-w-lg text-gray-600">{category.description}</p>
-
-      {
-        places.length === 0 ? (
-          <p class="py-8 text-center text-gray-500">
-            No places available in this category at the moment.
-          </p>
-        ) : (
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {places.map(place => (
-              <PlaceCard place={place} category={category} />
-            ))}
-          </div>
-        )
-      }
-    </div>
-  </main>
-</BaseLayout>
+    )
+  }
+</PageLayout>

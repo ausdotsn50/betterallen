@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { Card, CardContent, CardFooter, CardHeader } from '@bettergov/kapwa/card';
+import { CardFooter, CardHeader } from '@bettergov/kapwa/card';
+import { Card, CardContent } from '../components/Card';
+import LinkButton from '../components/LinkButton.astro';
+import { Badge } from '../components/ui/badge';
 import { Banner } from '@bettergov/kapwa/banner';
 import { Button } from '@bettergov/kapwa/button';
 import DismissibleBannerDemo from '../components/design-system/DismissibleBannerDemo';
@@ -43,7 +46,7 @@ const themes = ['light', 'dark'] as const;
               class="h-10 w-24 rounded-md bg-primary"
               data-testid={`swatch-primary-${theme}`}
             />
-            <div class="h-10 w-24 rounded-md bg-primary-500" />
+            <div class="h-10 w-24 rounded-md bg-kapwa-brand-500" />
             <div class="h-10 w-24 rounded-md bg-kapwa-brand-500" />
             <div class="h-10 w-24 rounded-md bg-secondary-500" />
             <div class="h-10 w-24 rounded-md bg-accent-500" />
@@ -63,6 +66,13 @@ const themes = ['light', 'dark'] as const;
             <Button variant="outline">Outline button</Button>
             <Button variant="ghost">Ghost button</Button>
             <Button variant="link">Link button</Button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <LinkButton href="#">Primary link</LinkButton>
+            <LinkButton href="#" variant="outline">Outline link</LinkButton>
+            <LinkButton href="#" variant="danger">Hotline link</LinkButton>
+            <Badge>Badge</Badge>
+            <Badge variant="secondary">Secondary badge</Badge>
           </div>
 
           <Banner

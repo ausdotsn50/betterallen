@@ -80,8 +80,8 @@ content/                 # all maintainer-edited content
   about/  home/          # About-page data, home tiles
 src/
   pages/                 # Astro routes (en + fil/ twins)
-  layouts/               # BaseLayout (build-time <head>), GovernmentLayout
-  components/            # .astro components, SearchBar island, ui/carousel
+  layouts/               # BaseLayout (<head>), PageLayout, GovernmentLayout
+  components/            # .astro components, Card, ui/ (shadcn)
   lib/content/           # schemas, parser, discovery, validation
   lib/                   # routes, seo, sitemap filter, i18n, search
   config/site.ts         # site constants
@@ -99,12 +99,13 @@ scripts/                 # js-budget, url-parity, dist preview server
   at build time (`src/components/SeoHead.astro`). Both locales are
   prerendered — English at `/`, Filipino chrome twins at `/fil/…`
   (content itself stays English).
-- **React only as Islands**: the search box on home/services and
-  the `/design-system` check page. Static pages ship no JavaScript
+- **React only as Islands**, and only on the `/design-system` check
+  page. Other pages ship small vanilla scripts, at most 30 KiB
   (`npm run budget:js` enforces this).
 - **kapwa first, shadcn second** (ADR-0003): `@bettergov/kapwa`
-  components, one retained shadcn copied-source component
-  (carousel), custom `.astro` components last — one token system.
+  components, shadcn copied source where kapwa has no equivalent
+  (badge, breadcrumb, carousel), custom `.astro` components last —
+  one token system, two shared page frames (ADR-0007).
 - **Cloudflare Workers Static Assets** (ADR-0004): `wrangler.jsonc`
   serves `dist/`; Cloudflare Workers Builds Git integration handles
   PR previews and production deploys on merge to `main` directly

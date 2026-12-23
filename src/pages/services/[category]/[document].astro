@@ -1,9 +1,7 @@
 ---
-import { Card, CardContent, CardHeader } from '@bettergov/kapwa/card';
 import type { GetStaticPaths } from 'astro';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import Breadcrumbs from '../../../components/Breadcrumbs.astro';
-import { getContent, markdownContentFor } from '../../../lib/content-data';
+import PageLayout from '../../../layouts/PageLayout.astro';
+import { getContent, serviceDocumentHtml } from '../../../lib/content-data';
 import { serviceDocumentPaths } from '../../../lib/routes';
 
 export const getStaticPaths = (async () =>
@@ -11,27 +9,16 @@ export const getStaticPaths = (async () =>
 ) satisfies GetStaticPaths;
 
 const { doc } = Astro.props;
-const Content = markdownContentFor(doc.file);
 ---
 
-<BaseLayout
+<PageLayout
   title={doc.title}
   description={doc.description}
   keywords={`${doc.slug}, government services, public services, local government`}
+  width="narrow"
 >
-  <main class="bg-white py-12">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      <Breadcrumbs class="mb-8" />
-      <Card className="markdown-content mb-8">
-        <CardHeader>
-          <CardContent>
-            <p class="text-gray-600">{doc.description}</p>
-          </CardContent>
-          <div class="prose max-w-none px-6 pb-6">
-            {Content ? <Content /> : <p>{doc.title}</p>}
-          </div>
-        </CardHeader>
-      </Card>
-    </div>
-  </main>
-</BaseLayout>
+  <div
+    class="prose max-w-none wrap-break-word [&>:first-child]:mt-0"
+    set:html={await serviceDocumentHtml(doc.file)}
+  />
+</PageLayout>

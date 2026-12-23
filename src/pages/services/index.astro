@@ -1,9 +1,7 @@
 ---
-import { Card, CardContent } from '@bettergov/kapwa/card';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageBanner from '../../components/PageBanner.astro';
-import ContentIcon from '../../components/ContentIcon';
-import SearchBar from '../../components/SearchBar';
+import LinkCard from '../../components/LinkCard.astro';
+import SearchBar from '../../components/SearchBar.astro';
+import PageLayout from '../../layouts/PageLayout.astro';
 import { getContent, getUiStrings } from '../../lib/content-data';
 import { localePath } from '../../lib/i18n';
 import { categoriesForSection } from '../../lib/routes';
@@ -17,55 +15,31 @@ const description =
   'All services provided by the LGU of Allen. Find what you need for citizenship, business, education, and more.';
 ---
 
-<BaseLayout
+<PageLayout
   title="Services"
   description={description}
   keywords="government services, public services, local government, civic services"
+  bannerTitle="Local Government Services"
+  bannerDescription={description}
 >
-  <PageBanner
-    title="Local Government Services"
-    description={description}
-  >
-    <div class="mx-auto mt-6 max-w-xl">
-      <SearchBar
-        client:visible
-        index={buildSearchIndex(content, lp)}
-        placeholder={ui.hero.search_placeholder}
-        noResultsLabel={ui.hero.no_results}
-        label={ui.hero.search_service}
-      />
-    </div>
-  </PageBanner>
-  <main class="bg-white py-12">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        {
-          categories.map(category => (
-            <Card
-              hoverable
-              className="h-full cursor-pointer border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-            >
-              <a
-                href={lp(`/services/${category.slug}`)}
-                aria-label={`View ${category.name}`}
-                class="inline-flex items-center font-medium text-primary-600 hover:text-primary-700"
-              >
-                <CardContent className="flex h-full flex-col p-6">
-                  <div class="flex gap-2">
-                    <div class="mb-4 mr-2 self-start rounded-md bg-primary-100 p-2 text-primary-400" aria-hidden="true">
-                      <ContentIcon name={category.icon} className="h-5 w-5" />
-                    </div>
-                    <h2 class="mb-4 self-center text-lg font-semibold text-gray-900">
-                      {category.name}
-                    </h2>
-                  </div>
-                  <p class="text-sm text-gray-800">{category.description}</p>
-                </CardContent>
-              </a>
-            </Card>
-          ))
-        }
-      </div>
-    </div>
-  </main>
-</BaseLayout>
+  <div slot="banner" class="mx-auto mt-6 max-w-xl">
+    <SearchBar
+      index={buildSearchIndex(content, lp)}
+      placeholder={ui.hero.search_placeholder}
+      noResultsLabel={ui.hero.no_results}
+      label={ui.hero.search_service}
+    />
+  </div>
+  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      categories.map(category => (
+        <LinkCard
+          href={lp(`/services/${category.slug}`)}
+          title={category.name}
+          description={category.description}
+          icon={category.icon}
+        />
+      ))
+    }
+  </div>
+</PageLayout>

@@ -1,4 +1,5 @@
 ---
+import { Button } from '@bettergov/kapwa/button';
 import { Pause, Play } from 'lucide-react';
 
 // The script shows this button only when there is something to
@@ -10,25 +11,20 @@ const { pauseLabel, playLabel, class: className } = Astro.props as {
 };
 ---
 
-<button
+<Button
   type="button"
+  variant="ghost"
   hidden
   data-rotation-button
   data-playing="true"
   data-pause-label={pauseLabel}
   data-play-label={playLabel}
   aria-label={pauseLabel}
-  class:list={[
-    'group inline-flex shrink-0 items-center justify-center rounded-full text-white hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white',
-    className,
-  ]}
+  className={`group shrink-0 rounded-full p-0 text-white shadow-none motion-reduce:transition-none hover:bg-white/20 active:bg-white/30 focus-visible:ring-white focus-visible:ring-offset-0 ${className ?? ''}`}
 >
   <Pause
-    className="h-4 w-4 group-data-[playing=false]:hidden"
+    className="size-4 group-data-[playing=false]:hidden"
     aria-hidden="true"
   />
-  <Play
-    className="h-4 w-4 group-data-[playing=true]:hidden"
-    aria-hidden="true"
-  />
-</button>
+  <Play className="size-4 group-data-[playing=true]:hidden" aria-hidden="true" />
+</Button>

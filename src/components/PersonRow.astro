@@ -1,0 +1,18 @@
+---
+import { User } from 'lucide-react';
+
+// One named person and their role, inside a Government Listing card.
+const { role, name } = Astro.props as { role: string; name: string };
+---
+
+<div class="flex items-start gap-2 rounded-md bg-(--color-kapwa-bg-surface-raised) px-3 py-2">
+  <User
+    className="mt-0.5 size-4 shrink-0 text-(--color-kapwa-text-support)"
+    aria-hidden="true"
+  />
+  <div class="min-w-0">
+    <p class="kapwa-body-xs-default text-(--color-kapwa-text-support)">{role}</p>
+    <p class="kapwa-label-sm wrap-break-word">{name}</p>
+    <slot />
+  </div>
+</div>

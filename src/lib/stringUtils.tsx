@@ -11,7 +11,16 @@ export function formatGovName(text: string, _type: 'department' | 'barangay') {
   const minorWords = ['of', 'the', 'and', 'for', 'in', 'on'];
 
   // 3. Define acronyms that should stay uppercase
-  const acronyms = ['ICT', 'HR', 'BFP', 'PNP', 'MDRRMO', 'MSWDO', 'MPDC'];
+  const acronyms = [
+    'ICT',
+    'HR',
+    'BFP',
+    'PNP',
+    'MDRRMO',
+    'MSWDO',
+    'MPDC',
+    'PESO',
+  ];
 
   return cleanText
     .toLowerCase()
@@ -49,6 +58,7 @@ export function toTitleCase(text: string) {
     'BFP',
     'PNP',
     'RHU',
+    'PESO',
   ];
 
   return text
@@ -67,4 +77,27 @@ export function toTitleCase(text: string) {
       return word.charAt(0).toUpperCase() + word.slice(1);
     })
     .join(' ');
+}
+
+/**
+ * Service Document titles end with "- Municipality of Allen". A list
+ * of them does not need it on every card; the page itself keeps it.
+ */
+export function withoutMunicipality(title: string): string {
+  return title.replace(/\s+[-–—]\s+Municipality of Allen$/i, '');
+}
+
+const headStatuses: Record<string, string> = {
+  OIC: 'Officer in Charge',
+  DESIGNATE: 'Designate',
+};
+
+/** Split "CARLO T. OMBROG - OIC" into the name and the full status. */
+export function splitHeadStatus(raw: string): {
+  name: string;
+  status?: string;
+} {
+  const match = raw.match(/^(.+?)\s+-\s+(OIC|DESIGNATE)$/i);
+  if (!match) return { name: raw };
+  return { name: match[1], status: headStatuses[match[2].toUpperCase()] };
 }

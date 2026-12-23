@@ -1,0 +1,63 @@
+---
+import { Card, CardContent } from './Card';
+import ContentIcon from './ContentIcon';
+import IconTile from './IconTile.astro';
+
+// A whole kapwa Card that links to a page, such as a Category or a
+// Service Document. An external `href` opens in a new tab.
+const {
+  href,
+  title,
+  description,
+  icon,
+  iconClass,
+  cardClass = '',
+  headingLevel = 'h2',
+  clamp = false,
+} = Astro.props as {
+  href: string;
+  title: string;
+  description: string;
+  /** Lucide name. Other icons go in the `icon` slot. */
+  icon?: string;
+  /** Colors of the icon square, such as those of a tourism Category. */
+  iconClass?: string;
+  cardClass?: string;
+  headingLevel?: 'h2' | 'h3';
+  /** Show at most three lines, when the next page has the full text. */
+  clamp?: boolean;
+};
+const Heading = headingLevel;
+const external = /^https?:/.test(href);
+const hasIcon = icon || Astro.slots.has('icon');
+---
+
+<a
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  class="block h-full rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus)"
+>
+  <Card hoverable className={`h-full ${cardClass}`}>
+    <CardContent className="flex items-start gap-4">
+      {
+        hasIcon && (
+          <IconTile tone={iconClass ? 'none' : 'brand'} class={iconClass}>
+            {icon ? <ContentIcon name={icon} /> : <slot name="icon" />}
+          </IconTile>
+        )
+      }
+      <div class="min-w-0">
+        <Heading class="kapwa-label-lg text-pretty">{title}</Heading>
+        <p
+          class:list={[
+            'kapwa-body-sm-default mt-1 text-(--color-kapwa-text-support)',
+            clamp && 'line-clamp-3',
+          ]}
+        >
+          {description}
+        </p>
+      </div>
+    </CardContent>
+  </Card>
+</a>

@@ -1,4 +1,5 @@
 ---
+import { Button } from '@bettergov/kapwa/button';
 import { ChevronDown, Clock, Menu, Thermometer, X } from 'lucide-react';
 import type { Category, Hotline } from '../lib/content';
 import type { LocaleDictionary } from '../lib/i18n';
@@ -47,7 +48,7 @@ const locales = [
 ] as const;
 
 const navLink =
-  'inline-flex items-center gap-1 px-1.5 py-2 text-sm xl:px-3 font-semibold text-gray-700 hover:text-primary-600';
+  'inline-flex items-center gap-1 px-1.5 py-2 text-sm xl:px-3 font-semibold text-(--color-kapwa-text-support) hover:text-(--color-kapwa-text-link-hover)';
 const summaryLink = `${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`;
 // The wrapper's top padding is a transparent hover bridge: moving
 // the pointer from the trigger into the panel never leaves the
@@ -55,13 +56,13 @@ const summaryLink = `${navLink} cursor-pointer list-none [&::-webkit-details-mar
 const menuPanelWrapper =
   'absolute left-1/2 top-full z-50 hidden -translate-x-1/2 pt-2 group-open:block';
 const menuPanel =
-  'desktop-dropdown-panel w-64 rounded-xl border border-gray-200 bg-white p-2 shadow-lg';
+  'desktop-dropdown-panel w-64 rounded-lg border border-(--color-kapwa-border-weak) bg-white p-2 shadow-lg';
 const menuItem =
-  'block rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-primary-50 hover:text-primary-700';
+  'block rounded-md px-3 py-2 text-sm font-medium text-(--color-kapwa-text-support) hover:bg-(--color-kapwa-bg-brand-weak) hover:text-(--color-kapwa-text-link-hover)';
 const sectionSummary =
-  'mobile-nav-summary flex cursor-pointer items-center justify-between rounded-lg px-3 py-3 text-base font-semibold text-gray-800 hover:bg-primary-50 list-none [&::-webkit-details-marker]:hidden';
+  'mobile-nav-summary flex cursor-pointer items-center justify-between rounded-md px-3 py-3 text-base font-semibold text-(--color-kapwa-text-strong) hover:bg-(--color-kapwa-bg-brand-weak) list-none [&::-webkit-details-marker]:hidden';
 const sectionLink =
-  'block rounded-lg py-2 pl-6 pr-3 text-sm font-medium text-gray-700 hover:bg-primary-50 hover:text-primary-700';
+  'block rounded-md py-2 pl-6 pr-3 text-sm font-medium text-(--color-kapwa-text-support) hover:bg-(--color-kapwa-bg-brand-weak) hover:text-(--color-kapwa-text-link-hover)';
 ---
 
 <!-- src/lib/header-collapse.ts slides the header up by the height of
@@ -82,9 +83,9 @@ const sectionLink =
          the pre-Astro Navbar. The vanilla header script fills these
          in (clock immediately; weather/forex deferred until idle,
          cached in localStorage, graceful offline fallback). -->
-    <div class="bg-primary-900 text-white">
+    <div class="bg-kapwa-brand-900 text-white">
       <div
-        class="mx-auto flex h-9 max-w-7xl items-center justify-end gap-3 px-4 text-xs sm:gap-4"
+        class="mx-auto flex h-9 max-w-7xl items-center justify-end gap-3 px-4 text-xs sm:gap-4 sm:px-6"
       >
         <span data-header-forex>$1 USD = ₱-</span>
         <span aria-hidden="true" class="text-white/40">|</span>
@@ -102,7 +103,7 @@ const sectionLink =
     </div>
   </div>
 
-  <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 lg:gap-2 xl:gap-4">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6 lg:gap-2 xl:gap-4">
     <a href={lp('/')} aria-label={labels.homeLabel} class="min-w-0 py-2 lg:shrink-0">
       <img
         src="/betterallen_navbar.webp"
@@ -232,8 +233,8 @@ const sectionLink =
               class:list={[
                 'rounded px-2 py-1',
                 locale === entry.code
-                  ? 'bg-primary-600 text-white'
-                  : 'text-gray-700 hover:text-primary-600',
+                  ? 'bg-(--color-kapwa-bg-brand-default) text-white'
+                  : 'text-(--color-kapwa-text-support) hover:text-(--color-kapwa-text-link-hover)',
               ]}
             >
               {entry.short}
@@ -242,15 +243,16 @@ const sectionLink =
         }
       </nav>
 
-      <button
+      <Button
         type="button"
+        variant="outline"
         data-mobile-nav-open
         aria-controls="site-mobile-menu"
-        class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold text-gray-700 hover:text-primary-600 focus-visible:outline-2 focus-visible:outline-primary-600 lg:hidden"
+        className="shrink-0 gap-2 px-3 text-sm lg:hidden"
       >
         <Menu className="h-5 w-5" aria-hidden="true" />
         {labels.menu}
-      </button>
+      </Button>
     </div>
   </div>
 
@@ -266,20 +268,21 @@ const sectionLink =
     aria-labelledby="site-mobile-menu-title"
     class="site-mobile-nav"
   >
-    <div class="flex h-full flex-col bg-white text-gray-800">
-      <div class="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+    <div class="flex h-full flex-col bg-white text-(--color-kapwa-text-strong)">
+      <div class="flex items-center justify-between border-b border-(--color-kapwa-border-weak) px-4 py-3">
         <h2 id="site-mobile-menu-title" class="text-base font-bold">
           {labels.menu}
         </h2>
-        <button
+        <Button
           type="button"
+          variant="ghost"
           data-mobile-nav-close
           aria-label={labels.closeMenu}
-          autofocus
-          class="inline-flex rounded-lg p-2 text-gray-700 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-2 focus-visible:outline-primary-600"
+          autoFocus
+          className="px-2 shadow-none"
         >
           <X className="h-5 w-5" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
 
       <nav
@@ -375,7 +378,7 @@ const sectionLink =
           {labels.transparency}
         </a>
 
-        <div class="border-t border-gray-200 px-3 py-3">
+        <div class="border-t border-(--color-kapwa-border-weak) px-3 py-3">
           <nav
             data-testid="language-switcher-mobile"
             aria-label={labels.language}
@@ -391,8 +394,8 @@ const sectionLink =
                   class:list={[
                     'rounded px-2 py-1',
                     locale === entry.code
-                      ? 'bg-primary-600 text-white'
-                      : 'text-gray-700 hover:text-primary-600',
+                      ? 'bg-(--color-kapwa-bg-brand-default) text-white'
+                      : 'text-(--color-kapwa-text-support) hover:text-(--color-kapwa-text-link-hover)',
                   ]}
                 >
                   {entry.short}
@@ -418,7 +421,7 @@ const sectionLink =
   data-copied={hotlineLabels.copied}
   data-copy-failed={hotlineLabels.copyFailed}
   role="status"
-  class="fixed inset-x-4 bottom-4 z-60 mx-auto w-fit max-w-md rounded-lg bg-gray-900 px-4 py-3 text-center font-semibold text-white shadow-lg empty:pointer-events-none empty:opacity-0 data-failed:bg-error-700"
+  class="fixed inset-x-4 bottom-4 z-60 mx-auto w-fit max-w-md rounded-lg bg-(--color-kapwa-bg-surface-bold) px-4 py-3 text-center font-semibold text-white shadow-lg empty:pointer-events-none empty:opacity-0 data-failed:bg-(--color-kapwa-bg-danger-default)"
 ></p>
 
 <!-- The page motion is here too, so that every page loads exactly one

@@ -1,11 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * T8 (#34) acceptance against the built site: Islands ship JS only
- * where interactivity is real (search on home/services, design-system
- * demos), content pages ship only the tiny vanilla header script
- * (header widgets, menus, Hotlines, and page motion — ~10.6 KiB,
- * zero React runtime), and colocated images are responsive
+ * T8 (#34) acceptance against the built site: pages ship only the
+ * tiny vanilla header script (header widgets, menus, Hotlines, and
+ * page motion), home and services add the small search script
+ * (ADR-0007: no React), and colocated images are responsive
  * with explicit dimensions (no layout shift).
  */
 
@@ -43,8 +42,7 @@ async function typeUntilVisible(
 ) {
   const input = page.getByPlaceholder('Search services...').first();
   await expect(input).toBeVisible();
-  // The search Island hydrates lazily (client:visible); typing before
-  // hydration is lost, so re-fill until results appear.
+  // Fill again until the script runs and results appear.
   await expect
     .poll(
       async () => {
@@ -82,20 +80,18 @@ test('content pages ship only the tiny vanilla header script (no React)', async 
   }
 });
 
-test('home ships only the search Island JS within budget', async ({ page }) => {
+test('home ships no React for the search box', async ({ page }) => {
   const tracked = await trackJsBytes(page);
 
   await page.goto('/');
   await page.waitForLoadState('networkidle');
 
-  // Header script (~10 KiB) + search Island (Astro client runtime +
-  // SearchBar chunk, ~220 KiB raw in the budget report); still far
-  // below the 350 KiB per-page cap.
+  await expect(page.locator('astro-island')).toHaveCount(0);
   expect(await tracked.bytes()).toBeGreaterThan(0);
-  expect(await tracked.bytes()).toBeLessThan(350 * 1024);
+  expect(await tracked.bytes()).toBeLessThan(30 * 1024);
 });
 
-test('search Island on home finds a Service Document', async ({ page }) => {
+test('search box on home finds a Service Document', async ({ page }) => {
   await page.goto('/');
 
   await typeUntilVisible(page, 'business permit', /Secure a Business Permit/);
@@ -109,9 +105,7 @@ test('search Island on home finds a Service Document', async ({ page }) => {
   );
 });
 
-test('search Island on /services finds a Service Document', async ({
-  page,
-}) => {
+test('search box on /services finds a Service Document', async ({ page }) => {
   await page.goto('/services');
 
   await typeUntilVisible(page, 'business permit', /Secure a Business Permit/);
@@ -125,30 +119,66 @@ test('search Island on /services finds a Service Document', async ({
   );
 });
 
-test('search Island shows the no-results label', async ({ page }) => {
+test('search box shows the no-results label', async ({ page }) => {
   await page.goto('/services');
 
   await typeUntilVisible(page, 'zzz-no-such-service', /No results found/);
 });
 
-test('search Island shows results for text typed before it loads', async ({
+test('search box shows results for text typed before it loads', async ({
   page,
 }) => {
   let release = () => {};
   const released = new Promise<void>(resolve => (release = resolve));
-  await page.route(/SearchBar.*\.js/, async route => {
+  // The search script is inline and runs after the header script.
+  await page.route(/SiteHeader.*\.js/, async route => {
     await released;
     await route.continue();
   });
-  await page.goto('/services', { waitUntil: 'domcontentloaded' });
+  await page.goto('/services', { waitUntil: 'commit' });
   const input = page.getByPlaceholder('Search services...');
   await input.fill('business permit');
+  await expect(page.getByRole('option')).toHaveCount(0);
   release();
 
   await expect(
     page.getByRole('option', { name: /Secure a Business Permit/ }).first()
   ).toBeVisible();
   await expect(input).toHaveValue('business permit');
+});
+
+test('the keyboard moves through search results and opens one', async ({
+  page,
+}) => {
+  await page.goto('/services');
+  const input = page.getByRole('combobox');
+  await input.fill('permit');
+  const options = page.getByRole('option');
+  await expect(options.first()).toBeVisible();
+  await expect(input).toHaveAttribute('aria-expanded', 'true');
+
+  await input.press('ArrowDown');
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+  await input.press('ArrowDown');
+  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(options.first()).toHaveAttribute('aria-selected', 'false');
+  await expect(input).toHaveAttribute(
+    'aria-activedescendant',
+    (await options.nth(1).getAttribute('id'))!
+  );
+  await expect(input).toBeFocused();
+
+  // Escape closes the list and keeps the text; an arrow opens it again.
+  await input.press('Escape');
+  await expect(page.getByRole('listbox')).toBeHidden();
+  await expect(input).toHaveValue('permit');
+  await expect(input).toHaveAttribute('aria-expanded', 'false');
+  await input.press('ArrowDown');
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+
+  const href = (await options.first().getAttribute('href'))!;
+  await input.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`${href}/?$`));
 });
 
 for (const [width, height] of [
@@ -167,7 +197,7 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     for (const path of ['/', '/fil/']) {
       await page.goto(path);
-      await page.getByRole('searchbox').fill('permit');
+      await page.getByRole('combobox').fill('permit');
       const list = page.getByRole('listbox');
       await expect(list).toBeVisible();
       expect(await page.evaluate(() => window.scrollY), path).toBe(0);
@@ -207,7 +237,7 @@ test('Place detail image is responsive, eager, and dimensioned', async ({
   const heroImg = html.match(/<img[^>]*Caba Beach in[^>]*>/)?.[0] ?? '';
   expect(heroImg).toContain('srcset="');
   expect(heroImg).toContain('640w');
-  expect(heroImg).toContain('sizes="(max-width: 896px) 100vw, 896px"');
+  expect(heroImg).toContain('sizes="(max-width: 768px) 100vw, 768px"');
   expect(heroImg).toMatch(/\bwidth="\d+"/);
   expect(heroImg).toMatch(/\bheight="\d+"/);
   expect(heroImg).toContain('fetchpriority="high"');

@@ -1,6 +1,6 @@
 ---
 import ContentIcon from './ContentIcon';
-import SearchBar from './SearchBar';
+import SearchBar from './SearchBar.astro';
 import StraitMap from './StraitMap.astro';
 import popularServices from '../../content/home/popular-services.json';
 import { getContent, getUiStrings } from '../lib/content-data';
@@ -29,7 +29,6 @@ const lp = (path: string) => localePath(Astro.currentLocale, path);
         <p class="subtitle max-w-2xl">{ui.hero.subtitle}</p>
         <div class="search max-w-2xl" data-testid="hero-search">
           <SearchBar
-            client:visible
             size="lg"
             index={buildSearchIndex(content, lp)}
             placeholder={ui.hero.search_placeholder}
@@ -40,11 +39,11 @@ const lp = (path: string) => localePath(Astro.currentLocale, path);
       </div>
       <nav
         aria-labelledby="popular-services"
-        class="card max-w-2xl rounded-2xl bg-white text-gray-900 shadow-2xl"
+        class="card max-w-2xl rounded-lg bg-(--color-kapwa-bg-surface) text-(--color-kapwa-text-strong) shadow-2xl"
       >
         <h2
           id="popular-services"
-          class="card-title text-sm font-medium text-gray-700"
+          class="card-title text-sm font-medium text-(--color-kapwa-text-support)"
         >
           {ui.hero.popular_services}
         </h2>
@@ -54,10 +53,10 @@ const lp = (path: string) => localePath(Astro.currentLocale, path);
               <li>
                 <a
                   href={lp(`/services/${category.slug}`)}
-                  class={`tile flex h-full flex-col items-center justify-center rounded-lg px-1 text-center font-medium hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 motion-safe:transition-transform ${category.color}`}
+                  class={`tile flex h-full flex-col items-center justify-center rounded-md px-1 text-center font-medium hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus) motion-safe:transition-transform ${category.color}`}
                 >
                   <ContentIcon name={category.icon} className="tile-icon" />
-                  {category.label}
+                  <span class="text-(--color-kapwa-text-strong)">{category.label}</span>
                 </a>
               </li>
             ))
@@ -84,9 +83,9 @@ const lp = (path: string) => localePath(Astro.currentLocale, path);
     min-height: var(--screen);
     background: radial-gradient(
       130% 100% at 75% 15%,
-      var(--color-primary-800),
-      var(--color-primary-900) 55%,
-      var(--color-primary-950)
+      var(--color-kapwa-brand-800),
+      var(--color-kapwa-brand-900) 55%,
+      var(--color-kapwa-brand-950)
     );
 
     --title: min(9.2vw, 3.5rem);
@@ -113,8 +112,8 @@ const lp = (path: string) => localePath(Astro.currentLocale, path);
   .veil {
     background: linear-gradient(
       transparent,
-      rgb(from var(--color-primary-900) r g b / 0.72) 35%,
-      var(--color-primary-900)
+      rgb(from var(--color-kapwa-brand-900) r g b / 0.72) 35%,
+      var(--color-kapwa-brand-900)
     );
   }
   .content {

@@ -1,0 +1,27 @@
+---
+// The colored square behind a decorative icon.
+const { tone = 'brand', class: className } = Astro.props as {
+  tone?: 'brand' | 'solid' | 'danger' | 'none';
+  class?: string;
+};
+const tones = {
+  brand: 'bg-(--color-kapwa-bg-brand-weak) text-(--color-kapwa-text-brand)',
+  solid:
+    'bg-(--color-kapwa-bg-brand-default) text-(--color-kapwa-text-inverse)',
+  danger:
+    'bg-(--color-kapwa-bg-danger-weak) text-(--color-kapwa-text-accent-red)',
+  /** The caller brings the colors, such as those of a Category. */
+  none: '',
+};
+---
+
+<span
+  class:list={[
+    'inline-flex size-10 shrink-0 items-center justify-center rounded-md [&>svg]:size-5',
+    tones[tone],
+    className,
+  ]}
+  aria-hidden="true"
+>
+  <slot />
+</span>

@@ -81,6 +81,7 @@ export function resolveContentImage(
 
 interface MarkdownModule {
   Content: MDXContent;
+  compiledContent: () => Promise<string>;
 }
 
 const markdownModules = import.meta.glob<MarkdownModule>(
@@ -105,6 +106,19 @@ function markdownMap(): Map<string, MDXContent> {
  */
 export function markdownContentFor(file: string): MDXContent | undefined {
   return markdownMap().get(`content/${file}`);
+}
+
+/**
+ * HTML of a Service Document without its first heading, because the
+ * page banner already shows that title as the `<h1>`.
+ */
+export async function serviceDocumentHtml(file: string): Promise<string> {
+  const module = Object.entries(markdownModules).find(([key]) =>
+    key.endsWith(`/content/${file}`)
+  )?.[1];
+  if (!module) throw new Error(`No Markdown module for ${file}`);
+  const html = await module.compiledContent();
+  return html.replace(/<h1\b[^>]*>[\s\S]*?<\/h1>/, '');
 }
 
 // ---------------------------------------------------------------------------

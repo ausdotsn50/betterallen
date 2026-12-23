@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_BUDGETS,
   findBudgetViolations,
+  inlineScriptBytes,
   scriptSrcsFromHtml,
   summarizePages,
 } from '../../scripts/js-budget.mjs';
@@ -23,6 +25,27 @@ describe('scriptSrcsFromHtml (T8 JS budget)', () => {
       '/_astro/SearchBar.ghi.js',
       '/_astro/client.abc.js',
     ]);
+  });
+});
+
+describe('inlineScriptBytes', () => {
+  it('counts inline scripts that run, not files or JSON data', () => {
+    const html = [
+      '<script type="module">let a=1</script>',
+      '<script>b()</script>',
+      '<script type="module" src="/_astro/x.js"></script>',
+      '<script type="application/json">[1,2,3]</script>',
+      '<script type="application/ld+json">{}</script>',
+    ].join('\n');
+    expect(inlineScriptBytes(html)).toBe('let a=1b()'.length);
+  });
+
+  it('adds to the bytes of its page', () => {
+    const summary = summarizePages(
+      [{ path: '/', scripts: ['/a.js'], inlineBytes: 5 }],
+      new Map([['/a.js', 10]])
+    );
+    expect(summary.pagesWithJs).toEqual([{ path: '/', bytes: 15 }]);
   });
 });
 
@@ -75,6 +98,19 @@ describe('summarizePages', () => {
       new Map()
     );
     expect(summary.missing).toEqual(['/_astro/gone.js']);
+  });
+});
+
+describe('DEFAULT_BUDGETS (ADR-0007)', () => {
+  it('has room for React on the design-system page only', () => {
+    const pages = ['/index.html', '/design-system/index.html'].map(path => ({
+      path,
+      scripts: ['/react.js'],
+    }));
+    const summary = summarizePages(pages, new Map([['/react.js', 220_000]]));
+    expect(findBudgetViolations(summary, DEFAULT_BUDGETS)).toEqual([
+      expect.stringContaining('/index.html (220000 B)'),
+    ]);
   });
 });
 

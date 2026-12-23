@@ -1,4 +1,4 @@
-import { Card, CardContent } from '@bettergov/kapwa/card';
+import { Card, CardContent } from '@/components/Card';
 import {
   Carousel,
   CarouselContent,

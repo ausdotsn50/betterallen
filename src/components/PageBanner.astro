@@ -1,27 +1,44 @@
 ---
 import Breadcrumbs from './Breadcrumbs.astro';
 
+// The blue title area of every page frame (src/layouts/PageLayout.astro).
 const {
   title,
   description,
+  width = 'wide',
 } = Astro.props as {
   title: string;
-  description: string;
+  description?: string;
+  /** `narrow` is compact, and lines up with a column of text. */
+  width?: 'wide' | 'narrow';
 };
+const narrow = width === 'narrow';
 ---
 
-<div class="bg-linear-to-r from-primary-600 to-primary-700 py-12 text-white md:py-14">
-  <div class="container mx-auto max-w-6xl px-4 text-center sm:px-6 lg:px-8">
-    <div class="mx-auto w-full max-w-3xl">
-      <Breadcrumbs onDark class="mb-4 justify-center" />
+<div
+  class:list={[
+    'bg-linear-to-r from-kapwa-brand-600 to-kapwa-brand-700 text-white',
+    narrow ? 'py-6 md:py-8' : 'py-8 md:py-12',
+  ]}
+>
+  <div class="mx-auto max-w-3xl px-4 sm:px-6">
+    <div class:list={[!narrow && 'text-center']}>
+      <Breadcrumbs class={narrow ? 'mb-3' : 'mb-4 justify-center'} />
       <h1
-        class="mx-auto mb-2 max-w-2xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl md:text-4xl lg:text-4xl"
+        class:list={[
+          'kapwa-heading-md text-balance',
+          narrow ? 'sm:text-3xl' : 'sm:kapwa-heading-lg',
+        ]}
       >
         {title}
       </h1>
-      <p class="mx-auto mt-2 max-w-xl text-sm leading-6 text-primary-100 sm:text-base">
-        {description}
-      </p>
+      {
+        description && (
+          <p class="kapwa-body-md-default mx-auto mt-2 max-w-xl text-pretty text-kapwa-brand-50">
+            {description}
+          </p>
+        )
+      }
       <slot />
     </div>
   </div>

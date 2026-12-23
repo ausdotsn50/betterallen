@@ -1,7 +1,8 @@
 ---
-import { Card, CardContent } from '@bettergov/kapwa/card';
+import { Card, CardContent } from './Card';
 import ContentIcon from './ContentIcon';
 import HotlineActions from './HotlineActions.astro';
+import IconTile from './IconTile.astro';
 import type { Hotline } from '../lib/content';
 import { getUiStrings } from '../lib/content-data';
 
@@ -13,25 +14,23 @@ const Heading = headingLevel;
 const ui = await getUiStrings(Astro.currentLocale);
 ---
 
-<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
   {
     hotlines.map(hotline => (
-      <Card hoverable className="h-full">
-        <CardContent>
-          <div class="flex flex-col items-center justify-center text-center">
-            <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600" aria-hidden="true">
-              {hotline.icon ? (
-                <ContentIcon name={hotline.icon} className="h-6 w-6" />
-              ) : (
-                <span class="text-lg font-bold">{hotline.name.charAt(0)}</span>
-              )}
-            </div>
-            <Heading class="mb-2 text-lg font-medium text-gray-900">
-              {hotline.name}
-            </Heading>
-            <p class="mb-4 font-mono text-lg font-bold text-red-600">
-              {hotline.number}
-            </p>
+      <Card className="h-full">
+        <CardContent className="flex h-full flex-col items-center text-center">
+          <IconTile tone="danger" class="mb-3">
+            {hotline.icon ? (
+              <ContentIcon name={hotline.icon} />
+            ) : (
+              <span class="kapwa-label-lg">{hotline.name.charAt(0)}</span>
+            )}
+          </IconTile>
+          <Heading class="kapwa-label-lg">{hotline.name}</Heading>
+          <p class="kapwa-code-lg mb-4 mt-1 font-bold text-(--color-kapwa-text-accent-red)">
+            {hotline.number}
+          </p>
+          <div class="mt-auto">
             <HotlineActions hotline={hotline} labels={ui.hotline} />
           </div>
         </CardContent>

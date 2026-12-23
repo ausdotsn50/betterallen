@@ -1,5 +1,7 @@
 ---
+import { Button } from '@bettergov/kapwa/button';
 import { Copy, Phone } from 'lucide-react';
+import LinkButton from './LinkButton.astro';
 import type { Hotline } from '../lib/content';
 import type { LocaleDictionary } from '../lib/i18n';
 import { fillHotline } from '../lib/hotlines';
@@ -10,28 +12,27 @@ const { hotline, labels } = Astro.props as {
   labels: LocaleDictionary['hotline'];
 };
 const { name, number } = hotline;
-const action =
-  'inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600';
 ---
 
 <div class="flex shrink-0 items-center gap-2">
-  <button
+  <Button
     type="button"
+    variant="outline"
     hidden
     data-copy-name={name}
     data-copy-number={number}
     aria-label={fillHotline(labels.copyLabel, hotline)}
-    class:list={[action, 'border-gray-300 text-gray-800 hover:bg-gray-100']}
+    className="gap-2"
   >
-    <Copy className="h-4 w-4" aria-hidden="true" />
+    <Copy className="size-4" aria-hidden="true" />
     {labels.copy}
-  </button>
-  <a
+  </Button>
+  <LinkButton
     href={`tel:${number}`}
+    variant="danger"
     aria-label={fillHotline(labels.callLabel, hotline)}
-    class:list={[action, 'border-red-600 bg-red-600 text-white hover:bg-red-700']}
   >
-    <Phone className="h-4 w-4" aria-hidden="true" />
+    <Phone className="size-4" aria-hidden="true" />
     {labels.call}
-  </a>
+  </LinkButton>
 </div>

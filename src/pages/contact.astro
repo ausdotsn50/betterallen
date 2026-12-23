@@ -1,10 +1,12 @@
 ---
-import { Card, CardContent } from '@bettergov/kapwa/card';
 import { Calendar, Clock, Coffee } from 'lucide-react';
 import { GithubIcon } from '../components/BrandIcons';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import PageBanner from '../components/PageBanner.astro';
+import { Card, CardContent } from '../components/Card';
 import HotlineGrid from '../components/HotlineGrid.astro';
+import IconTile from '../components/IconTile.astro';
+import LinkCard from '../components/LinkCard.astro';
+import SectionHeader from '../components/SectionHeader.astro';
+import PageLayout from '../layouts/PageLayout.astro';
 import { getContent } from '../lib/content-data';
 import { governmentListing } from '../lib/routes';
 
@@ -23,87 +25,58 @@ const officeHours = [
 ];
 ---
 
-<BaseLayout
+<PageLayout
   title="Contact Us"
   description="Contact information and emergency hotlines for the Municipality of Allen"
+  bannerDescription="Get in touch with us and access emergency hotlines."
 >
-  <PageBanner
-    title="Contact Us"
-    description="Get in touch with us and access emergency hotlines."
-  />
-  <main aria-label="Contact information and hotlines">
-    <section class="bg-white py-12">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <div class="mb-12">
-          <Card>
-            <CardContent className="p-0!">
-              <div class="w-full">
-                <div class="w-full rounded-t-md bg-primary-600 px-6 py-4 text-white">
-                  <h2 class="text-lg font-bold">Office Hours</h2>
-                </div>
-                <div class="grid grid-cols-1 divide-y divide-gray-100 md:grid-cols-3 md:divide-x md:divide-y-0">
-                  {
-                    officeHours.map(row => (
-                      <div class="flex items-start gap-4 p-6">
-                        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600" aria-hidden="true">
-                          <row.icon className="h-6 w-6" aria-hidden="true" />
-                        </div>
-                        <div>
-                          <p class="text-sm font-medium text-gray-900">{row.title}</p>
-                          <p class="text-sm text-gray-700">{row.text}</p>
-                        </div>
-                      </div>
-                    ))
-                  }
+  <div class="space-y-12">
+    <section aria-labelledby="office-hours">
+      <h2 id="office-hours" class="kapwa-heading-md mb-6">Office Hours</h2>
+      <Card>
+        <CardContent className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {
+            officeHours.map(row => (
+              <div class="flex items-center gap-4">
+                <IconTile>
+                  <row.icon />
+                </IconTile>
+                <div>
+                  <h3 class="kapwa-label-md">{row.title}</h3>
+                  <p class="kapwa-body-sm-default mt-1 text-(--color-kapwa-text-support)">
+                    {row.text}
+                  </p>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <h2 class="mb-6 text-2xl font-bold text-gray-900">Emergency Hotlines</h2>
-        <HotlineGrid hotlines={hotlines} />
-      </div>
+            ))
+          }
+        </CardContent>
+      </Card>
     </section>
 
-    <section class="bg-white pb-12">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6">
-        <div class="mb-6">
-          <h2 class="text-xl font-bold">Report or Suggest Changes</h2>
-          <p class="mt-2 max-w-none leading-relaxed text-gray-600">
-            If you notice any problems, incorrect details, suggestions, or new
-            data to add to the website, please let me know on GitHub.
-          </p>
-        </div>
-        <div class="grid grid-cols-1 gap-4">
-          <Card hoverable className="h-full">
-            <CardContent className="h-full">
-              <a
-                href="https://github.com/xandreiAThome/betterallen"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the website repository on GitHub to report a problem or inaccuracy"
-                class="flex h-full items-start gap-4 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-              >
-                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gray-100 text-gray-800" aria-hidden="true">
-                  <GithubIcon className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <div>
-                  <h3 class="mb-2 text-lg font-semibold text-gray-900">
-                    Open a GitHub Issue
-                  </h3>
-                  <p class="mb-2 max-w-none text-sm text-gray-600">
-                    Use the repository to report website issues or suggest a change.
-                  </p>
-                  <p class="font-medium text-primary-700">
-                    github.com/xandreiAThome/betterallen
-                  </p>
-                </div>
-              </a>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+    <section aria-labelledby="hotlines">
+      <h2 id="hotlines" class="kapwa-heading-md mb-6">Emergency Hotlines</h2>
+      <HotlineGrid hotlines={hotlines} />
     </section>
-  </main>
-</BaseLayout>
+
+    <section
+      aria-labelledby="report"
+      class="grid gap-6 lg:grid-cols-2 lg:items-center"
+    >
+      <SectionHeader
+        title="Report or Suggest Changes"
+        titleId="report"
+        description="If you notice any problems, incorrect details, suggestions, or new data to add to the website, please let me know on GitHub."
+        class="mb-0!"
+      />
+      <LinkCard
+        href="https://github.com/xandreiAThome/betterallen"
+        title="Open a GitHub Issue"
+        description="Use the repository to report website issues or suggest a change."
+        headingLevel="h3"
+      >
+        <GithubIcon slot="icon" />
+      </LinkCard>
+    </section>
+  </div>
+</PageLayout>

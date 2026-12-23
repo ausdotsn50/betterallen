@@ -1,121 +1,102 @@
 ---
-import BaseLayout from './BaseLayout.astro';
-import PageBanner from '../components/PageBanner.astro';
+import { Card } from '../components/Card';
 import ContentIcon from '../components/ContentIcon';
+import PageLayout from './PageLayout.astro';
 import { getContent } from '../lib/content-data';
 import { categoriesForSection } from '../lib/routes';
 import { localePath, stripLocalePrefix } from '../lib/i18n';
 
-const { title, description, keywords, bannerTitle, bannerDescription } =
-  Astro.props as {
-    title: string;
-    description?: string;
-    keywords?: string;
-    bannerTitle: string;
-    bannerDescription: string;
-  };
+const { title, description, keywords, bannerDescription } = Astro.props as {
+  title: string;
+  description?: string;
+  keywords?: string;
+  bannerDescription: string;
+};
 
 const locale = Astro.currentLocale;
 const lp = (href: string) => localePath(locale, href);
 // Locale-free path for active-state comparisons on /fil/… twins.
-const path = stripLocalePrefix(Astro.url.pathname);
+const path = stripLocalePrefix(Astro.url.pathname).replace(/\/$/, '');
+const isIn = (href: string) => path === href || path.startsWith(`${href}/`);
 // Government sections are auto-discovered from the government
 // Categories — a new Category folder appears here with no code change.
 const content = await getContent();
-const branches = categoriesForSection(content, 'government').map(
-  category => ({
-    title: category.name,
-    description: category.description,
-    href: `/government/${category.slug}`,
-    icon: category.icon,
-  })
-);
+const branches = categoriesForSection(content, 'government').map(category => ({
+  title: category.name,
+  href: `/government/${category.slug}`,
+  icon: category.icon,
+}));
 
-const isElectedRoute = path.startsWith('/government/elected-officials');
-
-const branchClass = (href: string) =>
-  path === href || path.startsWith(`${href}/`)
-    ? 'border-primary-200 bg-primary-100 text-primary-900 shadow-sm'
-    : 'border-gray-200 bg-white text-gray-900 shadow-sm hover:border-primary-200';
+const officials = '/government/elected-officials';
+const officialsPages = [
+  { title: 'Elected Officials', href: officials },
+  { title: 'Committees', href: `${officials}/committees` },
+];
+const focus =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus)';
+const current =
+  'border-(--color-kapwa-border-brand) bg-(--color-kapwa-bg-brand-weak) text-(--color-kapwa-brand-800)';
 ---
 
-<BaseLayout title={title} description={description} keywords={keywords}>
-  <PageBanner title={bannerTitle} description={bannerDescription} />
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-    <nav aria-label="Government sections">
-      <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {
-          branches.map(branch => (
+<PageLayout
+  title={title}
+  description={description}
+  keywords={keywords}
+  bannerDescription={bannerDescription}
+>
+  <nav aria-label="Government sections">
+    <ul class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {
+        branches.map(branch => (
+          <li>
             <a
               href={lp(branch.href)}
-              aria-label={`View ${branch.title}`}
-              aria-current={
-                path === branch.href || path.startsWith(`${branch.href}/`)
-                  ? 'page'
-                  : undefined
-              }
-              class={`group relative flex min-h-32 flex-col justify-between rounded-2xl border p-4 transition-all duration-300 ${branchClass(branch.href)}`}
+              aria-current={isIn(branch.href) ? 'page' : undefined}
+              class:list={['block h-full rounded-lg', focus]}
             >
-              <div>
-                <div class="mb-3 flex items-center justify-between">
-                  <span class="text-gray-400" aria-hidden="true">
-                    <ContentIcon name={branch.icon} className="h-5 w-5" />
-                  </span>
-                </div>
-                <span class="text-xl font-bold leading-tight tracking-tight">
-                  {branch.title}
-                </span>
-              </div>
-              <span class="mt-4 line-clamp-2 pr-2 text-xs font-medium leading-relaxed">
-                {branch.description}
-              </span>
+              <Card
+                className={`flex h-full items-center gap-3 p-4 hover:border-(--color-kapwa-border-brand) ${isIn(branch.href) ? current : ''}`}
+              >
+                <ContentIcon
+                  name={branch.icon}
+                  className="size-5 shrink-0 text-(--color-kapwa-text-brand)"
+                />
+                <span class="kapwa-label-md">{branch.title}</span>
+              </Card>
             </a>
-          ))
-        }
-      </div>
-    </nav>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 
-    {
-      isElectedRoute && (
-        <nav
-          class="mx-auto mt-6 w-fit rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
-          aria-label="Elected officials navigation"
-        >
-          <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">
-            Municipal Government
-          </p>
-          <div class="flex gap-2">
-            <a
-              href={lp('/government/elected-officials')}
-              aria-current={path === '/government/elected-officials' ? 'page' : undefined}
-              class:list={[
-                'rounded-xl border px-3 py-2 text-xs font-bold uppercase tracking-widest transition-all',
-                path === '/government/elected-officials'
-                  ? 'border-primary-500 bg-primary-50 text-primary-700'
-                  : 'border-gray-200 text-gray-600 hover:border-primary-400 hover:text-primary-600',
-              ]}
-            >
-              Elected Officials
-            </a>
-            <a
-              href={lp('/government/elected-officials/committees')}
-              aria-current={path === '/government/elected-officials/committees' ? 'page' : undefined}
-              class:list={[
-                'rounded-xl border px-3 py-2 text-xs font-bold uppercase tracking-widest transition-all',
-                path === '/government/elected-officials/committees'
-                  ? 'border-primary-500 bg-primary-50 text-primary-700'
-                  : 'border-gray-200 text-gray-600 hover:border-primary-400 hover:text-primary-600',
-              ]}
-            >
-              Committees
-            </a>
-          </div>
-        </nav>
-      )
-    }
+  {
+    isIn(officials) && (
+      <nav class="mt-4" aria-label="Elected officials navigation">
+        <ul class="flex flex-wrap gap-2">
+          {officialsPages.map(page => (
+            <li>
+              <a
+                href={lp(page.href)}
+                aria-current={path === page.href ? 'page' : undefined}
+                class:list={[
+                  'kapwa-label-sm inline-flex h-10 items-center rounded-md border px-4',
+                  focus,
+                  path === page.href
+                    ? current
+                    : 'border-(--color-kapwa-border-weak) text-(--color-kapwa-text-support) hover:border-(--color-kapwa-border-brand)',
+                ]}
+              >
+                {page.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
 
-    <div class="mt-6">
-      <slot />
-    </div>
+  <div class="mt-8">
+    <slot />
   </div>
-</BaseLayout>
+</PageLayout>

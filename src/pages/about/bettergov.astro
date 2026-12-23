@@ -1,162 +1,115 @@
 ---
-import { Globe, Mail, Shield } from 'lucide-react';
-import {
-  FacebookIcon,
-  GithubIcon,
-} from '../../components/BrandIcons';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageBanner from '../../components/PageBanner.astro';
+import { Globe, Mail } from 'lucide-react';
+import { FacebookIcon, GithubIcon } from '../../components/BrandIcons';
+import { Card, CardContent } from '../../components/Card';
 import ContentIcon from '../../components/ContentIcon';
+import IconTile from '../../components/IconTile.astro';
+import LinkCard from '../../components/LinkCard.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import PageLayout from '../../layouts/PageLayout.astro';
 import { getAboutBetterGov } from '../../lib/content-data';
 
 const data = await getAboutBetterGov();
 ---
 
-<BaseLayout
+<PageLayout
   title={`About ${data.name}`}
   description={data.description}
   keywords="BetterGov, BetterLGU, local government, civic technology, Philippines"
+  bannerTitle={data.name}
+  bannerDescription="Learn about the volunteer initiative making local government information accessible to every Filipino."
 >
-  <PageBanner
-    title={data.name}
-    description="Learn about the volunteer initiative making local government information accessible to every Filipino."
-  />
-  <main>
-    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <p class="mb-12 max-w-none text-lg leading-relaxed text-gray-700">{data.description}</p>
-      <div class="mb-12">
-        <h2 class="text-2xl font-bold md:text-3xl">Our Mission</h2>
-        <div class="mt-6 overflow-hidden rounded-xl border border-primary-100 bg-primary-50">
-          <div class="p-8">
-            <div class="mb-4 flex items-center gap-2">
-              <div class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600" aria-hidden="true">
-                <Shield className="h-4 w-4 text-white" aria-hidden="true" />
-              </div>
-              <p class="text-sm font-bold uppercase tracking-wide text-primary-700">
-                Core Objective
-              </p>
-            </div>
-            <p class="max-w-none leading-relaxed text-gray-700">{data.mission}</p>
-          </div>
-        </div>
-      </div>
+  <div class="space-y-12">
+    <p class="kapwa-body-lg-default max-w-prose">{data.description}</p>
 
-      <div class="mb-12">
-        <h2 class="text-2xl font-bold md:text-3xl">Why It Was Created</h2>
-        <div class="mt-6 overflow-hidden rounded-xl border border-primary-100 bg-primary-50">
-          <div class="p-8">
-            <div class="mb-4 flex items-center gap-2">
-              <div class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary-600" aria-hidden="true">
-                <Globe className="h-4 w-4 text-white" aria-hidden="true" />
-              </div>
-              <p class="text-sm font-bold uppercase tracking-wide text-primary-700">
-                The Purpose
-              </p>
-            </div>
-            <p class="max-w-none leading-relaxed text-gray-700">{data.why}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="mb-12">
-        <h2 class="text-2xl font-bold md:text-3xl">Who It's For</h2>
-        <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {
-            data.benefits.map(benefit => {
-              return (
-                <div class="flex flex-col rounded-xl border border-primary-100 bg-primary-50 p-6 shadow-sm">
-                  <div class="mb-4 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-600" aria-hidden="true">
-                    <ContentIcon name={benefit.icon} className="h-6 w-6 text-white" />
-                  </div>
-                  <p class="max-w-none text-xl font-bold text-primary-900">{benefit.audience}</p>
-                  <p class="mt-2 max-w-none text-sm text-gray-600">{benefit.description}</p>
-                </div>
-              );
-            })
-          }
-        </div>
-      </div>
-
-      <div class="mb-12">
-        <h2 class="text-2xl font-bold md:text-3xl">Our Work</h2>
-        <p class="mb-8 mt-2 max-w-none leading-relaxed text-gray-600">
-          Stay updated on our progress and engage with the BetterGov community.
-        </p>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <a
-            href="https://www.facebook.com/bettergovph"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center gap-5 rounded-2xl bg-primary-600 p-6 text-white transition-colors hover:bg-primary-500"
-          >
-            <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20" aria-hidden="true">
-              <FacebookIcon className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <span class="text-left">
-              <span class="block font-semibold text-white">Facebook</span>
-              <span class="block text-xs text-primary-100">
-                Follow us for updates, announcements, and community discussions.
-              </span>
-            </span>
-          </a>
-          <a
-            href="https://bettergov.ph/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center gap-5 rounded-2xl border border-primary-200 bg-white p-6 transition-all hover:border-primary-400 hover:shadow-md"
-          >
-            <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-50" aria-hidden="true">
-              <Globe className="h-6 w-6 text-primary-600" aria-hidden="true" />
-            </span>
-            <span class="text-left">
-              <span class="block font-semibold text-primary-800">Website</span>
-              <span class="block text-xs text-gray-500">
-                Visit our main website to learn more about BetterGov and our initiatives.
-              </span>
-            </span>
-          </a>
-        </div>
-      </div>
-
-      <div>
-        <h2 class="text-2xl font-bold md:text-3xl">Get Involved</h2>
-        <p class="mb-8 mt-2 max-w-none leading-relaxed text-gray-600">
-          BetterGov is open to anyone who believes Filipinos deserve better from
-          their government's digital services.
-        </p>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <a
-            href="mailto:volunteers@bettergov.ph"
-            class="flex items-center gap-5 rounded-2xl bg-primary-600 p-6 text-white transition-colors hover:bg-primary-500"
-          >
-            <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20" aria-hidden="true">
-              <Mail className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <span class="text-left">
-              <span class="block font-semibold text-white">Email Us</span>
-              <span class="block text-xs text-primary-100">
-                Introduce yourself and tell us how you want to contribute.
-              </span>
-            </span>
-          </a>
-          <a
-            href="https://github.com/bettergovph/bettergov/issues/new"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center gap-5 rounded-2xl border border-primary-200 bg-white p-6 transition-all hover:border-primary-400 hover:shadow-md"
-          >
-            <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-50" aria-hidden="true">
-              <GithubIcon className="h-6 w-6 text-primary-600" aria-hidden="true" />
-            </span>
-            <span class="text-left">
-              <span class="block font-semibold text-primary-800">Open an Issue</span>
-              <span class="block text-xs text-gray-500">
-                Have an idea or suggestion? Start the conversation on GitHub.
-              </span>
-            </span>
-          </a>
-        </div>
-      </div>
+    <div class="grid gap-6 md:grid-cols-2">
+      <Card>
+        <CardContent>
+          <h2 class="kapwa-heading-sm mb-2">Our Mission</h2>
+          <p class="text-(--color-kapwa-text-support)">{data.mission}</p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardContent>
+          <h2 class="kapwa-heading-sm mb-2">Why It Was Created</h2>
+          <p class="text-(--color-kapwa-text-support)">{data.why}</p>
+        </CardContent>
+      </Card>
     </div>
-  </main>
-</BaseLayout>
+
+    <section aria-labelledby="audience">
+      <h2 id="audience" class="kapwa-heading-md mb-6">Who It's For</h2>
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        {
+          data.benefits.map(benefit => (
+            <Card className="h-full">
+              <CardContent className="flex items-start gap-4">
+                <IconTile>
+                  <ContentIcon name={benefit.icon} />
+                </IconTile>
+                <div class="min-w-0">
+                  <h3 class="kapwa-label-lg">{benefit.audience}</h3>
+                  <p class="kapwa-body-sm-default mt-1 text-(--color-kapwa-text-support)">
+                    {benefit.description}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="work">
+      <SectionHeader
+        title="Our Work"
+        titleId="work"
+        description="Stay updated on our progress and engage with the BetterGov community."
+      />
+      <div class="grid gap-6 sm:grid-cols-2">
+        <LinkCard
+          href="https://www.facebook.com/bettergovph"
+          title="Facebook"
+          description="Follow us for updates, announcements, and community discussions."
+          headingLevel="h3"
+        >
+          <FacebookIcon slot="icon" />
+        </LinkCard>
+        <LinkCard
+          href="https://bettergov.ph/"
+          title="Website"
+          description="Visit our main website to learn more about BetterGov and our initiatives."
+          headingLevel="h3"
+        >
+          <Globe slot="icon" />
+        </LinkCard>
+      </div>
+    </section>
+
+    <section aria-labelledby="involved">
+      <SectionHeader
+        title="Get Involved"
+        titleId="involved"
+        description="BetterGov is open to anyone who believes Filipinos deserve better from their government's digital services."
+      />
+      <div class="grid gap-6 sm:grid-cols-2">
+        <LinkCard
+          href="mailto:volunteers@bettergov.ph"
+          title="Email Us"
+          description="Introduce yourself and tell us how you want to contribute."
+          headingLevel="h3"
+        >
+          <Mail slot="icon" />
+        </LinkCard>
+        <LinkCard
+          href="https://github.com/bettergovph/bettergov/issues/new"
+          title="Open an Issue"
+          description="Have an idea or suggestion? Start the conversation on GitHub."
+          headingLevel="h3"
+        >
+          <GithubIcon slot="icon" />
+        </LinkCard>
+      </div>
+    </section>
+  </div>
+</PageLayout>

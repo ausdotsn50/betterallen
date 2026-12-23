@@ -1,0 +1,41 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+// A link with the look and sizes of the kapwa Button, which can only
+// be a <button>. The classes match kapwa 1.4 (`button/index.tsx`).
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  /** `danger` is ours, and only for calling a Hotline. */
+  variant?: 'primary' | 'outline' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { variant = 'primary', size = 'md', class: className, ...rest } = Astro.props;
+
+const variants = {
+  primary:
+    'bg-(--color-kapwa-bg-brand-default) text-(--color-kapwa-text-inverse) hover:bg-(--color-kapwa-bg-brand-hover) active:bg-(--color-kapwa-bg-brand-active)',
+  outline:
+    'border border-(--color-kapwa-border-strong) bg-transparent text-(--color-kapwa-text-support) hover:bg-(--color-kapwa-bg-gray-default) active:bg-(--color-kapwa-bg-gray-hover)',
+  danger:
+    'bg-(--color-kapwa-bg-danger-default) text-(--color-kapwa-text-inverse) hover:bg-(--color-kapwa-bg-danger-hover) active:bg-(--color-kapwa-bg-danger-active)',
+};
+const sizes = {
+  sm: 'h-8 px-3 py-1.5 text-sm',
+  md: 'h-10 px-4 py-2 text-base',
+  lg: 'h-12 px-6 py-3 text-lg',
+};
+---
+
+<a
+  class:list={[
+    'inline-flex items-center justify-center gap-2 rounded-md font-medium shadow-xs transition-colors',
+    'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(--color-kapwa-border-focus) focus-visible:ring-offset-2',
+    variants[variant],
+    sizes[size],
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</a>

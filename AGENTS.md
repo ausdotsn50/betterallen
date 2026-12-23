@@ -93,17 +93,28 @@ hotline`. Required identity fields per kind (e.g. official
   `src/layouts/BaseLayout.astro` → `SeoHead.astro` renders title,
   description, canonical, OG, `lang`, and hreflang at build time.
   No client-side head management exists.
-- React is used only for Islands (`client:*`): the search box
-  (`src/components/SearchBar.tsx`, home + services) and the
-  `/design-system` demo page. Everything else is static HTML plus
-  one small vanilla script, loaded by `SiteHeader.astro` (header
-  widgets, Hotlines, home page reveals, tourism hero).
-  Keep it that way: new interactivity must justify its JS in
-  `npm run budget:js`.
-- Components: `@bettergov/kapwa` first, retained shadcn
-  copied-source second (`src/components/ui/carousel.tsx`), custom
-  `.astro` components last. One token system in
-  `src/styles/global.css`. Brand icons live in
+- React Islands (`client:*`) are only on the `/design-system` demo
+  page. Everything else is static HTML plus small vanilla scripts:
+  one loaded by `SiteHeader.astro` (header widgets, Hotlines, home
+  page reveals, tourism hero), and the search box
+  (`src/components/SearchBar.astro` + `src/lib/search-box.ts`, home
+  - services). `npm run budget:js` allows 30 KiB per page.
+- Page frames (ADR-0007): a new page uses
+  `src/layouts/PageLayout.astro` (`width="wide"` for lists,
+  `"narrow"` for text) or `GovernmentLayout.astro`. Do not set a
+  page width, banner, or vertical spacing in the page itself.
+- Components: `@bettergov/kapwa` first, shadcn copied source second
+  (`src/components/ui/`: badge, breadcrumb, carousel), custom
+  `.astro` components last. Import the Card from
+  `src/components/Card.tsx`, never from kapwa. Use `LinkButton` for
+  a link that looks like a button, `LinkCard` for a card that links
+  to a page, and `IconTile` for the square behind an icon. Use
+  `SectionHeader` for a section title with a short text or a
+  "View all" link (`action`). On a phone that link is hidden, so the
+  page repeats it centered below the content (`sm:hidden`).
+- One token system in `src/styles/global.css`. Use kapwa color names
+  (`text-(--color-kapwa-text-support)`) and type presets
+  (`kapwa-heading-md`), not `gray-*` or `primary-*`. Brand icons live in
   `src/components/BrandIcons.tsx` (Lucide deprecated its brand
   icons; do not re-import them from `lucide-react`).
 - i18n: UI dictionaries are build-time JSON modules

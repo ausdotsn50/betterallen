@@ -1,6 +1,7 @@
 export interface PageScripts {
   path: string;
   scripts: string[];
+  inlineBytes?: number;
 }
 
 export interface PageJsSummary {
@@ -18,12 +19,16 @@ export interface JsBudgetSummary {
 
 export interface JsBudgets {
   maxPageBytes: number;
+  /** Per-page caps that replace `maxPageBytes`, by built file path. */
+  pageOverrides?: Record<string, number>;
   maxTotalBytes: number;
 }
 
-export const DEFAULT_BUDGETS: JsBudgets;
+export const DEFAULT_BUDGETS: Required<JsBudgets>;
 
 export function scriptSrcsFromHtml(html: string): string[];
+
+export function inlineScriptBytes(html: string): number;
 
 export function summarizePages(
   pages: PageScripts[],
