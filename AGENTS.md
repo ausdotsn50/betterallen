@@ -103,6 +103,12 @@ hotline`. Required identity fields per kind (e.g. official
   `src/layouts/PageLayout.astro` (`width="wide"` for lists,
   `"narrow"` for text) or `GovernmentLayout.astro`. Do not set a
   page width, banner, or vertical spacing in the page itself.
+  Only a Service Document sets `banner={false}`: it shows its own
+  left-aligned title, beside the "At a Glance" box.
+- Service Document pages: `src/lib/service-page.ts` moves the facts
+  and contact lines to the "At a Glance" box, and puts the
+  requirements above the steps. It finds them by their Markdown
+  headings and labels, so keep the names in `CONTENT-GUIDE.md`.
 - Components: `@bettergov/kapwa` first, shadcn copied source second
   (`src/components/ui/`: badge, breadcrumb, carousel), custom
   `.astro` components last. Import the Card from

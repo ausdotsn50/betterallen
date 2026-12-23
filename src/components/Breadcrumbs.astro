@@ -12,10 +12,15 @@ import { breadcrumbsFor } from '../lib/breadcrumbs';
 import { getContent } from '../lib/content-data';
 import { localePath, normalizeLocale } from '../lib/i18n';
 
-const { class: className } = Astro.props as { class?: string };
+const { class: className, current = true } = Astro.props as {
+  class?: string;
+  /** `false` leaves out the page itself, when its title is just below. */
+  current?: boolean;
+};
 
 const locale = normalizeLocale(Astro.currentLocale);
-const items = breadcrumbsFor(await getContent(), Astro.url.pathname, locale);
+const trail = breadcrumbsFor(await getContent(), Astro.url.pathname, locale);
+const items = current ? trail : trail.slice(0, -1);
 ---
 
 <Breadcrumb>

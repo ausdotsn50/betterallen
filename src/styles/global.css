@@ -296,25 +296,170 @@
   margin-block: --spacing(8);
 }
 
-/* Checklists in Service Documents. The Markdown output has these
- * classes, not `src/`: a checkbox takes the place of the bullet. */
-.prose .contains-task-list {
+/* Service Document pages (src/lib/service-page.ts makes this markup,
+ * so the classes are not on elements in `src/`). */
+/* "On This Page" links stop below the sticky site header: 3.5rem when
+ * its bars are collapsed, 8.25rem when they stay open (no JavaScript). */
+html:has(.service-summary) {
+  --below-header: --spacing(20);
+  scroll-padding-top: var(--below-header);
+}
+@media (scripting: none) {
+  html:has(.service-summary) {
+    --below-header: --spacing(39);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.service-summary) {
+    scroll-behavior: smooth;
+  }
+}
+/* The box stays in view beside the text. One that is taller than the
+ * window scrolls inside. */
+@media (min-width: 64rem) and (min-height: 40rem) {
+  .service-summary {
+    position: sticky;
+    top: var(--below-header);
+    max-height: calc(100vh - var(--below-header) - --spacing(6));
+    overflow-y: auto;
+  }
+}
+.service-facts > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  column-gap: --spacing(4);
+  padding-block: --spacing(3);
+  border-top: 1px solid var(--color-kapwa-border-weak);
+}
+.service-facts > div:first-child {
+  border-top: 0;
+}
+.service-facts dt {
+  font-size: var(--text-sm);
+  line-height: --spacing(6);
+  color: var(--color-kapwa-text-support);
+}
+.service-facts dd {
+  line-height: --spacing(6);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.service-facts dd .font-normal,
+.service-facts dd.font-normal {
+  font-weight: 400;
+}
+
+.service-body {
+  line-height: 1.6;
+}
+/* The rules fill the column, but a line of text stays easy to read. */
+.service-body :is(p, label, ul:not(.contains-task-list)) {
+  max-width: 42rem;
+}
+.service-body li {
+  margin-block: 0.35em;
+}
+.service-body p:has(+ ul) {
+  margin-bottom: 0.5em;
+}
+.service-body ul {
+  margin-block: 0.5em;
+}
+.service-body > :first-child {
+  margin-top: 0;
+}
+.service-body > :last-child {
+  margin-bottom: 0;
+}
+.service-body :is(h3, h4) {
+  margin-block: 1.75em 0.5em;
+  font-size: 1.125em;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.service-body .contains-task-list {
   list-style: none;
   padding-inline-start: 0;
 }
-
-.prose .task-list-item {
-  position: relative;
-  padding-inline-start: --spacing(7);
+.service-body .task-list-item {
+  margin-block: 0;
+  padding: --spacing(3) 0;
+  border-top: 1px solid var(--color-kapwa-border-weak);
+}
+.service-body .task-list-item:last-child {
+  border-bottom: 1px solid var(--color-kapwa-border-weak);
+}
+.service-body .task-list-item > p {
+  margin-block: 0;
+}
+.service-body .task-list-item label {
+  display: flex;
+  gap: --spacing(3);
+  line-height: 1.5;
+  cursor: pointer;
+}
+.service-body .task-list-item input {
+  flex: none;
+  width: --spacing(5);
+  height: --spacing(5);
+  margin-top: calc((1.5em - --spacing(5)) / 2);
+  accent-color: var(--color-kapwa-brand-600);
+}
+.service-body .task-list-item small {
+  display: block;
+  font-size: 1rem;
+  color: var(--color-kapwa-text-support);
+}
+.service-body .task-list-item > ul {
+  margin-block: --spacing(1) 0;
+  padding-inline-start: --spacing(13);
 }
 
-.prose .task-list-item > input:first-child,
-.prose .task-list-item > p:first-child > input:first-child {
+.service-body .service-steps {
+  list-style: none;
+  padding-inline-start: 0;
+  counter-reset: step;
+}
+.service-body .service-steps > li {
+  position: relative;
+  margin-block: 0;
+  padding: 0 0 --spacing(7) --spacing(13);
+  counter-increment: step;
+}
+.service-body .service-steps > li:last-child {
+  padding-bottom: 0;
+}
+.service-body .service-steps > li::before {
+  content: counter(step);
   position: absolute;
-  inset-inline-start: 0;
-  top: 0.4em;
-  width: 1em;
-  height: 1em;
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  width: --spacing(9);
+  height: --spacing(9);
+  border-radius: 50%;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-kapwa-text-inverse);
+  background: var(--color-kapwa-brand-600);
+}
+.service-body .service-steps > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset: --spacing(11) auto --spacing(2) --spacing(4.5);
+  border-inline-start: 1px solid var(--color-kapwa-border-strong);
+}
+.service-body .service-steps > li > :is(h3, h4) {
+  margin-block: 0 0.25em;
+  padding-top: --spacing(1);
+  font-size: 1em;
+}
+.service-body .service-steps > li > ul {
+  padding-inline-start: --spacing(5);
+}
+.service-body .service-steps > li > :last-child {
+  margin-bottom: 0;
 }
 
 /* The page behind an open modal dialog. */

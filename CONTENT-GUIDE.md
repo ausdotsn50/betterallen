@@ -85,23 +85,51 @@ Template:
 
 One or two plain sentences: what this is and who it is for.
 
+## What You Need to Know
+
+| Information                   | Details |
+| ----------------------------- | ------- |
+| **Office**                    | …       |
+| **Who May Avail**             | …       |
+| **Estimated Processing Time** | …       |
+| **Fees**                      | …       |
+
 ## Requirements
 
-- [ ] Document 1
+### Documents Needed
+
+- [ ] Barangay Clearance — _Barangay Hall_
 - [ ] Document 2
+
+### Eligibility
+
+- Who qualifies.
 
 ## How to Apply
 
-1. First step.
-2. Second step.
+### Step 1: Submit the form
 
-## Fees and Processing Time
+- Details of the step.
 
-| Item | Details |
-| ---- | ------- |
-| Fee  | …       |
-| Time | …       |
+## Contact Information
+
+- **Office**: …
+- **Address**: [Kinabranan I, Allen, Northern Samar](https://maps.app.goo.gl/…)
+- **Contact Number**: 0917-000-0000
+- **Hours**: Monday to Friday, 8:00 AM to 5:00 PM
+
+> One remark that every reader must see.
 ```
+
+Keep these headings and labels, because the page uses them:
+
+- The table and the contact lines go to the "At a Glance" box. An
+  11-digit mobile number also gets a "Call" button.
+- "Eligibility" goes below "Who Can Apply".
+- "Requirements" shows above the steps. The text in italics after a
+  dash shows as the source of the document.
+- "Step 1:" headings become a numbered list.
+- The remark at the end (`>`) shows first, as "Good to know".
 
 ## Places (Tourism)
 

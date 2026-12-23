@@ -38,7 +38,7 @@ function BreadcrumbLink({ className, ...props }: React.ComponentProps<'a'>) {
   return (
     <a
       data-slot="breadcrumb-link"
-      className={cn('hover:underline', className)}
+      className={cn('py-1 hover:underline', className)}
       {...props}
     />
   );

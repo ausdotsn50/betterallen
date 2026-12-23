@@ -84,7 +84,7 @@ test('fil subroutes keep English content with Filipino chrome', async ({
   await page.goto('/fil/services/business/secure-a-business-permit');
   await expect(
     page.getByRole('heading', {
-      name: 'Secure a Business Permit — Municipality of Allen',
+      name: 'Secure a Business Permit',
       exact: true,
     })
   ).toBeVisible();

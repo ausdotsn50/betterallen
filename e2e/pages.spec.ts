@@ -278,8 +278,7 @@ test('raw HTML SEO from content for each route type', async ({ request }) => {
   });
 
   await expectSeo(request, '/services/business/secure-a-business-permit', {
-    title:
-      'Secure a Business Permit — Municipality of Allen | Municipality of Allen',
+    title: 'Secure a Business Permit | Municipality of Allen',
     description:
       "All business owners are required to secure a Business or Mayor's Permit before starting operations in Allen. Use the prescribed Unified Application Form and complete all requirements before the permit is issued.",
   });
@@ -325,7 +324,7 @@ test('service category lists its documents; document renders markdown body', asy
   await page.goto('/services/business/secure-a-business-permit');
   await expect(
     page.getByRole('heading', {
-      name: 'Secure a Business Permit — Municipality of Allen',
+      name: 'Secure a Business Permit',
       exact: true,
     })
   ).toBeVisible();
@@ -336,7 +335,16 @@ test('service category lists its documents; document renders markdown body', asy
   const html = await (
     await request.get('/services/business/secure-a-business-permit')
   ).text();
-  expect(html).toContain('<table');
+  // The facts of the first table are in the summary box.
+  expect(html).toMatch(/<dt>Processing time<\/dt>\s*<dd>2 days/);
+  expect(html).not.toContain('<table');
+
+  const withFees = await (
+    await request.get(
+      '/services/civil-registry/get-a-certified-photocopy-or-certification-of-registration-documents'
+    )
+  ).text();
+  expect(withFees).toContain('<table');
 });
 
 test('tourism index and category list places; place detail renders fully', async ({

@@ -1,24 +1,274 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { Card } from '../../../components/Card';
+import LinkButton from '../../../components/LinkButton.astro';
+import LinkCard from '../../../components/LinkCard.astro';
+import SectionHeader from '../../../components/SectionHeader.astro';
 import PageLayout from '../../../layouts/PageLayout.astro';
 import { getContent, serviceDocumentHtml } from '../../../lib/content-data';
-import { serviceDocumentPaths } from '../../../lib/routes';
+import { localePath } from '../../../lib/i18n';
+import { serviceDocumentPaths, serviceDocumentUrl } from '../../../lib/routes';
+import {
+  arrangeServicePage,
+  relatedDocuments,
+} from '../../../lib/service-page';
+import { withoutMunicipality } from '../../../lib/stringUtils';
 
 export const getStaticPaths = (async () =>
   serviceDocumentPaths(await getContent())
 ) satisfies GetStaticPaths;
 
 const { doc } = Astro.props;
+const content = await getContent();
+const lp = (path: string) => localePath(Astro.currentLocale, path);
+const category = content.categories.find(
+  c => c.section === 'services' && c.slug === doc.categorySlug
+)!;
+const related = relatedDocuments(
+  doc,
+  content.serviceDocuments.filter(d => d.categorySlug === doc.categorySlug)
+);
+const page = arrangeServicePage(await serviceDocumentHtml(doc.file));
+const title = withoutMunicipality(doc.title);
+const noContact = !page.phone && !page.email && !page.facebook;
+const allServices = {
+  href: lp(`/services/${category.slug}`),
+  label: 'View all',
+  ariaLabel: `All services in ${category.name}`,
+};
+const link =
+  'text-(--color-kapwa-text-link) underline underline-offset-4 hover:text-(--color-kapwa-text-link-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus)';
+const heading = 'text-2xl leading-tight font-bold text-balance';
 ---
 
 <PageLayout
-  title={doc.title}
+  title={title}
   description={doc.description}
   keywords={`${doc.slug}, government services, public services, local government`}
-  width="narrow"
+  banner={false}
 >
-  <div
-    class="prose max-w-none wrap-break-word [&>:first-child]:mt-0"
-    set:html={await serviceDocumentHtml(doc.file)}
-  />
+  <Breadcrumbs class="mb-6 text-muted-foreground" current={false} />
+  {/* Service text is English, also on the Filipino twin of the page. */}
+  <div lang="en">
+    <div class="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-x-16">
+      <header>
+        <h1 class="kapwa-heading-md sm:kapwa-heading-lg text-balance">
+          {title}
+        </h1>
+        <p class="mt-3 max-w-2xl text-pretty text-(--color-kapwa-text-support) sm:text-lg">
+          {doc.description}
+        </p>
+      </header>
+
+      <aside
+        aria-label="Service summary"
+        class="lg:col-start-2 lg:row-span-2 lg:row-start-1"
+      >
+        <Card className="service-summary border-t-4 border-t-(--color-kapwa-border-brand) p-5">
+          <h2 class="text-lg font-bold">At a Glance</h2>
+          <dl class="service-facts mt-2">
+            {
+              page.facts.map(fact => (
+                <div>
+                  <dt>{fact.label}</dt>
+                  <dd set:html={fact.html} />
+                </div>
+              ))
+            }
+            {
+              (page.office || page.desk) && (
+                <div>
+                  <dt>Where to go</dt>
+                  <dd>
+                    {page.office && <span set:html={page.office} />}
+                    {page.desk && (
+                      <span class="block font-normal" set:html={page.desk} />
+                    )}
+                    {page.address && (
+                      <span class="block font-normal">{page.address.html}</span>
+                    )}
+                  </dd>
+                </div>
+              )
+            }
+            {
+              page.hours && (
+                <div>
+                  <dt>Hours</dt>
+                  <dd set:html={page.hours} />
+                </div>
+              )
+            }
+            {
+              page.phone && (
+                <div>
+                  <dt>Phone</dt>
+                  <dd>{page.phone.text}</dd>
+                </div>
+              )
+            }
+            {
+              page.email && (
+                <div>
+                  <dt>Email</dt>
+                  <dd>
+                    <a href={`mailto:${page.email}`} class={link}>
+                      {page.email}
+                    </a>
+                  </dd>
+                </div>
+              )
+            }
+            {
+              page.facebook && (
+                <div>
+                  <dt>Facebook</dt>
+                  <dd>
+                    <a href={page.facebook} class={link}>
+                      Office page
+                    </a>
+                  </dd>
+                </div>
+              )
+            }
+            {
+              noContact && (
+                <div>
+                  <dt>Phone</dt>
+                  <dd class="font-normal">Not listed yet</dd>
+                </div>
+              )
+            }
+          </dl>
+          {
+            (page.phone?.href || page.address?.mapUrl) && (
+              <div class="mt-4 flex gap-3">
+                {page.phone?.href && (
+                  <LinkButton href={page.phone.href} class="h-11 flex-1 px-2 whitespace-nowrap">
+                    Call
+                  </LinkButton>
+                )}
+                {page.address?.mapUrl && (
+                  <LinkButton
+                    href={page.address.mapUrl}
+                    variant={page.phone?.href ? 'outline' : 'primary'}
+                    class="h-11 flex-1 px-2 whitespace-nowrap"
+                  >
+                    Open in Maps
+                  </LinkButton>
+                )}
+              </div>
+            )
+          }
+        </Card>
+      </aside>
+
+      <div class="min-w-0 space-y-10 md:space-y-12 lg:col-start-1 lg:row-start-2">
+        {
+          page.sections.length > 1 && (
+            <nav
+              aria-labelledby="on-this-page"
+              class="flex flex-wrap items-baseline gap-x-6 border-b border-(--color-kapwa-border-weak) pb-3"
+            >
+              <h2 id="on-this-page" class="text-sm font-bold max-sm:w-full">
+                On This Page
+              </h2>
+              <ul class="flex flex-wrap gap-x-6">
+                {page.sections.map(item => (
+                  <li>
+                    <a
+                      href={`#${item.id}`}
+                      class:list={[link, 'inline-block py-2 text-sm']}
+                    >
+                      {item.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+        {
+          page.note && (
+            <div class="rounded-r-lg border-l-4 border-(--color-kapwa-border-brand) bg-(--color-kapwa-bg-brand-weak) px-5 py-4">
+              <p class="font-bold">Good to know</p>
+              <div class="mt-1" set:html={page.note} />
+            </div>
+          )
+        }
+        {
+          page.sections.map(section => (
+            <section aria-labelledby={section.id}>
+              <h2 id={section.id} class={heading}>
+                {section.title}
+              </h2>
+              <div
+                class="prose sm:prose-lg service-body mt-4 max-w-none wrap-break-word"
+                set:html={section.html.replace(
+                  /href="(\/services\/[^"]+)"/g,
+                  (_, path: string) => `href="${lp(path)}"`
+                )}
+              />
+            </section>
+          ))
+        }
+      </div>
+    </div>
+
+    {
+      related.length > 0 && (
+        <section
+          aria-labelledby="more-services"
+          class="mt-12 border-t border-(--color-kapwa-border-weak) pt-10 md:mt-16"
+        >
+          <SectionHeader
+            title={`More in ${category.name}`}
+            titleId="more-services"
+            action={allServices}
+          />
+          <div
+            class:list={[
+              'grid gap-4 sm:grid-cols-2 lg:gap-6',
+              related.length > 2 && 'lg:grid-cols-3',
+            ]}
+          >
+            {related.map(other => (
+              <LinkCard
+                href={lp(serviceDocumentUrl(other.categorySlug, other.slug))}
+                title={withoutMunicipality(other.title)}
+                description={other.description}
+                headingLevel="h3"
+                clamp
+              />
+            ))}
+          </div>
+          <div class="mt-6 text-center sm:hidden">
+            <LinkButton
+              href={allServices.href}
+              variant="outline"
+              aria-label={allServices.ariaLabel}
+            >
+              {allServices.label}
+            </LinkButton>
+          </div>
+        </section>
+      )
+    }
+
+    <footer class="mt-10 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-(--color-kapwa-border-weak) pt-5 text-(--color-kapwa-text-support)">
+      <p>
+        <a href={lp('/contact')} class={link}>
+          Report a problem with this page
+        </a>
+      </p>
+      {
+        page.transaction.length > 0 && (
+          <p class="text-sm">
+            Transaction type: {page.transaction.join(', ')}
+          </p>
+        )
+      }
+    </footer>
+  </div>
 </PageLayout>

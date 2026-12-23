@@ -51,11 +51,16 @@ All business owners are required to secure a Business or Mayor's Permit before s
 - [ ] Locational Clearance — _Municipal Planning and Development Office_
 - [ ] Fire Safety Inspection Certificate for Occupancy — _Bureau of Fire Protection_
 - [ ] Occupancy Permit — _Building Official_
+  - [How to get an occupancy permit](/services/infrastructure-public-works/get-an-electrical-and-building-permit-or-occupancy-permit)
 - [ ] Sanitary Permit or Sanitary Clearance — _Municipal Health Office_
+  - [How to get a sanitary permit](/services/health-services/secure-a-sanitary-permit-and-health-card)
 - [ ] Barangay Clearance — _Barangay Hall_
 - [ ] Real Property Clearance — _Municipal Treasurer's Office_
 - [ ] ECC or CNC Registration — _DENR_
 - [ ] Municipal Solid Waste Compliance Certificate — _MENRO_
+
+### Only for Some Businesses
+
 - [ ] Anti-Fencing Certificate _(for junkshops only)_ — _Philippine National Police_
 - [ ] Certificate of Tax Exemption _(for hospitals, schools, gasoline stations, non-profits, cooperatives, dental clinics)_
 - [ ] Other clearances, authorizations, or permits from national agencies as required by the line of business

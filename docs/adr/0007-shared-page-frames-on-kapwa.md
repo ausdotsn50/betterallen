@@ -6,7 +6,8 @@ status: accepted
 
 Kapwa gives us components, colors, spacing, and type presets, but no page layout. ADR-0003 decides which library a component comes from. This record decides how pages are composed, when a kapwa component counts as an equivalent, and how much JavaScript a page can ship.
 
-- Every page uses one of two frames in `src/layouts/PageLayout.astro`. The `wide` frame is for lists, government pages, About, and Contact. The `narrow` frame is for text, such as a Service Document or a Place. The home, tourism, and 404 pages keep their own top area, but use the same widths and spacing.
+- Every page uses one of two frames in `src/layouts/PageLayout.astro`. The `wide` frame is for lists, Service Documents, government pages, About, and Contact. The `narrow` frame is for text, such as a Place. The home, tourism, and 404 pages keep their own top area, but use the same widths and spacing.
+- The banner is blue and centered on the Services list and the Category pages, as on the other `wide` pages. A Service Document has no banner: its breadcrumbs and title are on the plain page, at the left edge of the text, and the summary box starts beside the title. It has a text column, with lines of at most 42rem (about 80 characters), and a summary box. The box stays in view beside the text on a wide screen, and is above the text on a phone. The links to related services fill the page width below both. `src/lib/service-page.ts` arranges the content, and the Markdown files keep their order.
 - `SectionHeader.astro` is the title of a section with a short text or a link to the full list. The link is on the title row, at the right. On a phone, it is centered below the content instead.
 - Pages use kapwa color names and type presets, not numbered grays or sizes of their own.
 - A kapwa component is an equivalent only if it does the same job without the loss of links, content, accessibility, or phone-size images.
