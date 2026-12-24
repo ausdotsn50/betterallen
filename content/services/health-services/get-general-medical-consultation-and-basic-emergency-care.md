@@ -9,7 +9,7 @@ The Rural Health Unit (RHU) in Allen provides outpatient consultations for child
 | Information               | Details                                                                                        |
 | ------------------------- | ---------------------------------------------------------------------------------------------- |
 | Office                    | Rural Health Unit                                                                              |
-| Who can apply             | All                                                                                            |
+| Who can apply             | Open to everyone                                                                               |
 | Schedule                  | Monday to Friday, 8:00 AM to 5:00 PM                                                           |
 | Service type              | Government to Citizen                                                                          |
 | Estimated processing time | Around 44 minutes per client (excluding queue time)                                            |

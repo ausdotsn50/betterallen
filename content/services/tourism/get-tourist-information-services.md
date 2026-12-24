@@ -11,7 +11,7 @@ The Municipal Tourism Office (MTO) provides tourism-related information and assi
 | **Office**                    | Municipal Tourism Office (MTO) |
 | **Classification**            | Simple Transaction             |
 | **Type of Transaction**       | Government to Citizen          |
-| **Who May Avail**             | All                            |
+| **Who May Avail**             | Open to everyone               |
 | **Estimated Processing Time** | 15 minutes (walk-in)           |
 | **Fees**                      | None                           |
 

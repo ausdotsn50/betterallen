@@ -9,7 +9,7 @@ The Allen RHU Dental Clinic provides **assessment**, **tooth extraction**, **fil
 | Information               | Details                                                               |
 | ------------------------- | --------------------------------------------------------------------- |
 | Office                    | Rural Health Unit Dental Clinic                                       |
-| Who can apply             | All                                                                   |
+| Who can apply             | Open to everyone                                                      |
 | Schedule                  | Every Wednesday, 8:00 AM to 5:00 PM (subject to dentist availability) |
 | Service type              | Government to Citizen                                                 |
 | Estimated processing time | Around 25 minutes per client (excluding queue time)                   |

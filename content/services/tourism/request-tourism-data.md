@@ -11,7 +11,7 @@ The Municipal Tourism Office (MTO) processes requests for tourism-related data a
 | **Office**                    | Municipal Tourism Office (MTO)                      |
 | **Classification**            | Simple Transaction                                  |
 | **Type of Transaction**       | Government to Citizen                               |
-| **Who May Avail**             | All                                                 |
+| **Who May Avail**             | Open to everyone                                    |
 | **Estimated Processing Time** | 20 minutes (if data is available in the MTO system) |
 | **Fees**                      | None                                                |
 
