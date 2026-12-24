@@ -1,0 +1,41 @@
+name: Report a website problem
+description: Tell us about wrong, missing, or broken information on BetterAllen.
+title: 'Website problem: '
+labels: ['needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your help. You can write in English, Filipino, or Waray.
+        This report is public, so do not include private details such as your phone number or ID number.
+  # The website fills in this field. Keep the id the same as in src/lib/report.ts.
+  - type: input
+    id: page
+    attributes:
+      label: Page address
+      description: The page that has the problem. Leave this empty if it is about the whole website.
+      placeholder: https://betterallen.org/services/...
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - Wrong or old information
+        - Missing information
+        - Something does not work
+        - Suggestion
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is wrong, or what do you suggest?
+      placeholder: 'Example: The fee on this page is 100 pesos, but the office charged 150 pesos.'
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: How do you know the correct information?
+      description: Optional. For example, a link, a photo of a notice, or the office that you visited.

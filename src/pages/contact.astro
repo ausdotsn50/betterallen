@@ -1,6 +1,5 @@
 ---
-import { Calendar, Clock, Coffee } from 'lucide-react';
-import { GithubIcon } from '../components/BrandIcons';
+import { Calendar, Clock, Coffee, MessageSquareWarning } from 'lucide-react';
 import { Card, CardContent } from '../components/Card';
 import HotlineGrid from '../components/HotlineGrid.astro';
 import IconTile from '../components/IconTile.astro';
@@ -8,6 +7,7 @@ import LinkCard from '../components/LinkCard.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 import { getContent } from '../lib/content-data';
+import { githubIssueUrl, reportProblemUrl } from '../lib/report';
 import { governmentListing } from '../lib/routes';
 
 const content = await getContent();
@@ -66,17 +66,32 @@ const officeHours = [
       <SectionHeader
         title="Report or Suggest Changes"
         titleId="report"
-        description="If you notice any problems, incorrect details, suggestions, or new data to add to the website, please let me know on GitHub."
+        description="If you notice any problems, incorrect details, suggestions, or new data to add to the website, please let us know."
         class="mb-0!"
       />
-      <LinkCard
-        href="https://github.com/xandreiAThome/betterallen"
-        title="Open a GitHub Issue"
-        description="Use the repository to report website issues or suggest a change."
-        headingLevel="h3"
-      >
-        <GithubIcon slot="icon" />
-      </LinkCard>
+      <div>
+        {/* The card fills its parent, so the text below needs its own space. */}
+        <div>
+          <LinkCard
+            href={reportProblemUrl()}
+            title="Report a Website Problem"
+            description="Fill in a short form to report a problem or suggest a change. You do not need an account."
+            headingLevel="h3"
+          >
+            <MessageSquareWarning slot="icon" />
+          </LinkCard>
+        </div>
+        <p class="kapwa-body-sm-default mt-3 text-(--color-kapwa-text-support)">
+          Do you have a GitHub account? You can also{' '}
+          <a
+            href={githubIssueUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-(--color-kapwa-text-link) underline underline-offset-4 hover:text-(--color-kapwa-text-link-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus)"
+            >report on GitHub</a
+          >.
+        </p>
+      </div>
     </section>
   </div>
 </PageLayout>
