@@ -132,6 +132,10 @@
     "play": "Play hotline rotation",
     "closePanel": "Close hotlines"
   },
+  "report": {
+    "page": "Report a problem with this page",
+    "github": "Report on GitHub"
+  },
   "tourismHero": {
     "pausePhotos": "Pause photos",
     "playPhotos": "Play photos"

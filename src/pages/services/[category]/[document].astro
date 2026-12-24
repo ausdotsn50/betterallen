@@ -4,11 +4,11 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { Card } from '../../../components/Card';
 import LinkButton from '../../../components/LinkButton.astro';
 import LinkCard from '../../../components/LinkCard.astro';
+import ReportLinks from '../../../components/ReportLinks.astro';
 import SectionHeader from '../../../components/SectionHeader.astro';
 import PageLayout from '../../../layouts/PageLayout.astro';
 import { getContent, serviceDocumentHtml } from '../../../lib/content-data';
 import { localePath } from '../../../lib/i18n';
-import { githubIssueUrl, reportProblemUrl } from '../../../lib/report';
 import { serviceDocumentPaths, serviceDocumentUrl } from '../../../lib/routes';
 import {
   arrangeServicePage,
@@ -32,7 +32,6 @@ const related = relatedDocuments(
 );
 const page = arrangeServicePage(await serviceDocumentHtml(doc.file));
 const title = withoutMunicipality(doc.title);
-const path = lp(serviceDocumentUrl(doc.categorySlug, doc.slug));
 const noContact = !page.phone && !page.email && !page.facebook;
 const allServices = {
   href: lp(`/services/${category.slug}`),
@@ -257,33 +256,12 @@ const heading = 'text-2xl leading-tight font-bold text-balance';
         </section>
       )
     }
-
-    <footer class="mt-10 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-t border-(--color-kapwa-border-weak) pt-5 text-(--color-kapwa-text-support)">
-      <p class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
-        <a
-          href={reportProblemUrl(path)}
-          target="_blank"
-          rel="noopener noreferrer"
-          class={link}
-        >
-          Report a problem with this page
-        </a>
-        <a
-          href={githubIssueUrl({ title, path })}
-          target="_blank"
-          rel="noopener noreferrer"
-          class={link}
-        >
-          Report on GitHub
-        </a>
-      </p>
-      {
-        page.transaction.length > 0 && (
-          <p class="text-sm">
-            Transaction type: {page.transaction.join(', ')}
-          </p>
-        )
-      }
-    </footer>
   </div>
+  <ReportLinks title={title}>
+    {
+      page.transaction.length > 0 && (
+        <p lang="en">Transaction type: {page.transaction.join(', ')}</p>
+      )
+    }
+  </ReportLinks>
 </PageLayout>

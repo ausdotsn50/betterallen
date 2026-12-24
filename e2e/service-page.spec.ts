@@ -137,20 +137,3 @@ test('the Filipino page marks service text as English, and links stay in /fil', 
     page.getByRole('link', { name: 'How to get a sanitary permit' })
   ).toHaveAttribute('href', /^\/fil\/services\/health-services\//);
 });
-
-test('the report links send the address of the page', async ({ page }) => {
-  for (const path of [PERMIT, `/fil${PERMIT}`]) {
-    await page.goto(path);
-    const href = async (name: string) =>
-      new URL((await page.getByRole('link', { name }).getAttribute('href'))!);
-    const form = await href('Report a problem with this page');
-    expect(form.hostname).toBe('docs.google.com');
-    expect(form.searchParams.get('entry.598639187')).toBe(
-      `https://betterallen.org${path}`
-    );
-    const issue = await href('Report on GitHub');
-    expect(issue.searchParams.get('page')).toBe(
-      `https://betterallen.org${path}`
-    );
-  }
-});

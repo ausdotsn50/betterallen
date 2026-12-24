@@ -12,14 +12,14 @@ import {
 } from './i18n';
 
 describe('locale dictionaries (T7, #33)', () => {
-  it('ships en and fil with identical 98 leaf keys', () => {
+  it('ships en and fil with identical 100 leaf keys', () => {
     expect(LOCALES).toEqual(['en', 'fil']);
     expect(DEFAULT_LOCALE).toBe('en');
 
     const enKeys = flattenKeys(getDictionary('en'));
     const filKeys = flattenKeys(getDictionary('fil'));
 
-    expect(enKeys).toHaveLength(98);
+    expect(enKeys).toHaveLength(100);
     expect([...filKeys].sort()).toEqual([...enKeys].sort());
   });
 

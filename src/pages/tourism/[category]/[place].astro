@@ -6,6 +6,7 @@ import { FacebookIcon } from '../../../components/BrandIcons';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import LinkButton from '../../../components/LinkButton.astro';
 import PlaceCard from '../../../components/PlaceCard.astro';
+import ReportLinks from '../../../components/ReportLinks.astro';
 import SectionHeader from '../../../components/SectionHeader.astro';
 import PageLayout from '../../../layouts/PageLayout.astro';
 import { breadcrumbsFor } from '../../../lib/breadcrumbs';
@@ -220,4 +221,5 @@ const jsonLd = placeJsonLd(place, {
       )
     }
   </div>
+  <ReportLinks title={place.name} />
 </PageLayout>

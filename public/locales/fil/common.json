@@ -132,6 +132,10 @@
     "play": "Paikutin ang mga hotline",
     "closePanel": "Isara ang mga hotline"
   },
+  "report": {
+    "page": "Mag-ulat ng problema sa pahinang ito",
+    "github": "Mag-ulat sa GitHub"
+  },
   "tourismHero": {
     "pausePhotos": "Ihinto ang mga larawan",
     "playPhotos": "Paandarin ang mga larawan"

@@ -1,7 +1,7 @@
 /**
  * Build-time UI locale dictionaries (T7, #33).
  *
- * The existing `public/locales/{en,fil}/common.json` files (98 leaf
+ * The existing `public/locales/{en,fil}/common.json` files (100 leaf
  * keys each, identical key sets) are imported here as build-time
  * modules — no runtime fetch, no i18next. Content (categories,
  * documents, places, listings) stays English-only; only chrome
@@ -100,6 +100,7 @@ export interface LocaleDictionary {
     play: string;
     closePanel: string;
   };
+  report: { page: string; github: string };
   tourismHero: { pausePhotos: string; playPhotos: string };
   joinUs: Record<string, string>;
 }
