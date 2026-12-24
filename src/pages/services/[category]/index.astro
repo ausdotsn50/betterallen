@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import LinkCard from '../../../components/LinkCard.astro';
 import PageLayout from '../../../layouts/PageLayout.astro';
-import { getContent } from '../../../lib/content-data';
+import { getContent, getUiStrings } from '../../../lib/content-data';
 import { localePath } from '../../../lib/i18n';
 import { serviceCategoryPaths, serviceDocumentUrl } from '../../../lib/routes';
 import { withoutMunicipality } from '../../../lib/stringUtils';
@@ -12,6 +12,7 @@ export const getStaticPaths = (async () =>
 ) satisfies GetStaticPaths;
 
 const { category, documents } = Astro.props;
+const ui = await getUiStrings(Astro.currentLocale);
 const lp = (path: string) => localePath(Astro.currentLocale, path);
 ---
 
@@ -23,7 +24,7 @@ const lp = (path: string) => localePath(Astro.currentLocale, path);
 >
   <div
     class:list={[
-      'grid grid-cols-1 gap-6 sm:grid-cols-2',
+      'grid auto-rows-fr grid-cols-1 gap-6 sm:grid-cols-2',
       // Two cards fill the row; three columns leave a gap.
       documents.length > 2 && 'lg:grid-cols-3',
     ]}
@@ -35,6 +36,7 @@ const lp = (path: string) => localePath(Astro.currentLocale, path);
           title={withoutMunicipality(doc.title)}
           description={doc.description}
           clamp
+          label={doc.onlineApplication ? ui.onlineApplication.apply : undefined}
         />
       ))
     }

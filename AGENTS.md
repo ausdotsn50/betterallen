@@ -19,6 +19,7 @@ npm test             # Vitest unit tests (content layer, routes, SEO)
 npm run test:e2e     # Playwright against the built site
 npm run budget:js    # per-page/total JS budget over dist/
 npm run parity:urls  # regenerate docs/url-parity-report.md (needs build)
+npm run check:elgu   # compare Allen's eLGU site with src/config/elgu.ts
 npm run format       # Prettier --write
 npm run format:check # Prettier --check
 ```
@@ -113,6 +114,11 @@ hotline`. Required identity fields per kind (e.g. official
   and contact lines to the "At a Glance" box, and puts the
   requirements above the steps. It finds them by their Markdown
   headings and labels, so keep the names in `CONTENT-GUIDE.md`.
+- Online Applications: an "Apply Online" row in a Service Document adds
+  the online steps (`OnlineSteps.astro`) below the walk-in steps, and
+  the list label. The eLGU address and expected services
+  are in `src/config/elgu.ts`. `.github/workflows/elgu-check.yml` compares
+  them with the site each week and opens an issue, outside of CI.
 - Components: `@bettergov/kapwa` first, shadcn copied source second
   (`src/components/ui/`: badge, breadcrumb, carousel), custom
   `.astro` components last. Import the Card from

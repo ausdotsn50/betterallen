@@ -2,6 +2,7 @@
 import { Card, CardContent } from './Card';
 import ContentIcon from './ContentIcon';
 import IconTile from './IconTile.astro';
+import { Badge } from './ui/badge';
 
 // A whole kapwa Card that links to a page, such as a Category or a
 // Service Document. An external `href` opens in a new tab.
@@ -14,6 +15,7 @@ const {
   cardClass = '',
   headingLevel = 'h2',
   clamp = false,
+  label,
 } = Astro.props as {
   href: string;
   title: string;
@@ -24,8 +26,13 @@ const {
   iconClass?: string;
   cardClass?: string;
   headingLevel?: 'h2' | 'h3';
-  /** Show at most three lines, when the next page has the full text. */
+  /**
+   * Cut the text to fill cards of one height, when the next page has the
+   * full text. The title and the description share the lines.
+   */
   clamp?: boolean;
+  /** A short label below the text, in the language of the page. */
+  label?: string;
 };
 const Heading = headingLevel;
 const external = /^https?:/.test(href);
@@ -48,15 +55,20 @@ const hasIcon = icon || Astro.slots.has('icon');
         )
       }
       <div class="min-w-0">
-        <Heading class="kapwa-label-lg text-pretty">{title}</Heading>
-        <p
-          class:list={[
-            'kapwa-body-sm-default mt-1 text-(--color-kapwa-text-support)',
-            clamp && 'line-clamp-3',
-          ]}
-        >
-          {description}
-        </p>
+        {/* The label takes the space of two lines. */}
+        <div class:list={[clamp && (label ? 'line-clamp-4' : 'line-clamp-6')]}>
+          <Heading class="kapwa-label-lg text-pretty">{title}</Heading>
+          <p class="kapwa-body-sm-default mt-1 text-(--color-kapwa-text-support)">
+            {description}
+          </p>
+        </div>
+        {
+          label && (
+            <Badge className="mt-4" lang={Astro.currentLocale}>
+              {label}
+            </Badge>
+          )
+        }
       </div>
     </CardContent>
   </Card>

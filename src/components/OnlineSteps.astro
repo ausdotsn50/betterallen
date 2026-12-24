@@ -1,0 +1,81 @@
+---
+import { elgu } from '../config/elgu';
+import type { ServicePage } from '../lib/service-page';
+import LinkButton from './LinkButton.astro';
+
+// How to send an Online Application, below the walk-in steps of a
+// Service Document. The steps stop at the login, because only a
+// resident with an account sees the rest of the eLGU site.
+const { page, apply } = Astro.props as {
+  page: ServicePage;
+  /** Text of the button, in the language of the page. */
+  apply: string;
+};
+const { online = {}, phone, email, facebook } = page;
+// A contact that works from home, so nobody travels only to ask. An
+// office without one has no such step.
+const contact = phone?.href
+  ? { verb: 'Call', href: phone.href, text: phone.text }
+  : email
+    ? { verb: 'Email', href: `mailto:${email}`, text: email }
+    : facebook
+      ? { verb: 'Message', href: facebook, text: 'the office on Facebook' }
+      : undefined;
+---
+
+<div class="prose sm:prose-lg service-body mt-10 max-w-none wrap-break-word">
+  <h3 id="apply-online">Online</h3>
+  {online.reminder && <p set:html={online.reminder} />}
+  <ol class="service-steps">
+    {
+      contact && (
+        <li>
+          <h4>{contact.verb} the office first</h4>
+          <p>
+            {contact.verb} <a href={contact.href}>{contact.text}</a> to make
+            sure that the office accepts online applications for this service.
+          </p>
+        </li>
+      )
+    }
+    <li>
+      <h4>Log in to Allen's eLGU site</h4>
+      <p>
+        You need an eLGU account. If you do not have one, select "Sign Up" on
+        the site first.
+      </p>
+      <div class="not-prose">
+        <LinkButton
+          href={elgu.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          lang={Astro.currentLocale}
+          class="h-11 max-sm:w-full"
+        >
+          {apply}
+        </LinkButton>
+      </div>
+    </li>
+    <li>
+      <h4>Choose the service</h4>
+      <p>
+        {
+          online.service ? (
+            <>
+              Look for "<Fragment set:html={online.service} />".
+            </>
+          ) : (
+            'Look for the service that you need.'
+          )
+        }
+      </p>
+    </li>
+    <li>
+      <h4>Send your application</h4>
+      <p>
+        Fill out the form and follow the instructions on the site. Keep your
+        documents ready, because the site can ask for them.
+      </p>
+    </li>
+  </ol>
+</div>

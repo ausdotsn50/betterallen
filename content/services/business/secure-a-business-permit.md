@@ -14,6 +14,8 @@ All business owners are required to secure a Business or Mayor's Permit before s
 | **Who May Avail**             | All applicants for a new business permit           |
 | **Estimated Processing Time** | 2 days (with complete requirements)                |
 | **Fees**                      | Based on applicable business taxes (paid annually) |
+| **Apply Online**              | Yes                                                |
+| **Online Service**            | Business Permit and License Application (BPLS)     |
 
 ---
 

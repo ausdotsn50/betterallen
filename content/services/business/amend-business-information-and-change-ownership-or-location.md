@@ -14,6 +14,8 @@ If you are changing your business name, transferring ownership, or moving to a n
 | **Who May Avail**             | Business owners amending business name, ownership, or location |
 | **Estimated Processing Time** | 1 day (with complete requirements)                             |
 | **Fees**                      | Applicable fees as assessed (if any)                           |
+| **Apply Online**              | Yes                                                            |
+| **Online Service**            | Business Permit and License Application (BPLS)                 |
 
 ---
 

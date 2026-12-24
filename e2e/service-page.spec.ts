@@ -137,3 +137,129 @@ test('the Filipino page marks service text as English, and links stay in /fil', 
     page.getByRole('link', { name: 'How to get a sanitary permit' })
   ).toHaveAttribute('href', /^\/fil\/services\/health-services\//);
 });
+
+const ELGU = 'https://elgu-allen-northern-samar.e.gov.ph';
+const ONLINE = {
+  business: [
+    'secure-a-business-permit',
+    'renew-your-business-permit',
+    'amend-business-information-and-change-ownership-or-location',
+    'retire-or-close-a-business-operation',
+  ],
+  'tax-revenue': [
+    'pay-your-mayors-business-permit',
+    'get-a-community-tax-certificate',
+  ],
+  'civil-registry': [
+    'get-a-certificate-or-transcription-of-birth-death-or-marriage',
+  ],
+};
+
+for (const [category, slugs] of Object.entries(ONLINE)) {
+  test(`online services in ${category} have a label and a button`, async ({
+    page,
+  }) => {
+    await page.goto(`/services/${category}`);
+    const labeled = page.locator('main a', { hasText: 'Apply online' });
+    const hrefs = await labeled.evaluateAll(links =>
+      links.map(link => link.getAttribute('href'))
+    );
+    expect(hrefs.sort()).toEqual(
+      slugs.map(slug => `/services/${category}/${slug}`).sort()
+    );
+    for (const slug of slugs) {
+      await page.goto(`/services/${category}/${slug}`);
+      const steps = page.locator('main section', {
+        has: page.locator('#apply-online'),
+      });
+      await expect(steps.locator('h3')).toHaveText([
+        'At the Municipal Hall',
+        'Online',
+      ]);
+      await expect(steps.locator('.service-steps')).toHaveCount(2);
+      await expect(
+        steps.getByRole('link', { name: 'Apply online' })
+      ).toHaveAttribute('href', ELGU);
+      await expect(steps).toContainText('You need an eLGU account');
+      await expect(steps).toContainText('Look for "');
+      await expect(page.locator('main aside')).not.toContainText(/online/i);
+    }
+  });
+}
+
+test('the reminder fits the service', async ({ page }) => {
+  const steps = page.locator('main section:has(#apply-online)');
+  await page.goto('/services/business/renew-your-business-permit');
+  await expect(steps).toContainText('Renewal ends on January 20.');
+  // This office has no contact yet, so the steps start at the login.
+  await expect(steps.locator('.service-steps').last().locator('h4')).toHaveText(
+    [
+      "Log in to Allen's eLGU site",
+      'Choose the service',
+      'Send your application',
+    ]
+  );
+  await page.goto(`/services/civil-registry/${ONLINE['civil-registry'][0]}`);
+  await expect(steps).toContainText('not the PSA copy');
+  await expect(steps).toContainText('Call the office first');
+  await expect(
+    steps.getByRole('link', { name: '0995-074-0903' })
+  ).toHaveAttribute('href', 'tel:09950740903');
+});
+
+test('a walk-in service has no online steps', async ({ page }) => {
+  await page.goto('/services/business/secure-an-occupational-permit');
+  await expect(page.locator('#apply-online, #walk-in')).toHaveCount(0);
+});
+
+test('the Filipino page has a Filipino online button', async ({ page }) => {
+  await page.goto(`/fil${PERMIT}`);
+  const button = page
+    .locator('main section:has(#apply-online)')
+    .getByRole('link', { name: 'Mag-apply online' });
+  await expect(button).toHaveAttribute('href', ELGU);
+  await expect(button).toHaveAttribute('lang', 'fil');
+});
+
+for (const width of [390, 768, 1280]) {
+  test(`service cards have one height at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/services/business', '/services/tax-revenue']) {
+      await page.goto(path);
+      const heights = await page
+        .locator('main a:has(h2)')
+        .evaluateAll(cards =>
+          cards.map(card => Math.round(card.getBoundingClientRect().height))
+        );
+      expect(heights.length).toBeGreaterThan(1);
+      expect(new Set(heights).size, `${path}: ${heights}`).toBe(1);
+    }
+  });
+}
+
+for (const width of [390, 1280]) {
+  test(`service cards match in height, and cut text fills them (${width} px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/services/tax-revenue');
+    const cards = await page.locator('main a:has(h2)').evaluateAll(links =>
+      links.map(link => {
+        const text = link.querySelector('h2')!.parentElement!;
+        const last = link.querySelector('[data-slot="badge"]') ?? text;
+        const { bottom, height } = link.getBoundingClientRect();
+        return {
+          height,
+          cut: text.scrollHeight > text.clientHeight + 2,
+          below: bottom - last.getBoundingClientRect().bottom,
+        };
+      })
+    );
+    const heights = cards.map(card => card.height);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1);
+    const below = cards.filter(card => card.cut).map(card => card.below);
+    expect(below.length).toBeGreaterThan(1);
+    // Less than half a line of difference.
+    expect(Math.max(...below) - Math.min(...below)).toBeLessThan(10);
+  });
+}

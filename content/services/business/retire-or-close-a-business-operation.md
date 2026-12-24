@@ -14,6 +14,8 @@ If your business has closed or stopped operations, you must file an application 
 | **Who May Avail**             | Business owners filing for retirement or closure   |
 | **Estimated Processing Time** | 1 day (with complete requirements)                 |
 | **Fees**                      | Any outstanding taxes and fees due (if applicable) |
+| **Apply Online**              | Yes                                                |
+| **Online Service**            | Business Permit and License Application (BPLS)     |
 
 ---
 

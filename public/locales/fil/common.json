@@ -132,6 +132,9 @@
     "play": "Paikutin ang mga hotline",
     "closePanel": "Isara ang mga hotline"
   },
+  "onlineApplication": {
+    "apply": "Mag-apply online"
+  },
   "report": {
     "page": "Mag-ulat ng problema sa pahinang ito",
     "github": "Mag-ulat sa GitHub"

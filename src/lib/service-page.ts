@@ -16,6 +16,8 @@ export interface ServiceSection {
   id: string;
   title: string;
   html: string;
+  /** The steps, when the service also has an Online Application. */
+  hasOnline?: boolean;
 }
 
 export interface ServicePage {
@@ -29,6 +31,12 @@ export interface ServicePage {
   phone?: { text: string; href?: string };
   email?: string;
   facebook?: string;
+  /** Set when the service has an Online Application. */
+  online?: {
+    reminder?: string;
+    /** Name of the service on the eLGU site. */
+    service?: string;
+  };
   /** Office terms, for the end of the page. */
   transaction: string[];
   /** The remark at the end of the document. */
@@ -116,6 +124,7 @@ export function arrangeServicePage(source: string): ServicePage {
   const all = splitSections(source.replace(/<hr\s*\/?>/g, ''));
   const who: string[] = [];
   let requirements: ServiceSection | undefined;
+  let onlineService: string | undefined;
 
   for (const section of all) {
     if (section.title === 'What You Need to Know') {
@@ -124,7 +133,13 @@ export function arrangeServicePage(source: string): ServicePage {
       )) {
         const label = textOf(name);
         if (label === 'Office') page.office = html;
-        else if (/^who (may avail|can apply)$/i.test(label)) {
+        else if (/^apply online$/i.test(label)) {
+          // The content layer makes sure that the row starts with "Yes".
+          const reminder = html.trim().replace(/^Yes\.?\s*/, '');
+          page.online = { ...page.online, ...(reminder && { reminder }) };
+        } else if (/^online service$/i.test(label)) {
+          onlineService = html.trim();
+        } else if (/^who (may avail|can apply)$/i.test(label)) {
           who.push(`<p>${html}</p>`);
         } else if (
           /^(classification|type of transaction|service type)$/i.test(label)
@@ -183,6 +198,21 @@ export function arrangeServicePage(source: string): ServicePage {
     } else page.sections.push({ ...section, html: numberSteps(section.html) });
   }
 
+  if (page.online) {
+    if (onlineService) page.online.service = onlineService;
+    let steps = page.sections.find(s => s.title.startsWith('How to'));
+    if (steps) {
+      // The heading makes the walk-in steps one of two groups.
+      const { html } = all.find(s => s.id === steps!.id)!;
+      steps.html = numberSteps(
+        `<h3 id="walk-in">At the Municipal Hall</h3>${html}`
+      );
+    } else {
+      steps = { id: 'how-to-apply', title: 'How to Apply', html: '' };
+      page.sections.push(steps);
+    }
+    steps.hasOnline = true;
+  }
   if (requirements) {
     const steps = page.sections.findIndex(s => s.title.startsWith('How to'));
     page.sections.splice(Math.max(steps, 0), 0, requirements);

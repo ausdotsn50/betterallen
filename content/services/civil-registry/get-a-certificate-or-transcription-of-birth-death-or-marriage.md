@@ -6,14 +6,16 @@ The Municipal Civil Registry Office issues Certificates of Transcription for bir
 
 ## What You Need to Know
 
-| Information                   | Details                                                         |
-| ----------------------------- | --------------------------------------------------------------- |
-| **Office**                    | Municipal Civil Registry Office                                 |
-| **Classification**            | Simple Transaction                                              |
-| **Type of Transaction**       | Government to Citizen                                           |
-| **Who May Avail**             | Document owner, parents, guardian, or authorized representative |
-| **Estimated Processing Time** | 13 minutes                                                      |
-| **Fees**                      | Per Revenue Code (fee amount confirmed at the office)           |
+| Information                   | Details                                                                                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Office**                    | Municipal Civil Registry Office                                                                                                                |
+| **Classification**            | Simple Transaction                                                                                                                             |
+| **Type of Transaction**       | Government to Citizen                                                                                                                          |
+| **Who May Avail**             | Document owner, parents, guardian, or authorized representative                                                                                |
+| **Estimated Processing Time** | 13 minutes                                                                                                                                     |
+| **Fees**                      | Per Revenue Code (fee amount confirmed at the office)                                                                                          |
+| **Apply Online**              | Yes. This is the copy from Allen's Civil Registry, not the PSA copy. Ask which one you need. Online birth records may cover only 1985 onwards. |
+| **Online Service**            | Local Civil Registry                                                                                                                           |
 
 ---
 

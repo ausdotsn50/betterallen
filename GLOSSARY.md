@@ -20,6 +20,10 @@ _Avoid_: Section (a Section contains Categories), topic
 A single service page written in Markdown, belonging to exactly one **Category**. Its title comes from its first heading and its description from its first paragraph.
 _Avoid_: Document (alone), service page on its own is fine in prose but not as a term
 
+**Online Application**:
+A way to apply for a service on Allen's official eLGU site, offered beside the walk-in steps of a **Service Document**. BetterAllen links to it and never receives the application.
+_Avoid_: eLGU service, eGov service, e-service
+
 **Place**:
 A tourism destination — a beach, resort, café, hotel, or heritage site — belonging to exactly one tourism **Category**. A Place has a structured entry (name, description, barangay, image) and its own page; it may optionally carry a Markdown body for longer text.
 _Avoid_: Tourism card, listing, spot

@@ -6,14 +6,16 @@ The Municipal Treasurer's Office issues Community Tax Certificates (CTC), common
 
 ## What You Need to Know
 
-| Information                   | Details                       |
-| ----------------------------- | ----------------------------- |
-| **Office**                    | Municipal Treasurer's Office  |
-| **Classification**            | Simple Transaction            |
-| **Type of Transaction**       | Government to Citizen         |
-| **Who May Avail**             | All residents and individuals |
-| **Estimated Processing Time** | 5 minutes                     |
-| **Fees**                      | ₱15.00                        |
+| Information                   | Details                                |
+| ----------------------------- | -------------------------------------- |
+| **Office**                    | Municipal Treasurer's Office           |
+| **Classification**            | Simple Transaction                     |
+| **Type of Transaction**       | Government to Citizen                  |
+| **Who May Avail**             | All residents and individuals          |
+| **Estimated Processing Time** | 5 minutes                              |
+| **Fees**                      | ₱15.00                                 |
+| **Apply Online**              | Yes                                    |
+| **Online Service**            | Community Tax Certificate CTC / CEDULA |
 
 ---
 

@@ -211,6 +211,8 @@ export interface ServiceDocument {
   /** First paragraph after the first heading. */
   description: string;
   file: string;
+  /** Has an Online Application: an "Apply Online" row in its table. */
+  onlineApplication: boolean;
   /** Raw Markdown source. */
   content: string;
 }

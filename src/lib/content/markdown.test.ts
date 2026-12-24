@@ -101,4 +101,24 @@ describe('parseServiceDocument', () => {
       })
     ).toThrow(/title-only\.md.*description/);
   });
+
+  it('reads the "Apply Online" row, and refuses other values', () => {
+    const parse = (row: string) =>
+      parseServiceDocument(`# T\n\nText.\n\n| A | B |\n|---|---|\n${row}\n`, {
+        file: 'services/business/t.md',
+        slug: 't',
+        categorySlug: 'business',
+        section: 'services',
+      });
+    expect(parse('| **Fees** | None |').onlineApplication).toBe(false);
+    expect(parse('| **Apply Online** | Yes |').onlineApplication).toBe(true);
+    expect(
+      parse('| **Apply Online** | Yes. Ends soon. |').onlineApplication
+    ).toBe(true);
+    for (const value of ['No', '', 'Yesterday']) {
+      expect(() => parse(`| **Apply Online** | ${value} |`)).toThrow(
+        /t\.md.*Apply Online/
+      );
+    }
+  });
 });

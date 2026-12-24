@@ -6,15 +6,17 @@ All business owners must renew their Business or Mayor's Permit every year. Rene
 
 ## What You Need to Know
 
-| Information                   | Details                                                                         |
-| ----------------------------- | ------------------------------------------------------------------------------- |
-| **Office**                    | Business Permits and Licensing Section Office                                   |
-| **Classification**            | Simple Transaction                                                              |
-| **Type of Transaction**       | Government to Business                                                          |
-| **Who May Avail**             | All existing business permit holders due for renewal                            |
-| **Estimated Processing Time** | 1 day (with complete requirements)                                              |
-| **Fees**                      | Based on gross receipts or sales; payable annually, semi-annually, or quarterly |
-| **Renewal Deadline**          | January 1–20 each year (penalties apply after January 20)                       |
+| Information                   | Details                                                                                         |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Office**                    | Business Permits and Licensing Section Office                                                   |
+| **Classification**            | Simple Transaction                                                                              |
+| **Type of Transaction**       | Government to Business                                                                          |
+| **Who May Avail**             | All existing business permit holders due for renewal                                            |
+| **Estimated Processing Time** | 1 day (with complete requirements)                                                              |
+| **Fees**                      | Based on gross receipts or sales; payable annually, semi-annually, or quarterly                 |
+| **Apply Online**              | Yes. Renewal ends on January 20. If you get no reply online, go to the office before that date. |
+| **Online Service**            | Business Permit and License Application (BPLS)                                                  |
+| **Renewal Deadline**          | January 1–20 each year (penalties apply after January 20)                                       |
 
 ---
 

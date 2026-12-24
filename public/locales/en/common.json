@@ -132,6 +132,9 @@
     "play": "Play hotline rotation",
     "closePanel": "Close hotlines"
   },
+  "onlineApplication": {
+    "apply": "Apply online"
+  },
   "report": {
     "page": "Report a problem with this page",
     "github": "Report on GitHub"

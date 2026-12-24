@@ -4,10 +4,15 @@ import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import { Card } from '../../../components/Card';
 import LinkButton from '../../../components/LinkButton.astro';
 import LinkCard from '../../../components/LinkCard.astro';
+import OnlineSteps from '../../../components/OnlineSteps.astro';
 import ReportLinks from '../../../components/ReportLinks.astro';
 import SectionHeader from '../../../components/SectionHeader.astro';
 import PageLayout from '../../../layouts/PageLayout.astro';
-import { getContent, serviceDocumentHtml } from '../../../lib/content-data';
+import {
+  getContent,
+  getUiStrings,
+  serviceDocumentHtml,
+} from '../../../lib/content-data';
 import { localePath } from '../../../lib/i18n';
 import { serviceDocumentPaths, serviceDocumentUrl } from '../../../lib/routes';
 import {
@@ -23,6 +28,7 @@ export const getStaticPaths = (async () =>
 
 const { doc } = Astro.props;
 const content = await getContent();
+const { apply } = (await getUiStrings(Astro.currentLocale)).onlineApplication;
 const lp = (path: string) => localePath(Astro.currentLocale, path);
 const category = content.categories.find(
   c => c.section === 'services' && c.slug === doc.categorySlug
@@ -145,7 +151,10 @@ const heading = 'kapwa-heading-md text-balance';
             (page.phone?.href || page.address?.mapUrl) && (
               <div class="mt-4 flex gap-3">
                 {page.phone?.href && (
-                  <LinkButton href={page.phone.href} class="h-11 flex-1 px-2 whitespace-nowrap">
+                  <LinkButton
+                    href={page.phone.href}
+                    class="h-11 flex-1 px-2 whitespace-nowrap"
+                  >
                     Call
                   </LinkButton>
                 )}
@@ -203,6 +212,13 @@ const heading = 'kapwa-heading-md text-balance';
               <h2 id={section.id} class={heading}>
                 {section.title}
               </h2>
+              {section.hasOnline && section.html && (
+                <p class="mt-3 sm:text-lg">
+                  You can do this in two ways:{' '}
+                  <a href="#walk-in" class={textLink}>at the municipal hall</a> or{' '}
+                  <a href="#apply-online" class={textLink}>online</a>.
+                </p>
+              )}
               <div
                 class="prose sm:prose-lg service-body mt-4 max-w-none wrap-break-word"
                 set:html={section.html.replace(
@@ -210,6 +226,9 @@ const heading = 'kapwa-heading-md text-balance';
                   (_, path: string) => `href="${lp(path)}"`
                 )}
               />
+              {section.hasOnline && (
+                <OnlineSteps page={page} apply={apply} />
+              )}
             </section>
           ))
         }
@@ -229,7 +248,7 @@ const heading = 'kapwa-heading-md text-balance';
           />
           <div
             class:list={[
-              'grid gap-4 sm:grid-cols-2 lg:gap-6',
+              'grid auto-rows-fr gap-4 sm:grid-cols-2 lg:gap-6',
               related.length > 2 && 'lg:grid-cols-3',
             ]}
           >
@@ -240,6 +259,7 @@ const heading = 'kapwa-heading-md text-balance';
                 description={other.description}
                 headingLevel="h3"
                 clamp
+                label={other.onlineApplication ? apply : undefined}
               />
             ))}
           </div>

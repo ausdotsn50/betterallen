@@ -21,6 +21,7 @@
     "budget:js": "node scripts/js-budget.mjs",
     "deploy:preview": "wrangler versions upload",
     "deploy": "wrangler deploy",
+    "check:elgu": "node scripts/check-elgu.ts",
     "parity:urls": "node scripts/url-parity.mjs",
     "prepare": "husky"
   },

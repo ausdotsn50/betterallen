@@ -71,6 +71,41 @@ describe('arrangeServicePage', () => {
     expect(page.transaction).toEqual(['Simple Transaction']);
   });
 
+  it('keeps the online option and its reminder out of the facts', () => {
+    const online = (value: string) =>
+      arrangeServicePage(
+        html.replace('</tbody>', `${row('Apply Online', value)}</tbody>`)
+      );
+    expect(page.online).toBeUndefined();
+    expect(online('Yes').online).toEqual({});
+    expect(online('Yes. Ends soon.').online).toEqual({
+      reminder: 'Ends soon.',
+    });
+    expect(online('Yes').facts).toEqual(page.facts);
+    const named = arrangeServicePage(
+      html.replace(
+        '</tbody>',
+        `${row('Apply Online', 'Yes')}${row('Online Service', 'CEDULA')}</tbody>`
+      )
+    );
+    expect(named.online).toEqual({ service: 'CEDULA' });
+    expect(named.facts).toEqual(page.facts);
+  });
+
+  it('makes the walk-in steps a group, only beside an online option', () => {
+    const steps = (source: string) =>
+      arrangeServicePage(source).sections.find(s => s.id === 'how-to-apply')!;
+    expect(steps(html).hasOnline).toBeUndefined();
+    expect(steps(html).html).not.toContain('walk-in');
+    const both = steps(
+      html.replace('</tbody>', `${row('Apply Online', 'Yes')}</tbody>`)
+    );
+    expect(both.hasOnline).toBe(true);
+    expect(both.html).toMatch(
+      /^<h3 id="walk-in">At the Municipal Hall<\/h3><ol class="service-steps"><li><h4/
+    );
+  });
+
   it('reads the contact lines and the remark', () => {
     expect(page).toMatchObject({
       office: 'Permits Office',

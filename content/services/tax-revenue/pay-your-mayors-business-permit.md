@@ -14,6 +14,8 @@ The Municipal Treasurer's Office accepts payments for Mayor's Business Permit fe
 | **Who May Avail**             | All business permit applicants and permit holders   |
 | **Estimated Processing Time** | 15 minutes                                          |
 | **Fees**                      | Based on declared gross sales or capital investment |
+| **Apply Online**              | Yes                                                 |
+| **Online Service**            | Business Permit and License Application (BPLS)      |
 
 ---
 
