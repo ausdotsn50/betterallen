@@ -37,6 +37,7 @@ const id = 'site-search';
   data-unavailable={unavailableLabel}
   data-services-label={servicesLabel}
   data-services-href={servicesHref}
+  data-results-label={label}
 >
   <label for={id} class="sr-only">{label}</label>
   <Search
@@ -46,39 +47,32 @@ const id = 'site-search';
   <Input
     id={id}
     type="search"
-    role="combobox"
     autoComplete="off"
     placeholder={placeholder}
-    aria-autocomplete="list"
-    aria-expanded="false"
-    aria-controls={`${id}-results`}
     className={`pl-11 pr-4 text-base placeholder:text-(--color-kapwa-text-support) focus-visible:ring-4 focus-visible:ring-kapwa-brand-300 md:text-base ${size === 'lg' ? 'h-14' : 'h-12'}`}
   />
   <div
-    id={`${id}-results`}
-    role="listbox"
-    aria-label={label}
+    data-testid="search-results"
     hidden
     class="absolute inset-x-0 z-20 overflow-y-auto rounded-lg border border-(--color-kapwa-border-strong) bg-(--color-kapwa-bg-surface) text-(--color-kapwa-text-strong) shadow-lg"
   >
   </div>
   <p data-search-status role="status" class="sr-only"></p>
   <template>
-    <a
-      role="option"
-      aria-selected="false"
-      tabindex="-1"
-      class="block border-b border-(--color-kapwa-border-weak) px-4 py-2 last:border-b-0 hover:bg-(--color-kapwa-bg-brand-weak) aria-selected:bg-(--color-kapwa-bg-surface-brand)"
-    >
-      <span class="kapwa-body-sm-strong block">
-        <span data-title></span>
-        <Badge data-type className="ml-1 align-middle"> </Badge>
-      </span>
-      <span
-        data-description
-        class="kapwa-body-xs-default block truncate text-(--color-kapwa-text-support)"
-      ></span>
-    </a>
+    <li class="border-b border-(--color-kapwa-border-weak) last:border-b-0">
+      <a
+        class="block px-4 py-2 hover:bg-(--color-kapwa-bg-brand-weak) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--color-kapwa-text-brand)"
+      >
+        <span class="kapwa-body-sm-strong block">
+          <span data-title></span>
+          <Badge data-type className="ml-1 align-middle"> </Badge>
+        </span>
+        <span
+          data-description
+          class="kapwa-body-xs-default block truncate text-(--color-kapwa-text-support)"
+        ></span>
+      </a>
+    </li>
   </template>
 </div>
 

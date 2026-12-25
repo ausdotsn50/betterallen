@@ -111,7 +111,7 @@ test('search box on home finds a Service Document', async ({ page }) => {
   await typeUntilVisible(page, 'business permit', /Secure a Business Permit/);
 
   const result = page
-    .getByRole('option', { name: /Secure a Business Permit/ })
+    .getByRole('link', { name: /Secure a Business Permit/ })
     .first();
   await expect(result).toHaveAttribute(
     'href',
@@ -125,7 +125,7 @@ test('search box on /services finds a Service Document', async ({ page }) => {
   await typeUntilVisible(page, 'business permit', /Secure a Business Permit/);
 
   await page
-    .getByRole('option', { name: /Secure a Business Permit/ })
+    .getByRole('link', { name: /Secure a Business Permit/ })
     .first()
     .click();
   await expect(page).toHaveURL(
@@ -147,47 +147,13 @@ test('search box shows results for text typed before it loads', async ({
   await page.goto('/services', { waitUntil: 'commit' });
   const input = page.getByPlaceholder('Search services...');
   await input.fill('business permit');
-  await expect(page.getByRole('option')).toHaveCount(0);
+  await expect(page.getByTestId('search-results')).toBeHidden();
   release();
 
   await expect(
-    page.getByRole('option', { name: /Secure a Business Permit/ }).first()
+    page.getByRole('link', { name: /Secure a Business Permit/ }).first()
   ).toBeVisible();
   await expect(input).toHaveValue('business permit');
-});
-
-test('the keyboard moves through search results and opens one', async ({
-  page,
-}) => {
-  await page.goto('/services');
-  const input = page.getByRole('combobox');
-  await input.fill('permit');
-  const options = page.getByRole('option');
-  await expect(options.first()).toBeVisible();
-  await expect(input).toHaveAttribute('aria-expanded', 'true');
-
-  await input.press('ArrowDown');
-  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
-  await input.press('ArrowDown');
-  await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
-  await expect(options.first()).toHaveAttribute('aria-selected', 'false');
-  await expect(input).toHaveAttribute(
-    'aria-activedescendant',
-    (await options.nth(1).getAttribute('id'))!
-  );
-  await expect(input).toBeFocused();
-
-  // Escape closes the list and keeps the text; an arrow opens it again.
-  await input.press('Escape');
-  await expect(page.getByRole('listbox')).toBeHidden();
-  await expect(input).toHaveValue('permit');
-  await expect(input).toHaveAttribute('aria-expanded', 'false');
-  await input.press('ArrowDown');
-  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
-
-  const href = (await options.first().getAttribute('href'))!;
-  await input.press('Enter');
-  await expect(page).toHaveURL(new RegExp(`${href}/?$`));
 });
 
 for (const [path, placeholder, prefix] of [
@@ -201,11 +167,11 @@ for (const [path, placeholder, prefix] of [
   }) => {
     await page.goto(path);
     await page.getByPlaceholder(placeholder).fill('secure a business permit');
-    const results = page.getByRole('option');
+    const results = page.getByTestId('search-results').getByRole('link');
     await expect(results.first()).toBeVisible();
 
-    await page.keyboard.press('ArrowDown');
-    await expect(results.first()).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Tab');
+    await expect(results.first()).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(
       new RegExp(`:\\d+${prefix}/services/business/secure-a-business-permit$`)
@@ -213,12 +179,18 @@ for (const [path, placeholder, prefix] of [
   });
 }
 
-test('search results close when focus leaves the box', async ({ page }) => {
+test('search results close when focus leaves them', async ({ page }) => {
   await page.goto('/services');
   await page.getByPlaceholder('Search services...').fill('business permit');
-  await expect(page.getByRole('listbox')).toBeVisible();
+  const panel = page.getByTestId('search-results');
+  await expect(panel).toBeVisible();
+  const count = await panel.getByRole('link').count();
+  for (let i = 0; i < count; i++) {
+    await page.keyboard.press('Tab');
+    await expect(panel.getByRole('link').nth(i)).toBeFocused();
+  }
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('listbox')).toBeHidden();
+  await expect(panel).toBeHidden();
 });
 
 test('the search index loads on focus, once', async ({ page }) => {
@@ -232,10 +204,10 @@ test('the search index loads on focus, once', async ({ page }) => {
 
   const input = page.getByPlaceholder('Search services...');
   await input.fill('permit');
-  await expect(page.getByRole('listbox')).toBeVisible();
+  await expect(page.getByTestId('search-results')).toBeVisible();
   await input.blur();
   await input.fill('business');
-  await expect(page.getByRole('listbox')).toBeVisible();
+  await expect(page.getByTestId('search-results')).toBeVisible();
   expect(requests).toHaveLength(1);
 });
 
@@ -259,10 +231,12 @@ test('a slow search index shows no message until it loads', async ({
   await page.getByPlaceholder('Search services...').fill('zzz-no-such-service');
   await requested;
   await page.waitForTimeout(300);
-  await expect(page.getByRole('listbox')).toBeHidden();
+  await expect(page.getByTestId('search-results')).toBeHidden();
 
   release();
-  await expect(page.getByRole('listbox')).toHaveText('No results found');
+  await expect(page.getByTestId('search-results')).toHaveText(
+    'No results found'
+  );
 });
 
 for (const [path, placeholder, message, services] of [
@@ -289,9 +263,9 @@ for (const [path, placeholder, message, services] of [
     await page.goto(path);
     const input = page.getByPlaceholder(placeholder);
     await input.fill('business permi');
-    const panel = page.getByRole('listbox');
+    const panel = page.getByTestId('search-results');
     await expect(panel).toHaveText(message);
-    await expect(panel.getByRole('option')).toHaveAttribute('href', services);
+    await expect(panel.getByRole('link')).toHaveAttribute('href', services);
 
     // A keystroke retries, and so does the next focus.
     const retried = page.waitForResponse('**/search-index.json');
@@ -302,7 +276,7 @@ for (const [path, placeholder, message, services] of [
     fail = false;
     await input.focus();
     await expect(
-      panel.getByRole('option', { name: /Secure a Business Permit/ })
+      panel.getByRole('link', { name: /Secure a Business Permit/ })
     ).toBeVisible();
   });
 }
@@ -323,8 +297,8 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     for (const path of ['/', '/fil']) {
       await page.goto(path);
-      await page.getByRole('combobox').fill('permit');
-      const list = page.getByRole('listbox');
+      await page.getByRole('searchbox').fill('permit');
+      const list = page.getByTestId('search-results');
       await expect(list).toBeVisible();
       expect(await page.evaluate(() => window.scrollY), path).toBe(0);
       const box = (await list.boundingBox())!;
