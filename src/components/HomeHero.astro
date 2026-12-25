@@ -98,7 +98,9 @@ const lp = (path: string) => localePath(Astro.currentLocale, path);
     --control: 3.5rem;
     --tile-pad: 0.625rem;
     --icon: 1.5rem;
-    --tile-text: 0.8125rem;
+    /* One-line labels on the smallest phones: the card reserves one
+       line for each row of tiles. */
+    --tile-text: min(0.8125rem, 3.2vw);
     --card-pad: 0.75rem;
     /* The card title with its margin, then the card: two rows of tiles
        with one-line labels. */
