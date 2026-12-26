@@ -17,6 +17,7 @@ import { localePath } from '../../../lib/i18n';
 import { serviceDocumentPaths, serviceDocumentUrl } from '../../../lib/routes';
 import {
   arrangeServicePage,
+  officeContact,
   relatedDocuments,
 } from '../../../lib/service-page';
 import { textLink } from '../../../lib/link-class';
@@ -226,8 +227,12 @@ const heading = 'kapwa-heading-md text-balance';
                   (_, path: string) => `href="${lp(path)}"`
                 )}
               />
-              {section.hasOnline && (
-                <OnlineSteps page={page} apply={apply} />
+              {section.hasOnline && page.online && (
+                <OnlineSteps
+                  online={page.online}
+                  contact={officeContact(page)}
+                  apply={apply}
+                />
               )}
             </section>
           ))

@@ -5,6 +5,7 @@
  * visible: an unknown table row or contact line goes to the summary
  * box, and an unknown section keeps its position.
  */
+import { readApplyOnline } from './apply-online';
 import { phoneHref } from './phone';
 
 export interface Fact {
@@ -134,9 +135,7 @@ export function arrangeServicePage(source: string): ServicePage {
         const label = textOf(name);
         if (label === 'Office') page.office = html;
         else if (/^apply online$/i.test(label)) {
-          // The content layer makes sure that the row starts with "Yes".
-          const reminder = html.trim().replace(/^Yes\.?\s*/, '');
-          page.online = { ...page.online, ...(reminder && { reminder }) };
+          page.online = readApplyOnline(html);
         } else if (/^online service$/i.test(label)) {
           onlineService = html.trim();
         } else if (/^who (may avail|can apply)$/i.test(label)) {
@@ -228,6 +227,32 @@ export function arrangeServicePage(source: string): ServicePage {
     delete page.desk;
   }
   return page;
+}
+
+export interface OfficeContact {
+  verb: string;
+  href: string;
+  text: string;
+}
+
+/**
+ * A contact that works from home, so nobody travels only to ask.
+ * An office without one gives `undefined`.
+ */
+export function officeContact({
+  phone,
+  email,
+  facebook,
+}: Pick<ServicePage, 'phone' | 'email' | 'facebook'>):
+  OfficeContact | undefined {
+  if (phone?.href) {
+    return { verb: 'Call', href: phone.href, text: phone.text };
+  }
+  if (email) return { verb: 'Email', href: `mailto:${email}`, text: email };
+  if (facebook) {
+    return { verb: 'Message', href: facebook, text: 'the office on Facebook' };
+  }
+  return undefined;
 }
 
 /**

@@ -1,26 +1,18 @@
 ---
 import { elgu } from '../config/elgu';
-import type { ServicePage } from '../lib/service-page';
+import type { OfficeContact, ServicePage } from '../lib/service-page';
 import LinkButton from './LinkButton.astro';
 
 // How to send an Online Application, below the walk-in steps of a
 // Service Document. The steps stop at the login, because only a
 // resident with an account sees the rest of the eLGU site.
-const { page, apply } = Astro.props as {
-  page: ServicePage;
+const { online, contact, apply } = Astro.props as {
+  online: NonNullable<ServicePage['online']>;
+  /** An office without a contact has no "first" step. */
+  contact?: OfficeContact;
   /** Text of the button, in the language of the page. */
   apply: string;
 };
-const { online = {}, phone, email, facebook } = page;
-// A contact that works from home, so nobody travels only to ask. An
-// office without one has no such step.
-const contact = phone?.href
-  ? { verb: 'Call', href: phone.href, text: phone.text }
-  : email
-    ? { verb: 'Email', href: `mailto:${email}`, text: email }
-    : facebook
-      ? { verb: 'Message', href: facebook, text: 'the office on Facebook' }
-      : undefined;
 ---
 
 <div class="prose sm:prose-lg service-body mt-10 max-w-none wrap-break-word">

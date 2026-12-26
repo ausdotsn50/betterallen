@@ -115,7 +115,7 @@ describe('parseServiceDocument', () => {
     expect(
       parse('| **Apply Online** | Yes. Ends soon. |').onlineApplication
     ).toBe(true);
-    for (const value of ['No', '', 'Yesterday']) {
+    for (const value of ['No', '', 'Yesterday', 'Yes.', 'Yes.Soon']) {
       expect(() => parse(`| **Apply Online** | ${value} |`)).toThrow(
         /t\.md.*Apply Online/
       );

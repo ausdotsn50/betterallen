@@ -11,6 +11,7 @@
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
+import { readApplyOnline } from '../apply-online';
 import { ContentValidationError } from './errors';
 import type { Section, ServiceDocument } from './schemas';
 
@@ -109,7 +110,7 @@ export function parseServiceDocument(
     });
   }
   const applyOnline = applyOnlineRow(markdown);
-  if (applyOnline !== undefined && !/^Yes(\.|$)/.test(applyOnline)) {
+  if (applyOnline !== undefined && !readApplyOnline(applyOnline)) {
     issues.push({
       file: location.file,
       field: 'Apply Online',

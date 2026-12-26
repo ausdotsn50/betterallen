@@ -3,6 +3,7 @@ import {
   arrangeServicePage,
   labelChecklists,
   numberSteps,
+  officeContact,
   relatedDocuments,
 } from './service-page';
 
@@ -125,6 +126,21 @@ describe('arrangeServicePage', () => {
       html.replace('0917-704-0680', '0945-4503-4847')
     );
     expect(wrong.phone).toEqual({ text: '0945-4503-4847' });
+  });
+});
+
+describe('officeContact', () => {
+  it('picks the phone, then the email, then Facebook', () => {
+    const phone = { text: '0917-704-0680', href: 'tel:09177040680' };
+    const email = 'office@example.com';
+    const facebook = 'https://www.facebook.com/x';
+    expect(officeContact({ phone, email, facebook })?.href).toBe(phone.href);
+    // A number that nobody can call is skipped.
+    expect(
+      officeContact({ phone: { text: '123' }, email, facebook })?.href
+    ).toBe('mailto:office@example.com');
+    expect(officeContact({ facebook })?.href).toBe(facebook);
+    expect(officeContact({})).toBeUndefined();
   });
 });
 

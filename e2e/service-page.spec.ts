@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { elgu } from '../src/config/elgu';
 
 const PERMIT = '/services/business/secure-a-business-permit';
 
@@ -138,7 +139,6 @@ test('the Filipino page marks service text as English, and links stay in /fil', 
   ).toHaveAttribute('href', /^\/fil\/services\/health-services\//);
 });
 
-const ELGU = 'https://elgu-allen-northern-samar.e.gov.ph';
 const ONLINE = {
   business: [
     'secure-a-business-permit',
@@ -179,7 +179,7 @@ for (const [category, slugs] of Object.entries(ONLINE)) {
       await expect(steps.locator('.service-steps')).toHaveCount(2);
       await expect(
         steps.getByRole('link', { name: 'Apply online' })
-      ).toHaveAttribute('href', ELGU);
+      ).toHaveAttribute('href', elgu.url);
       await expect(steps).toContainText('You need an eLGU account');
       await expect(steps).toContainText('Look for "');
       await expect(page.locator('main aside')).not.toContainText(/online/i);
@@ -200,7 +200,9 @@ test('the reminder fits the service', async ({ page }) => {
     ]
   );
   await page.goto(`/services/civil-registry/${ONLINE['civil-registry'][0]}`);
-  await expect(steps).toContainText('not the PSA copy');
+  await expect(steps).toContainText(
+    'not the Philippine Statistics Authority (PSA) copy'
+  );
   await expect(steps).toContainText('Call the office first');
   await expect(
     steps.getByRole('link', { name: '0995-074-0903' })
@@ -217,27 +219,11 @@ test('the Filipino page has a Filipino online button', async ({ page }) => {
   const button = page
     .locator('main section:has(#apply-online)')
     .getByRole('link', { name: 'Mag-apply online' });
-  await expect(button).toHaveAttribute('href', ELGU);
+  await expect(button).toHaveAttribute('href', elgu.url);
   await expect(button).toHaveAttribute('lang', 'fil');
 });
 
 for (const width of [390, 768, 1280]) {
-  test(`service cards have one height at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 });
-    for (const path of ['/services/business', '/services/tax-revenue']) {
-      await page.goto(path);
-      const heights = await page
-        .locator('main a:has(h2)')
-        .evaluateAll(cards =>
-          cards.map(card => Math.round(card.getBoundingClientRect().height))
-        );
-      expect(heights.length).toBeGreaterThan(1);
-      expect(new Set(heights).size, `${path}: ${heights}`).toBe(1);
-    }
-  });
-}
-
-for (const width of [390, 1280]) {
   test(`service cards match in height, and cut text fills them (${width} px)`, async ({
     page,
   }) => {
