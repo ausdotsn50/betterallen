@@ -3,6 +3,7 @@ import { Copy, List, Phone } from 'lucide-react';
 import ContentIcon from './ContentIcon';
 import RotationButton from './RotationButton.astro';
 import type { Hotline } from '../lib/content';
+import { phoneHref } from '../lib/phone';
 import type { LocaleDictionary } from '../lib/i18n';
 
 const { hotlines, labels, title, allLabel, allHref } = Astro.props as {
@@ -36,7 +37,7 @@ const { hotlines, labels, title, allLabel, allHref } = Astro.props as {
           hotlines.map(hotline => (
             <li class="shrink-0 inert:opacity-0 motion-safe:transition-opacity motion-safe:duration-300">
               <a
-                href={`tel:${hotline.number}`}
+                href={phoneHref(hotline.number)}
                 data-name={hotline.name}
                 data-number={hotline.number}
                 class="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md bg-white/10 px-2 py-1.5 font-medium hover:bg-white/25 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"

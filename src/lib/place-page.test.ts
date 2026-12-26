@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { phoneHref, placeJsonLd, relatedPlaces } from './place-page';
+import { placeJsonLd, relatedPlaces } from './place-page';
 
 const place = (slug: string, categorySlug: string, barangay: string) => ({
   slug,
@@ -35,10 +35,6 @@ describe('relatedPlaces', () => {
     ];
     expect(relatedPlaces(own, twice).places).toEqual([twice[0]]);
   });
-});
-
-it('makes a phone link without spaces', () => {
-  expect(phoneHref('0966 185 3693')).toBe('tel:09661853693');
 });
 
 describe('placeJsonLd', () => {

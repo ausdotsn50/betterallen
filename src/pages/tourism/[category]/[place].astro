@@ -16,11 +16,8 @@ import {
   resolveContentImage,
 } from '../../../lib/content-data';
 import { localePath, normalizeLocale } from '../../../lib/i18n';
-import {
-  phoneHref,
-  placeJsonLd,
-  relatedPlaces,
-} from '../../../lib/place-page';
+import { phoneHref } from '../../../lib/phone';
+import { placeJsonLd, relatedPlaces } from '../../../lib/place-page';
 import { placePaths, tourismCategory } from '../../../lib/routes';
 
 export const getStaticPaths = (async () =>

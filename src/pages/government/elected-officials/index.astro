@@ -7,6 +7,7 @@ import LinkButton from '../../../components/LinkButton.astro';
 import SectionHeader from '../../../components/SectionHeader.astro';
 import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
 import { getContent, resolveContentImage } from '../../../lib/content-data';
+import { phoneHref } from '../../../lib/phone';
 import { governmentListing } from '../../../lib/routes';
 import { localePath } from '../../../lib/i18n';
 import { toTitleCase } from '../../../lib/stringUtils';
@@ -129,7 +130,7 @@ const contactLink =
                       <div class="flex flex-col gap-2 border-t border-(--color-kapwa-border-weak) pt-4">
                         {contact.phone && (
                           <a
-                            href={`tel:${contact.phone}`}
+                            href={phoneHref(contact.phone)}
                             aria-label={`Call: ${contact.phone}`}
                             class={contactLink}
                           >

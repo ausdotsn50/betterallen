@@ -5,6 +5,7 @@ import LinkButton from './LinkButton.astro';
 import type { Hotline } from '../lib/content';
 import type { LocaleDictionary } from '../lib/i18n';
 import { fillHotline } from '../lib/hotlines';
+import { phoneHref } from '../lib/phone';
 
 // Copy needs JavaScript, so CSS hides that button when scripting is
 // off. A script must not reveal it: that moves the Call button.
@@ -51,7 +52,7 @@ const touch = compact ? 'min-h-11 min-w-11' : '';
     >
   </Button>
   <LinkButton
-    href={`tel:${number}`}
+    href={phoneHref(number)}
     variant="danger"
     aria-label={fillHotline(labels.callLabel, hotline)}
     class={touch}

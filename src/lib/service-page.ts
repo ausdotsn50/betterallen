@@ -5,6 +5,8 @@
  * visible: an unknown table row or contact line goes to the summary
  * box, and an unknown section keeps its position.
  */
+import { phoneHref } from './phone';
+
 export interface Fact {
   label: string;
   html: string;
@@ -105,7 +107,7 @@ function phoneOf(html: string): ServicePage['phone'] {
   const text = textOf(html);
   const digits = text.replace(/[\s()-]/g, '');
   return /^0\d{9,10}$/.test(digits)
-    ? { text, href: `tel:${digits}` }
+    ? { text, href: phoneHref(digits) }
     : { text };
 }
 

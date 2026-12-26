@@ -7,6 +7,7 @@ import IconTile from '../../../components/IconTile.astro';
 import PersonRow from '../../../components/PersonRow.astro';
 import GovernmentLayout from '../../../layouts/GovernmentLayout.astro';
 import { getContent } from '../../../lib/content-data';
+import { phoneHref } from '../../../lib/phone';
 import { governmentListing } from '../../../lib/routes';
 import {
   formatGovName,
@@ -69,7 +70,7 @@ const link =
                   >
                     {contact && (
                       <a
-                        href={`tel:${contact}`}
+                        href={phoneHref(contact)}
                         aria-label={`Call the ${role.toLowerCase()} of ${office.title} at ${contact}`}
                         class={`mt-1 ${link}`}
                       >

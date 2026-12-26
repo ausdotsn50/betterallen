@@ -4,6 +4,7 @@ import { Card, CardContent } from './Card';
 import { Gavel, Landmark, Mail, Phone, ShieldCheck } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { resolveContentImage } from '../lib/content-data';
+import { phoneHref } from '../lib/phone';
 import { isPrimaryMayor } from '../lib/routes';
 import { toTitleCase } from '../lib/stringUtils';
 import type { ExecutiveOfficial } from '../lib/content';
@@ -111,7 +112,7 @@ const Wrapper = href ? 'a' : 'div';
                 {contact.phone && (
                   <div class="flex items-center gap-3">
                     <Phone className="h-4 w-4 shrink-0 text-(--color-kapwa-text-brand)" aria-hidden="true" />
-                    <a href={`tel:${contact.phone}`} aria-label={`Call office: ${contact.phone}`} class="kapwa-body-sm-default text-(--color-kapwa-text-link) hover:text-(--color-kapwa-text-link-hover) hover:underline">
+                    <a href={phoneHref(contact.phone)} aria-label={`Call office: ${contact.phone}`} class="kapwa-body-sm-default text-(--color-kapwa-text-link) hover:text-(--color-kapwa-text-link-hover) hover:underline">
                       {contact.phone}
                     </a>
                   </div>

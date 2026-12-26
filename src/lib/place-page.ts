@@ -5,10 +5,6 @@ import type { DiscoveredPlace } from './content';
 
 type PlaceKey = Pick<DiscoveredPlace, 'slug' | 'categorySlug' | 'barangay'>;
 
-/** `0966 185 3693` as a link that every phone can dial. */
-export const phoneHref = (contact: string) =>
-  `tel:${contact.replace(/[^\d+]/g, '')}`;
-
 /**
  * Other Places to visit. A visitor goes to what is close, so a barangay
  * with enough other Places shows those, other Categories first (a cafe

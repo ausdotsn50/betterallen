@@ -4,6 +4,7 @@ import { Card, CardContent } from './Card';
 import { MapPin } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { resolveContentImage } from '../lib/content-data';
+import { phoneHref } from '../lib/phone';
 import { placeUrl } from '../lib/routes';
 import { localePath } from '../lib/i18n';
 import type { Category, DiscoveredPlace } from '../lib/content';
@@ -84,7 +85,7 @@ const sizes = [
           )}
           {place.contact && (
             <a
-              href={`tel:${place.contact}`}
+              href={phoneHref(place.contact)}
               aria-label={`Call ${place.name} at ${place.contact}`}
             >
               {place.contact}
