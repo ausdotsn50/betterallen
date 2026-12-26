@@ -40,7 +40,7 @@ const allServices = {
 };
 const link =
   'text-(--color-kapwa-text-link) underline underline-offset-4 hover:text-(--color-kapwa-text-link-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus)';
-const heading = 'text-2xl leading-tight font-bold text-balance';
+const heading = 'kapwa-heading-md text-balance';
 ---
 
 <PageLayout
@@ -67,7 +67,7 @@ const heading = 'text-2xl leading-tight font-bold text-balance';
         class="lg:col-start-2 lg:row-span-2 lg:row-start-1"
       >
         <Card className="service-summary border-t-4 border-t-(--color-kapwa-border-brand) p-5">
-          <h2 class="text-lg font-bold">At a Glance</h2>
+          <h2 class="kapwa-label-lg">At a Glance</h2>
           <dl class="service-facts mt-2">
             {
               page.facts.map(fact => (
@@ -172,7 +172,7 @@ const heading = 'text-2xl leading-tight font-bold text-balance';
               aria-labelledby="on-this-page"
               class="flex flex-wrap items-baseline gap-x-6 border-b border-(--color-kapwa-border-weak) pb-3"
             >
-              <h2 id="on-this-page" class="text-sm font-bold max-sm:w-full">
+              <h2 id="on-this-page" class="kapwa-label-sm max-sm:w-full">
                 On This Page
               </h2>
               <ul class="flex flex-wrap gap-x-6">

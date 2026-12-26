@@ -126,7 +126,7 @@ describe('page composition (ADR-0008)', () => {
   it('uses kapwa color names, not numbered grays or Allen blues', () => {
     expect(
       filesWith(
-        /\b(text|bg|border|divide|ring|outline|from|to)-(gray|primary|slate|neutral)-\d/
+        /\b(text|bg|border|divide|ring|outline|from|to)-(kapwa-)?(gray|primary|slate|neutral)-\d/
       )
     ).toEqual([]);
     expect(read('src/styles/global.css')).not.toContain('--color-gray-');
