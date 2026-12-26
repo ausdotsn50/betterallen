@@ -14,6 +14,7 @@ import {
   arrangeServicePage,
   relatedDocuments,
 } from '../../../lib/service-page';
+import { textLink } from '../../../lib/link-class';
 import { withoutMunicipality } from '../../../lib/stringUtils';
 
 export const getStaticPaths = (async () =>
@@ -38,8 +39,6 @@ const allServices = {
   label: 'View all',
   ariaLabel: `All services in ${category.name}`,
 };
-const link =
-  'text-(--color-kapwa-text-link) underline underline-offset-4 hover:text-(--color-kapwa-text-link-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus)';
 const heading = 'kapwa-heading-md text-balance';
 ---
 
@@ -114,7 +113,7 @@ const heading = 'kapwa-heading-md text-balance';
                 <div>
                   <dt>Email</dt>
                   <dd>
-                    <a href={`mailto:${page.email}`} class={link}>
+                    <a href={`mailto:${page.email}`} class={textLink}>
                       {page.email}
                     </a>
                   </dd>
@@ -126,7 +125,7 @@ const heading = 'kapwa-heading-md text-balance';
                 <div>
                   <dt>Facebook</dt>
                   <dd>
-                    <a href={page.facebook} class={link}>
+                    <a href={page.facebook} class={textLink}>
                       Office page
                     </a>
                   </dd>
@@ -180,7 +179,7 @@ const heading = 'kapwa-heading-md text-balance';
                   <li>
                     <a
                       href={`#${item.id}`}
-                      class:list={[link, 'inline-block py-2 text-sm']}
+                      class:list={[textLink, 'inline-block py-2 text-sm']}
                     >
                       {item.title}
                     </a>

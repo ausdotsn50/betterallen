@@ -1,3 +1,18 @@
+/** Office names that stay uppercase in a title. */
+const acronyms = [
+  'BFP',
+  'BPLO',
+  'GAD',
+  'HR',
+  'ICT',
+  'MDRRMO',
+  'MPDC',
+  'MSWDO',
+  'PESO',
+  'PNP',
+  'RHU',
+];
+
 export function formatGovName(text: string, _type: 'department' | 'barangay') {
   if (!text) return '';
 
@@ -9,18 +24,6 @@ export function formatGovName(text: string, _type: 'department' | 'barangay') {
 
   // 2. Define words that should stay lowercase
   const minorWords = ['of', 'the', 'and', 'for', 'in', 'on'];
-
-  // 3. Define acronyms that should stay uppercase
-  const acronyms = [
-    'ICT',
-    'HR',
-    'BFP',
-    'PNP',
-    'MDRRMO',
-    'MSWDO',
-    'MPDC',
-    'PESO',
-  ];
 
   return cleanText
     .toLowerCase()
@@ -46,21 +49,6 @@ export function toTitleCase(text: string) {
 
   // Words that should stay lowercase
   const minorWords = ['of', 'and', 'the', 'in', 'for', 'on', 'with'];
-  // Acronyms that should stay uppercase
-  const acronyms = [
-    'GAD',
-    'BPLO',
-    'MDRRMO',
-    'ICT',
-    'MSWDO',
-    'MPDC',
-    'HR',
-    'BFP',
-    'PNP',
-    'RHU',
-    'PESO',
-  ];
-
   return text
     .toLowerCase()
     .split(' ')

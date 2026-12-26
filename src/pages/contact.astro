@@ -7,6 +7,7 @@ import LinkCard from '../components/LinkCard.astro';
 import SectionHeader from '../components/SectionHeader.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 import { getContent } from '../lib/content-data';
+import { textLink } from '../lib/link-class';
 import { githubIssueUrl, reportProblemUrl } from '../lib/report';
 import { governmentListing } from '../lib/routes';
 
@@ -87,7 +88,7 @@ const officeHours = [
             href={githubIssueUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-(--color-kapwa-text-link) underline underline-offset-4 hover:text-(--color-kapwa-text-link-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-kapwa-border-focus)"
+            class={textLink}
             >report on GitHub</a
           >.
         </p>
