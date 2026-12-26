@@ -24,16 +24,7 @@ const lp = (path: string) => localePath(Astro.currentLocale, path);
         <h1 class="title font-bold">{ui.hero.title}</h1>
         <p class="subtitle max-w-2xl">{ui.hero.subtitle}</p>
         <div class="search max-w-2xl" data-testid="hero-search">
-          <SearchBar
-            size="lg"
-            indexUrl={lp('/search-index.json')}
-            placeholder={ui.hero.search_placeholder}
-            noResultsLabel={ui.hero.no_results}
-            unavailableLabel={ui.hero.search_unavailable}
-            servicesLabel={ui.hero.browse_services}
-            servicesHref={lp('/services')}
-            label={ui.hero.search_service}
-          />
+          <SearchBar size="lg" />
         </div>
       </div>
       <nav

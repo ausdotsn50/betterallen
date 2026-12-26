@@ -2,12 +2,11 @@
 import LinkCard from '../../components/LinkCard.astro';
 import SearchBar from '../../components/SearchBar.astro';
 import PageLayout from '../../layouts/PageLayout.astro';
-import { getContent, getUiStrings } from '../../lib/content-data';
+import { getContent } from '../../lib/content-data';
 import { localePath } from '../../lib/i18n';
 import { categoriesForSection } from '../../lib/routes';
 
 const content = await getContent();
-const ui = await getUiStrings(Astro.currentLocale);
 const lp = (path: string) => localePath(Astro.currentLocale, path);
 const categories = categoriesForSection(content, 'services');
 const description =
@@ -22,15 +21,7 @@ const description =
   bannerDescription={description}
 >
   <div slot="banner" class="mt-6 max-w-2xl">
-    <SearchBar
-      indexUrl={lp('/search-index.json')}
-      placeholder={ui.hero.search_placeholder}
-      noResultsLabel={ui.hero.no_results}
-      unavailableLabel={ui.hero.search_unavailable}
-      servicesLabel={ui.hero.browse_services}
-      servicesHref={lp('/services')}
-      label={ui.hero.search_service}
-    />
+    <SearchBar />
   </div>
   <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
     {

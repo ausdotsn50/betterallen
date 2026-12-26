@@ -2,30 +2,23 @@
 import { Input } from '@bettergov/kapwa/input';
 import { Search } from 'lucide-react';
 import { Badge } from './ui/badge';
+import { getUiStrings } from '../lib/content-data';
+import { localePath } from '../lib/i18n';
 
 // The kapwa Input is static HTML. src/lib/search-box.ts shows the results,
 // and fetches the index when a visitor first uses the box: an index in the
 // page HTML delays the rest of the hero (#40).
-const {
-  indexUrl,
-  placeholder,
-  noResultsLabel,
-  unavailableLabel,
-  servicesLabel,
-  servicesHref,
-  label,
-  size = 'md',
-} = Astro.props as {
-  indexUrl: string;
-  placeholder: string;
-  noResultsLabel: string;
-  /** Shown with a link to Services when the index does not load. */
-  unavailableLabel: string;
-  servicesLabel: string;
-  servicesHref: string;
-  label: string;
-  size?: 'md' | 'lg';
-};
+const { size = 'md' } = Astro.props as { size?: 'md' | 'lg' };
+const { hero } = await getUiStrings(Astro.currentLocale);
+const lp = (path: string) => localePath(Astro.currentLocale, path);
+const indexUrl = lp('/search-index.json');
+const placeholder = hero.search_placeholder;
+const noResultsLabel = hero.no_results;
+// Shown with a link to Services when the index does not load.
+const unavailableLabel = hero.search_unavailable;
+const servicesLabel = hero.browse_services;
+const servicesHref = lp('/services');
+const label = hero.search_service;
 const id = 'site-search';
 ---
 
