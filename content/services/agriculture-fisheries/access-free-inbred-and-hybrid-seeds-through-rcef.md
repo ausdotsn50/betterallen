@@ -41,7 +41,6 @@ The Municipal Agriculture Office (MAO) distributes free inbred and hybrid rice s
 
 - **Office**: Municipal Agriculture Office, Municipality of Allen
 - **Address**: [Kinabranan I, Allen, Northern Samar](https://maps.app.goo.gl/xJJYEboiH3wcnX3E8)
-- **Contact Number**: 0916-916-8960
 - **Hours**: Monday to Friday, office hours
 
 > Seed distribution schedules are announced by the MAO. Watch for announcements from your barangay or the MAO to know when seeds are available.

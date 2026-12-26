@@ -168,6 +168,16 @@ describe('migrated content/ tree (T4)', () => {
     }
   });
 
+  it('has no phone number in a Service Document (removed for the LGU)', async () => {
+    const { serviceDocuments } = await discoverContent(contentRoot);
+    const withNumber = serviceDocuments.filter(({ file }) =>
+      /Contact Number|(?:\+63|\b0)[\s()-]*9(?:[\s()-]*\d){8,}/.test(
+        readFileSync(join(contentRoot, file), 'utf8')
+      )
+    );
+    expect(withNumber.map(doc => doc.file)).toEqual([]);
+  });
+
   it('keeps government listings: 2 executive, 10 legislative, 21 offices, 20 barangays, 9 hotlines', async () => {
     const content = await discoverContent(contentRoot);
     const byKind = (kind: string) =>

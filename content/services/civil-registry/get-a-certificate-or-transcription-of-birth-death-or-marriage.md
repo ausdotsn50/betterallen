@@ -53,5 +53,4 @@ The Municipal Civil Registry Office issues Certificates of Transcription for bir
 
 - **Office**: Municipal Civil Registry Office, Municipality of Allen
 - **Address**: [Kinabranan I, Allen, Northern Samar](https://maps.app.goo.gl/xJJYEboiH3wcnX3E8)
-- **Contact Number**: 0995-074-0903
 - **Hours**: Monday to Friday, office hours

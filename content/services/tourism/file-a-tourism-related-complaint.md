@@ -48,7 +48,6 @@ The Municipal Tourism Office (MTO) accepts and processes complaints related to t
 
 - **Office**: Municipal Tourism Office, Municipality of Allen
 - **Address**: [Kinabranan I, Allen, Northern Samar](https://maps.app.goo.gl/xJJYEboiH3wcnX3E8)
-- **Contact Number**: 0915-480-6538
 - **Email**: [allennorthernsamar2022@gmail.com](mailto:allennorthernsamar2022@gmail.com)
 - **Facebook**: [Allen Samar Tourism](https://web.facebook.com/allensamartourism)
 - **Hours**: Monday to Friday, office hours

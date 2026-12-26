@@ -40,7 +40,6 @@ const related = relatedDocuments(
 );
 const page = arrangeServicePage(await serviceDocumentHtml(doc.file));
 const title = withoutMunicipality(doc.title);
-const noContact = !page.phone && !page.email && !page.facebook;
 const allServices = {
   href: lp(`/services/${category.slug}`),
   label: 'View all',
@@ -108,14 +107,6 @@ const heading = 'kapwa-heading-md text-balance';
               )
             }
             {
-              page.phone && (
-                <div>
-                  <dt>Phone</dt>
-                  <dd>{page.phone.text}</dd>
-                </div>
-              )
-            }
-            {
               page.email && (
                 <div>
                   <dt>Email</dt>
@@ -139,35 +130,16 @@ const heading = 'kapwa-heading-md text-balance';
                 </div>
               )
             }
-            {
-              noContact && (
-                <div>
-                  <dt>Phone</dt>
-                  <dd class="font-normal">Not listed yet</dd>
-                </div>
-              )
-            }
           </dl>
           {
-            (page.phone?.href || page.address?.mapUrl) && (
-              <div class="mt-4 flex gap-3">
-                {page.phone?.href && (
-                  <LinkButton
-                    href={page.phone.href}
-                    class="h-11 flex-1 px-2 whitespace-nowrap"
-                  >
-                    Call
-                  </LinkButton>
-                )}
-                {page.address?.mapUrl && (
-                  <LinkButton
-                    href={page.address.mapUrl}
-                    variant={page.phone?.href ? 'outline' : 'primary'}
-                    class="h-11 flex-1 px-2 whitespace-nowrap"
-                  >
-                    Open in Maps
-                  </LinkButton>
-                )}
+            page.address?.mapUrl && (
+              <div class="mt-4 flex">
+                <LinkButton
+                  href={page.address.mapUrl}
+                  class="h-11 flex-1 px-2 whitespace-nowrap"
+                >
+                  Open in Maps
+                </LinkButton>
               </div>
             )
           }

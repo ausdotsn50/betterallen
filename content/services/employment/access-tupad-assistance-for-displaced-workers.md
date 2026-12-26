@@ -64,6 +64,5 @@ The Public Employment Service Office (PESO) facilitates enrollment in the Tulong
 
 - **Office**: Public Employment Service Office (PESO), Municipality of Allen
 - **Address**: [Kinabranan I, Allen, Northern Samar](https://maps.app.goo.gl/xJJYEboiH3wcnX3E8)
-- **Contact Number**: 0929-435-9454
 - **Email**: [lguallenpeso@gmail.com](mailto:lguallenpeso@gmail.com)
 - **Hours**: Monday to Friday, office hours

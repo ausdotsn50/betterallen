@@ -119,13 +119,17 @@ test('requirements come before the steps, with checkboxes to tick', async ({
   await expect(clearance).toBeChecked();
 });
 
-test('an office with a phone number has a call link', async ({ page }) => {
+test('the emergency page has no office number, and links to the Hotlines', async ({
+  page,
+}) => {
   await page.goto(
     '/services/disaster-preparedness/request-emergency-response-team-assistance'
   );
+  const main = page.locator('main');
+  await expect(main.locator('a[href^="tel:"]')).toHaveCount(0);
   await expect(
-    page.getByRole('link', { name: 'Call', exact: true })
-  ).toHaveAttribute('href', 'tel:09516161397');
+    main.getByRole('link', { name: 'MDRRMO hotline' })
+  ).toHaveAttribute('href', '/government/hotlines');
 });
 
 test('the Filipino page marks service text as English, and links stay in /fil', async ({
@@ -191,7 +195,7 @@ test('the reminder fits the service', async ({ page }) => {
   const steps = page.locator('main section:has(#apply-online)');
   await page.goto('/services/business/renew-your-business-permit');
   await expect(steps).toContainText('Renewal ends on January 20.');
-  // This office has no contact yet, so the steps start at the login.
+  // This office has no contact, so the steps start at the login.
   await expect(steps.locator('.service-steps').last().locator('h4')).toHaveText(
     [
       "Log in to Allen's eLGU site",
@@ -203,10 +207,7 @@ test('the reminder fits the service', async ({ page }) => {
   await expect(steps).toContainText(
     'not the Philippine Statistics Authority (PSA) copy'
   );
-  await expect(steps).toContainText('Call the office first');
-  await expect(
-    steps.getByRole('link', { name: '0995-074-0903' })
-  ).toHaveAttribute('href', 'tel:09950740903');
+  await expect(steps).not.toContainText('the office first');
 });
 
 test('a walk-in service has no online steps', async ({ page }) => {

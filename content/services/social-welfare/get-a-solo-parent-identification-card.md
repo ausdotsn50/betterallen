@@ -60,5 +60,4 @@ The MSWDO issues Solo Parent ID cards to qualified residents of Allen under Repu
 
 - **Office**: Municipal Social Welfare and Development Office, Municipality of Allen
 - **Address**: [Kinabranan I, Allen, Northern Samar](https://maps.app.goo.gl/xJJYEboiH3wcnX3E8)
-- **Contact Number**: 0917-704-0680
 - **Hours**: Monday to Friday, office hours

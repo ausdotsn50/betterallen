@@ -115,7 +115,6 @@ One or two plain sentences: what this is and who it is for.
 
 - **Office**: …
 - **Address**: [Kinabranan I, Allen, Northern Samar](https://maps.app.goo.gl/…)
-- **Contact Number**: 0917-000-0000
 - **Hours**: Monday to Friday, 8:00 AM to 5:00 PM
 
 > One remark that every reader must see.
@@ -123,8 +122,9 @@ One or two plain sentences: what this is and who it is for.
 
 Keep these headings and labels, because the page uses them:
 
-- The table and the contact lines go to the "At a Glance" box. An
-  11-digit mobile number also gets a "Call" button.
+- The table and the contact lines go to the "At a Glance" box. Do not
+  add a phone number: the LGU asked us to remove them from the service
+  pages for privacy. A test fails if a page has one.
 - An "Apply Online" row adds the online steps to "How to Apply", and a
   label in the lists (see below).
 - "Eligibility" goes below "Who Can Apply".

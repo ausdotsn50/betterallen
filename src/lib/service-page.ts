@@ -6,7 +6,6 @@
  * box, and an unknown section keeps its position.
  */
 import { readApplyOnline } from './apply-online';
-import { phoneHref } from './phone';
 
 export interface Fact {
   label: string;
@@ -28,8 +27,6 @@ export interface ServicePage {
   desk?: string;
   address?: { html: string; mapUrl?: string };
   hours?: string;
-  /** `href` is missing when the number is not a valid one to call. */
-  phone?: { text: string; href?: string };
   email?: string;
   facebook?: string;
   /** Set when the service has an Online Application. */
@@ -112,14 +109,6 @@ export function numberSteps(html: string): string {
   return inList ? `${out}</ol>` : out;
 }
 
-function phoneOf(html: string): ServicePage['phone'] {
-  const text = textOf(html);
-  const digits = text.replace(/[\s()-]/g, '');
-  return /^0\d{9,10}$/.test(digits)
-    ? { text, href: phoneHref(digits) }
-    : { text };
-}
-
 export function arrangeServicePage(source: string): ServicePage {
   const page: ServicePage = { facts: [], transaction: [], sections: [] };
   const all = splitSections(source.replace(/<hr\s*\/?>/g, ''));
@@ -167,7 +156,8 @@ export function arrangeServicePage(source: string): ServicePage {
             mapUrl: hrefOf(html),
           };
         } else if (label === 'Hours') page.hours = html;
-        else if (label === 'Contact Number') page.phone = phoneOf(html);
+        // The LGU asked for no phone numbers on service pages.
+        else if (label === 'Contact Number') continue;
         else if (label === 'Email') page.email = textOf(html);
         else if (/^Facebook/.test(label)) {
           page.facebook = hrefOf(html) ?? textOf(html);
@@ -240,14 +230,9 @@ export interface OfficeContact {
  * An office without one gives `undefined`.
  */
 export function officeContact({
-  phone,
   email,
   facebook,
-}: Pick<ServicePage, 'phone' | 'email' | 'facebook'>):
-  OfficeContact | undefined {
-  if (phone?.href) {
-    return { verb: 'Call', href: phone.href, text: phone.text };
-  }
+}: Pick<ServicePage, 'email' | 'facebook'>): OfficeContact | undefined {
   if (email) return { verb: 'Email', href: `mailto:${email}`, text: email };
   if (facebook) {
     return { verb: 'Message', href: facebook, text: 'the office on Facebook' };
